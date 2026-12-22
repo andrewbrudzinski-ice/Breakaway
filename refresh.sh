@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Breakaway daily refresh: re-pulls nflverse data, rebuilds data.json, and writes the page files to site/ (one small file per day).
+# House Call daily refresh: re-pulls nflverse data, rebuilds data.json, and writes the page files to site/ (one small file per day).
 # Run:  bash refresh.sh   (from the project folder, or from a fresh clone of the repo)
-# Then republish the files in site/ to the Breakaway page (see REFRESH.md). Nothing here deploys anywhere.
+# Then republish the files in site/ to the House Call page (see REFRESH.md). Nothing here deploys anywhere.
 set -euo pipefail
 # where the game lives: BREAKAWAY_HOME if set, else the project folder if this session has it, else the folder this script is in (a repo clone)
 if [ -n "${BREAKAWAY_HOME:-}" ]; then HERE="$BREAKAWAY_HOME"
@@ -109,4 +109,4 @@ cp /tmp/breakaway-site/days/*.json "$HERE/site/days/"
 rm -rf "$HERE/site/packs"; mkdir -p "$HERE/site/packs"; cp /tmp/breakaway-site/packs/*.json "$HERE/site/packs/"
 cp "$HERE/index.html" "$HERE/manifest.json" "$HERE/icon.svg" "$HERE/sw.js" "$HERE/site/"
 echo "site: $(ls "$HERE/site/days" | wc -l) day files"
-echo "Done. Now republish the files in $HERE/site to the Breakaway page (see REFRESH.md)."
+echo "Done. Now republish the files in $HERE/site to the House Call page (see REFRESH.md)."

@@ -1,4 +1,4 @@
-# Breakaway daily leaderboard: what hosting needs
+# House Call daily leaderboard: what hosting needs
 
 The game page already has the leaderboard built in. It stays switched off until two values are filled in near the top of `index.html`:
 
@@ -14,7 +14,7 @@ The private Claude page can't talk to other servers, so scores can't be saved or
 
 ## What's needed (nothing here has been created yet)
 
-1. **A GitHub repo for Breakaway** with these files: `index.html`, `data.json`, `manifest.json`, `icon.svg`, `sw.js`.
+1. **A GitHub repo for House Call (the repo is still named breakaway)** with these files: `index.html`, `data.json`, `manifest.json`, `icon.svg`, `sw.js`.
 2. **A Supabase project** (the free tier is enough for a friends game). Run the SQL below once in its SQL editor.
 3. **A Vercel project** linked to the repo. It's a static site, so there's no build step: Vercel just serves the files.
 4. Put the Supabase URL and anon key into `LB` in `index.html` and push.

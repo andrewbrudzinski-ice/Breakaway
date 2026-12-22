@@ -1,4 +1,4 @@
-# Builds Breakaway's question bank from nflverse season stats (CC BY 4.0).
+# Builds House Call's question bank from nflverse season stats (CC BY 4.0).
 import csv, json, math, sys, unicodedata, re, os, hashlib, random
 from datetime import datetime, date, timedelta
 from zoneinfo import ZoneInfo

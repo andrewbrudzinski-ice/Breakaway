@@ -1,6 +1,6 @@
-# Breakaway
+# House Call
 
-A daily football trivia drive. You start at your own 25 with four downs to gain 10. Each play is an open question ("Name a player on the 1984 49ers"), and the rarer your answer, the more yards you gain: Common 3, Solid 7, Deep cut 15, Rare 30, Breakaway 50. The play clock is 20 seconds, and running out means a 5-yard sack. On 4th down you go for it or try a field goal. Everyone gets the same drive each day, and it changes at midnight Eastern.
+A daily football trivia drive. You start at your own 25 with four downs to gain 10. Each play is an open question ("Name a player on the 1984 49ers"), and the rarer your answer, the more yards you gain: Common 3, Solid 7, Deep cut 15, Rare 30, Breakaway 50 (the top tier keeps the name Breakaway). The play clock is 20 seconds, and running out means a 5-yard sack. On 4th down you go for it or try a field goal. Everyone gets the same drive each day, and it changes at midnight Eastern.
 
 Single-file, mobile-first vanilla HTML/CSS/JS with localStorage and a service worker. No build step for the page.
 

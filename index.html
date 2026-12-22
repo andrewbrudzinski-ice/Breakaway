@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Breakaway</title>
-<meta name="claude:search" content="Breakaway is a daily football trivia game played as one drive down a field. Each question is a play: name a pro player who fits, and the rarer the answer, the more yards you gain toward a touchdown or field goal. It looks like a retro pixel art video game: a small pixel ball carrier runs down a night stadium field in side view on each gain, with crowded stands behind him and clean, readable lettering, with a scoreboard, a play clock and a share card for group chats.">
+<title>House Call</title>
+<meta name="claude:search" content="House Call is a daily football trivia game played as one drive down a field. Each question is a play: name a pro player who fits, and the rarer the answer, the more yards you gain toward a touchdown or field goal. It looks like a retro pixel art video game: a small pixel ball carrier runs down a night stadium field in side view on each gain, with crowded stands behind him and clean, readable lettering, with a scoreboard, a play clock and a share card for group chats.">
 <meta name="theme-color" content="#0a0f2c">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -118,7 +118,7 @@ details.ans p{margin:0 12px 10px;font-size:15px}details.ans mark{background:var(
 <body>
 <div class="wrap">
   <header>
-    <h1>Breakaway<small id="pno"></small></h1>
+    <h1>House Call<small id="pno"></small></h1>
     <button class="ib" id="bHelp" aria-label="How to play">?</button>
     <button class="ib" id="bStats" aria-label="Your stats">&#9776;</button>
   </header>
@@ -151,7 +151,7 @@ details.ans p{margin:0 12px 10px;font-size:15px}details.ans mark{background:var(
     <details><summary>Can I play old drives or practice?</summary><p>Yes. Open the menu (top right) for past drives and themed practice packs. Neither counts toward your stats or streak.</p></details>
     <details><summary>Where are my stats and ratings kept?</summary><p>On this device, in your browser. Clearing your browser data clears them.</p></details>
     <details><summary>Where does the data come from?</summary><p>nflverse, an open football data project (CC BY 4.0), with contract data from Over The Cap. Stats are updated every night.</p></details>
-    <details><summary>Is this affiliated with a league or team?</summary><p>No. Breakaway is an independent fan game.</p></details>
+    <details><summary>Is this affiliated with a league or team?</summary><p>No. House Call is an independent fan game.</p></details>
   </section>
 
   <p class="foot">Player data from <a href="https://github.com/nflverse/nflverse-data" target="_blank" rel="noopener">nflverse</a> (CC BY 4.0): stats from 1999 to this season, rosters and the draft back to 1980, single games, play-by-play, combine, trades, playoffs and coaches. Contracts from Over The Cap via nflverse. <span id="built"></span> Not affiliated with any league or team.</p>
@@ -172,7 +172,7 @@ const CLOCK=20, POOL=12, START=25, SACK=5;
 const EPOCH=Date.UTC(2026,11,21); // puzzle #1 = Dec 21, 2026 (Eastern)
 // Daily leaderboard backend (Supabase). Empty means the leaderboard is off. See LEADERBOARD.md.
 const LB={url:'',key:''};
-const KEY='breakaway:v1';
+const KEY='breakaway:v1'; // storage keys keep the old name so saved drives and stats carry over
 const ALIAS={'megatron':'Calvin Johnson','beast mode':'Marshawn Lynch','cmc':'Christian McCaffrey','gronk':'Rob Gronkowski',
   'ochocinco':'Chad Johnson','chad ochocinco':'Chad Johnson','tb12':'Tom Brady','lt':'LaDainian Tomlinson','big ben':'Ben Roethlisberger',
   'matty ice':'Matt Ryan','hollywood brown':'Marquise Brown','ahmad gardner':'Sauce Gardner','michael vick':'Mike Vick','mjd':'Maurice Jones-Drew',
@@ -273,7 +273,7 @@ const kickDist=pos=>100-pos+17;
 
 /* ---------- field ---------- */
 /*PIXEL-START*/
-// Breakaway pixel field: an original 192x104 pixel scene, drawn in code.
+// House Call pixel field: an original 192x104 pixel scene, drawn in code.
 function Pitch(mk){
   const W=192,H=104,YD=4,X0=40,FIELD_TOP=60,WORLD=560;
   const C={sky0:'#0a0f2c',sky1:'#121a44',tower:'#2b3150',lamp:'#fff4c2',glow:'#6d6a4e',
@@ -332,7 +332,7 @@ function Pitch(mk){
     const quad=(x,w,r0,r1,col)=>{g.fillStyle=col;g.beginPath();g.moveTo((x+leanf(r0))*Z,(FT+r0)*Z);g.lineTo((x+w+leanf(r0))*Z,(FT+r0)*Z);g.lineTo((x+w+leanf(r1))*Z,(FT+r1)*Z);g.lineTo((x+leanf(r1))*Z,(FT+r1)*Z);g.closePath();g.fill()};
     R(0,0,WORLD,8,C.wall);R(0,3.4,WORLD,.5,C.stripe);R(0,7.5,WORLD,.5,C.wall2);
     g.textBaseline='middle';g.textAlign='center';g.font=`700 ${5*Z}px ${FONT}`;
-    for(let x=8;x<WORLD;x+=72){R(x,1,42,6,'#0a1222');g.fillStyle=x%144<72?C.stripe:'#f2efe4';g.fillText('BREAKAWAY',(x+21)*Z,4.2*Z)}
+    for(let x=8;x<WORLD;x+=72){R(x,1,42,6,'#0a1222');g.fillStyle=x%144<72?C.stripe:'#f2efe4';g.fillText('HOUSE CALL',(x+21)*Z,4.2*Z)}
     R(0,FT,WORLD,FH,'#1c4a24');
     for(let yd=0;yd<100;yd+=5)quad(X0+(yd+10)*YD,5*YD,0,FH,(yd/5)%2?C.turf2:C.turf);
     for(const ez of [0,1]){const x0=X0+(ez?110:0)*YD;quad(x0,10*YD,0,FH,C.ez);for(let k=3;k<10*YD-2;k+=6)quad(x0+k,2,0,FH,C.ez2)}
@@ -343,7 +343,7 @@ function Pitch(mk){
     g.font=`800 ${7.5*Z}px ${FONT}`;g.fillStyle='#f4f7ee';
     for(let yd=10;yd<100;yd+=10){const v=String(yd<=50?yd:100-yd);g.fillText(v,(X0+(yd+10)*YD+leanf(38))*Z,(FT+38.5)*Z)}
     g.font=`800 ${5.6*Z}px ${FONT}`;g.fillStyle=C.stripe;
-    for(const ez of [0,1])g.fillText('BREAKAWAY',(X0+(ez?110:0)*YD+20+leanf(38))*Z,(FT+38.5)*Z);
+    for(const ez of [0,1])g.fillText('HOUSE CALL',(X0+(ez?110:0)*YD+20+leanf(38))*Z,(FT+38.5)*Z);
     fl=c;flZ=Z}
 
   // sprites
@@ -492,10 +492,10 @@ function scrDecide(){stopClock();
 function answered(hit){
   const q=D.qs[Q[S.qi]],t=tierOf(hit.r,q.a.length),name=D.names[hit.i];
   if(S.st==='kick'){const good=t>=kickReq(S.pos);
-    S.plays.push({q:D.qs[Q[S.qi]].id??Q[S.qi],a:name,t,y:0,k:1,g:good,r:hit.r,n:q.a.length});S.qi++;
+    S.plays.push({q:D.qs[Q[S.qi]].id??Q[S.qi],a:name,t,y:0,k:1,g:good,r:hit.r,n:q.a.length,s:CLOCK-tLeft});S.qi++;
     finish(good?'fg':'zero',good?'':'The kick is no good.');
     reveal({c:TIERS[t].c,tc:TIERS[t].tc,top:TIERS[t].n,big:good?"IT'S GOOD":'NO GOOD',who:name,sub:good?'Three points.':`Needed ${TIERS[kickReq(S.pos+0)]?.n||''} or better.`});return}
-  const y=TIERS[t].y;S.plays.push({q:D.qs[Q[S.qi]].id??Q[S.qi],a:name,t,y,r:hit.r,n:q.a.length});S.qi++;S.pos=Math.min(100,S.pos+y);
+  const y=TIERS[t].y;S.plays.push({q:D.qs[Q[S.qi]].id??Q[S.qi],a:name,t,y,r:hit.r,n:q.a.length,s:CLOCK-tLeft});S.qi++;S.pos=Math.min(100,S.pos+y);
   const sub=advance();
   reveal({c:TIERS[t].c,tc:TIERS[t].tc,top:TIERS[t].n,big:`+${y} YDS`,who:name,sub})}
 function timeout(){
@@ -529,7 +529,7 @@ function shareText(){
   const sq=S.plays.map(p=>p.k?(p.g?'🥅':'❌'):p.t<0?'🟥':TIERS[p.t].sq).join('');
   const nplays=S.plays.length,deep=S.plays.filter(p=>p.t>=2).length,gained=S.pos-START;
   const head=S.res==='td'?`🏈 TOUCHDOWN in ${nplays} plays`:S.res==='fg'?`🏈 FIELD GOAL in ${nplays} plays`:`🏈 No score in ${nplays} plays`;
-  return `Breakaway ${mode==='daily'?'#'+S.n:mode==='archive'?'#'+S.n+' (replay)':'practice'}\n${head}\n${sq}\n${gained>=0?gained:0} yards gained · ${deep} deep cut${deep===1?'':'s'}`}
+  return `House Call ${mode==='daily'?'#'+S.n:mode==='archive'?'#'+S.n+' (replay)':'practice'}\n${head}\n${sq}\n${gained>=0?gained:0} yards gained · ${deep} deep cut${deep===1?'':'s'}`}
 function scrOver(){stopClock();tick();
   const st=DB.stats,big=S.res==='td'?'TOUCHDOWN':S.res==='fg'?'FIELD GOAL':'NO SCORE';
   const rows=S.plays.map(p=>{const q=qOf(p.q),c=p.t<0?'var(--sack)':TIERS[p.t].c;
@@ -602,6 +602,8 @@ function menu(){const st=DB.stats,today=dayNo();
   const past=[];for(let n=today-1;n>=1&&past.length<60;n--)if(!D.split||D.dayList.has(n)||D.sched?.[n])past.push(n);
   const packs=D.packs||[];
   modal(`<h2>Your stats</h2><div class="stats"><div><b>${st.played}</b><span>Played</span></div><div><b>${st.td||0}</b><span>TDs</span></div><div><b>${st.fg||0}</b><span>FGs</span></div><div><b>${st.best||0}</b><span>Best streak</span></div></div>
+  ${(()=>{const c=[0,0,0,0,0];let sk=0,tot=0,secs=0,ns=0;Object.values(DB.games).forEach(g=>(g.plays||[]).forEach(p=>{tot++;if(p.t<0)sk++;else c[p.t]++;if(p.s!=null){secs+=p.s;ns++}}));
+    return tot?`<p class="note">Your answers so far (${tot} plays): ${TIERS.map((t,i)=>`${t.n} ${Math.round(100*c[i]/tot)}%`).join(', ')}, sacks ${Math.round(100*sk/tot)}%${ns?`. Average time per answer: ${(secs/ns).toFixed(1)} seconds`:''}.</p>`:''})()}
   <h2>Past drives</h2>${past.length?`<ul class="list">${past.map(n=>`<li><button class="btn alt" data-day="${n}">#${n} · ${esc(dayDate(n))}<small>${esc(resLabel(DB.games[n]||DB.arch[n])||'Not played')}</small></button></li>`).join('')}</ul>`:'<p class="note">Each day\'s drive joins this list once the day is over.</p>'}
   ${packs.length?`<h2>Practice packs</h2><ul class="list">${packs.map(p=>`<li><button class="btn alt" data-pack="${esc(p.k)}">${esc(p.name)}<small>${p.n} questions</small></button></li>`).join('')}</ul>`:''}
   <p class="note">Past drives and practice don't count toward your stats or streak. Stats stay on this device.</p>`);

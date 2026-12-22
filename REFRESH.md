@@ -1,4 +1,4 @@
-# Breakaway daily data refresh
+# House Call daily data refresh
 
 Runs every day at midnight Eastern, when the puzzle day flips. nflverse posts its nightly stats update around early morning Eastern, so a midnight run picks up the previous night's update (games about a day and a half old).
 
@@ -12,7 +12,7 @@ Runs every day at midnight Eastern, when the puzzle day flips. nflverse posts it
 
    It downloads the changing nflverse files, reuses past seasons from `/mnt/project-files/breakaway/.cache/`, rebuilds `data.json` (the full set, kept for reference), `schedule.json`, and the page files in `site/` (meta.json, names.json, practice.json and one `days/{n}.json` per scheduled day), and checks the result before replacing anything. It stops with an error instead of writing a broken file.
 
-2. Update the Breakaway page with the new data:
+2. Update the House Call page with the new data:
    - Read the page's live version with `mcp__claude-artifacts__get_artifact` for slug `352af455-e12b-4a0f-97fc-d1a5c2b4a667`.
    - Call `mcp__claude-artifacts__publish_files` with that slug, `base_version` set to the live version, and every file in `/mnt/project-files/breakaway/site/` with its path under site/ as `as` (index.html, meta.json, names.json, practice.json, manifest.json, icon.svg, sw.js, days/1.json ... days/N.json). Call list_files first. That's about 70 files, under the 256-per-call limit. The page loads only meta, names (about 170 KB zipped) and today's day file (about 4 KB), never the whole 5,000+ set. Play-by-play for past seasons is cached in .cache/pbp.
 
@@ -53,5 +53,5 @@ A scheduled run may not have /mnt/project-files. It can run the whole refresh fr
 
 1. `git clone --depth 1 https://github.com/andrewbrudzinski-ice/breakaway /tmp/breakaway` (public, so no sign-in is needed to read it).
 2. `cd /tmp/breakaway && bash refresh.sh`. With no project folder it works in the clone, seeds its cache from `data-cache/` (play-by-play, single games through last season, contracts) and downloads the rest.
-3. Call `list_files` on the Breakaway page (slug 352af455-e12b-4a0f-97fc-d1a5c2b4a667), then `publish_files` every file under `/tmp/breakaway/site/` with its path under site/ as `as` (index.html, meta.json, names.json, practice.json, packs/*.json, days/*.json).
+3. Call `list_files` on the House Call page (slug 352af455-e12b-4a0f-97fc-d1a5c2b4a667), then `publish_files` every file under `/tmp/breakaway/site/` with its path under site/ as `as` (index.html, meta.json, names.json, practice.json, packs/*.json, days/*.json).
 4. If the run can push to the repo, commit `schedule.json` and `site/` to main, so the next run starts from tonight's locked days. If it can't, the next run starts from the repo's schedule: today and the next two days stay as published, but later days may be planned again.

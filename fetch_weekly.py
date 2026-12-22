@@ -1,4 +1,4 @@
-# Streams nflverse weekly player stats and keeps only the columns Breakaway needs.
+# Streams nflverse weekly player stats and keeps only the columns House Call needs.
 import csv, io, sys, urllib.request, os, ssl
 OUT = sys.argv[1]
 Y0 = int(sys.argv[2]) if len(sys.argv) > 2 else 1999
