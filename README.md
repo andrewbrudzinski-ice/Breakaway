@@ -8,7 +8,7 @@ Single-file, mobile-first vanilla HTML/CSS/JS with localStorage and a service wo
 
 - `site/`: the playable page and its data. Open `site/index.html` from any static host (it fetches JSON, so a plain `file://` open won't load data). It loads `meta.json`, `names.json` and only today's `days/{n}.json`, plus `practice.json` for practice drives.
 - `index.html`, `manifest.json`, `icon.svg`, `sw.js`: the page source. `refresh.sh` copies them into `site/`.
-- `build_data.py`: builds about 5,400 questions from nflverse data and plans the daily schedule.
+- `build_data.py`: builds about 5,000 questions from nflverse data and plans the daily schedule.
 - `fetch_weekly.py`, `fetch_pbp.py`: condense weekly stats and play-by-play into the small files the build reads.
 - `refresh.sh`: downloads fresh data, rebuilds, checks the result and writes `site/`. Run it from a clone with `BREAKAWAY_HOME=$(pwd) bash refresh.sh`. Needs Python 3 and curl; pyarrow is optional (for contracts).
 - `schedule.json`: the locked daily schedule. Past days, today and the next two days never change on a rebuild. Keep this file.

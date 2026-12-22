@@ -420,9 +420,14 @@ function placeField(){
   $('pno').textContent=mode==='daily'?'#'+S.n:'Practice'}
 
 /* ---------- clock ---------- */
-let onOut=null,resumeAt=null;
-function startClock(fn){stopClock();onOut=fn;tLeft=resumeAt??CLOCK;resumeAt=null;tick();
-  timer=setInterval(()=>{tLeft--;tick();if(tLeft<=0){stopClock();onOut()}},1000)}
+let onOut=null;
+// the clock runs on a saved deadline, so reloading or leaving the page doesn't reset it
+function startClock(fn){stopClock();onOut=fn;let c=S.clk;
+  if(!c||c.qi!==S.qi||c.st!==S.st){c=S.clk={qi:S.qi,st:S.st,end:Date.now()+CLOCK*1000};save()}
+  const left=()=>Math.ceil((c.end-Date.now())/1000);
+  tLeft=Math.min(CLOCK,left());tick();
+  if(tLeft<=0){setTimeout(()=>{if(onOut===fn){onOut=null;fn()}},0);return}
+  timer=setInterval(()=>{const t=Math.min(CLOCK,left());if(t!==tLeft){tLeft=t;tick()}if(tLeft<=0){stopClock();onOut()}},250)}
 function stopClock(){clearInterval(timer);timer=null}
 function tick(){$('sClock').textContent=Math.max(tLeft,0);$('ring').style.strokeDashoffset=144.5*(1-Math.max(tLeft,0)/CLOCK);$('clock').classList.toggle('low',tLeft<=5)}
 
@@ -554,19 +559,19 @@ async function lbRender(){const box=$('lb');if(!box)return;
 
 /* ---------- modals ---------- */
 function modal(html){const ov=$('ov');ov.innerHTML=`<div class="modal">${html}<p></p><button class="btn big" id="mClose">Close</button></div>`;ov.classList.add('on');
-  const close=()=>{ov.classList.remove('on');ov.innerHTML='';if(S&&(S.st==='play'||S.st==='kick')&&!timer&&resumeAt!==null)render()};
+  const close=()=>{ov.classList.remove('on');ov.innerHTML='';};
   $('mClose').onclick=close;ov.onclick=e=>{if(e.target===ov)close()}}
-function help(){if(timer){resumeAt=Math.max(tLeft,1);stopClock()}
+function help(){
   modal(`<h2>How to play</h2><ul>
   <li>One drive a day. Ball on your own 25, 1st and 10.</li>
   <li>Each question is a play. Name a pro player who fits. Guess as many times as you like in ${CLOCK} seconds; the first answer that fits is the play.</li>
   <li>The rarer your answer, the more yards: ${TIERS.map(t=>`${t.n} ${t.y}`).join(', ')}.</li>
-  <li>Gain 10 yards in 4 downs for a first down. If the clock runs out you're sacked for a loss of ${SACK}.</li>
+  <li>Gain 10 yards in 4 downs for a first down. If the clock runs out you're sacked for a loss of ${SACK}. The clock keeps running if you open this screen, leave or reload.</li>
   <li>On 4th down, go for it or kick a field goal. The kick is one more question: inside the opponent 20 any answer is good, from the 20 to the 35 you need Solid or better, from the 35 to the 45 you need a Deep cut or better.</li>
   <li>You get ${POOL} plays. Run out and you get one last kick if you're in range.</li></ul>
   <p class="note">Questions cover players from 1999 to this season, plus team rosters and the draft back to 1980, single-game performances, jersey numbers, team and league leaders, the combine, trades, contracts, head coaches, who caught or sacked which quarterback, the playoffs and Super Bowl winners. Each day mixes eras, with one question about this season. Last names work when only one answer fits. Small typos are fine. A real player who doesn't fit gets "No gain".</p>`);
 }
-function stats(){if(timer){resumeAt=Math.max(tLeft,1);stopClock()}const st=DB.stats;
+function stats(){const st=DB.stats;
   modal(`<h2>Your stats</h2><div class="stats"><div><b>${st.played}</b><span>Played</span></div><div><b>${st.td||0}</b><span>TDs</span></div><div><b>${st.fg||0}</b><span>FGs</span></div><div><b>${st.best||0}</b><span>Best streak</span></div></div><p class="note">Stats stay on this device.</p>`)}
 $('bHelp').onclick=help;$('bStats').onclick=stats;
 
