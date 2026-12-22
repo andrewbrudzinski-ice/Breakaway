@@ -1,10 +1,21 @@
 #!/usr/bin/env bash
 # Breakaway daily refresh: re-pulls nflverse data, rebuilds data.json, and writes the page files to site/ (one small file per day).
-# Run:  bash /mnt/project-files/breakaway/refresh.sh
-# Then republish data.json to the Breakaway page (see REFRESH.md). Nothing here deploys anywhere.
+# Run:  bash refresh.sh   (from the project folder, or from a fresh clone of the repo)
+# Then republish the files in site/ to the Breakaway page (see REFRESH.md). Nothing here deploys anywhere.
 set -euo pipefail
-HERE="${BREAKAWAY_HOME:-/mnt/project-files/breakaway}"   # set BREAKAWAY_HOME to run from a clone of this repo
+# where the game lives: BREAKAWAY_HOME if set, else the project folder if this session has it, else the folder this script is in (a repo clone)
+if [ -n "${BREAKAWAY_HOME:-}" ]; then HERE="$BREAKAWAY_HOME"
+elif [ -f /mnt/project-files/breakaway/build_data.py ]; then HERE=/mnt/project-files/breakaway
+else HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; fi
+echo "Working in $HERE"
 CACHE="$HERE/.cache"   # past seasons never change, so they are kept between runs
+mkdir -p "$CACHE/pbp"
+# a fresh clone has no cache: seed the slow parts (single games, play-by-play, contracts) from data-cache/ in the repo
+if [ -d "$HERE/data-cache" ]; then
+  [ -s "$CACHE/weekly_hist.csv" ] || { gunzip -c "$HERE/data-cache/weekly_hist.csv.gz" > "$CACHE/weekly_hist.csv"; cp "$HERE/data-cache/weekly_hist.through" "$CACHE/"; }
+  [ -s "$CACHE/contracts.csv" ] || cp "$HERE/data-cache/contracts.csv" "$CACHE/contracts.csv"
+  for f in "$HERE"/data-cache/pbp/*.csv; do [ -s "$CACHE/pbp/$(basename "$f")" ] || cp "$f" "$CACHE/pbp/"; done
+fi
 rm -rf /tmp/breakaway-refresh
 mkdir -p /tmp/breakaway-refresh "$CACHE"
 W=/tmp/breakaway-refresh
@@ -98,4 +109,4 @@ cp /tmp/breakaway-site/days/*.json "$HERE/site/days/"
 rm -rf "$HERE/site/packs"; mkdir -p "$HERE/site/packs"; cp /tmp/breakaway-site/packs/*.json "$HERE/site/packs/"
 cp "$HERE/index.html" "$HERE/manifest.json" "$HERE/icon.svg" "$HERE/sw.js" "$HERE/site/"
 echo "site: $(ls "$HERE/site/days" | wc -l) day files"
-echo "Done. Now republish the files in /mnt/project-files/breakaway/site to the Breakaway page (see REFRESH.md)."
+echo "Done. Now republish the files in $HERE/site to the Breakaway page (see REFRESH.md)."
