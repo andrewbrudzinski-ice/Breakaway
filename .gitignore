@@ -1,0 +1,5 @@
+# downloaded nflverse files, rebuilt by refresh.sh
+.cache/
+# full question set (about 3 MB), rebuilt by refresh.sh; the page uses site/ instead
+data.json
+__pycache__/

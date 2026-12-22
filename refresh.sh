@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Breakaway daily refresh: re-pulls nflverse data, rebuilds data.json, and writes the page files to site/ (one small file per day).
+# Run:  bash /mnt/project-files/breakaway/refresh.sh
+# Then republish data.json to the Breakaway page (see REFRESH.md). Nothing here deploys anywhere.
+set -euo pipefail
+HERE="${BREAKAWAY_HOME:-/mnt/project-files/breakaway}"   # set BREAKAWAY_HOME to run from a clone of this repo
+CACHE="$HERE/.cache"   # past seasons never change, so they are kept between runs
+rm -rf /tmp/breakaway-refresh
+mkdir -p /tmp/breakaway-refresh "$CACHE"
+W=/tmp/breakaway-refresh
+B=https://github.com/nflverse/nflverse-data/releases/download
+get(){ curl -sSLf --retry 3 --retry-delay 5 -o "$2" "$B/$1"; }
+CUR=$(python3 -I -c "from datetime import datetime;from zoneinfo import ZoneInfo;d=datetime.now(ZoneInfo('America/Detroit'));print(d.year if d.month>=9 else d.year-1)")
+echo "Season $CUR"
+
+# files that change during the year
+get players/players.csv "$W/players.csv"
+get draft_picks/draft_picks.csv "$W/draft_picks.csv"
+get combine/combine.csv "$W/combine.csv"
+get trades/trades.csv "$W/trades_r.csv"
+get schedules/games.csv "$W/sched.csv"
+
+# season stats: past seasons from the cache, the current season fresh
+for y in $(seq 1999 "$CUR"); do
+  for kind in reg post; do
+    f="${kind}_${y}.csv"
+    if [ "$y" -lt "$CUR" ] && [ -s "$CACHE/$f" ]; then cp "$CACHE/$f" "$W/$f"; continue; fi
+    if get "stats_player/stats_player_${kind}_${y}.csv" "$W/$f"; then
+      if [ "$y" -lt "$CUR" ]; then cp "$W/$f" "$CACHE/$f"; fi
+    else
+      echo "no $f yet"; rm -f "$W/$f"
+    fi
+  done
+done
+
+# rosters (jersey numbers, 1980s and 1990s teams): past seasons from the cache
+for y in $(seq 1980 "$CUR"); do
+  f="roster_${y}.csv"
+  if [ "$y" -lt "$CUR" ] && [ -s "$CACHE/$f" ]; then cp "$CACHE/$f" "$W/$f"; continue; fi
+  if get "rosters/roster_${y}.csv" "$W/$f"; then
+    if [ "$y" -lt "$CUR" ]; then cp "$W/$f" "$CACHE/$f"; fi
+  else
+    echo "no $f"; rm -f "$W/$f"
+  fi
+done
+
+# single-game stats: history once, then only the current season
+if [ ! -s "$CACHE/weekly_hist.csv" ] || [ "$(cat "$CACHE/weekly_hist.through" 2>/dev/null)" != "$((CUR-1))" ]; then
+  python3 -I "$HERE/fetch_weekly.py" "$CACHE/weekly_hist.csv" 1999 $((CUR-1))
+  echo $((CUR-1)) > "$CACHE/weekly_hist.through"
+fi
+python3 -I "$HERE/fetch_weekly.py" "$W/weekly_cur.csv" "$CUR" "$CUR"
+{ cat "$CACHE/weekly_hist.csv"; tail -n +2 "$W/weekly_cur.csv"; } > "$W/weekly_all.csv"
+
+# contracts: nflverse only ships them as parquet; convert when pyarrow is available, otherwise keep the last CSV
+if python3 -I -c "import pyarrow" 2>/dev/null && get contracts/historical_contracts.parquet "$W/contracts.parquet"; then
+  python3 -I -c "
+import csv,sys,pyarrow.parquet as pq
+rows=pq.read_table(sys.argv[1],columns=['player','position','team','year_signed','value','apy','gsis_id']).to_pylist()
+w=csv.DictWriter(open(sys.argv[2],'w',newline='',encoding='utf-8'),fieldnames=['player','position','team','year_signed','value','apy','gsis_id']);w.writeheader();w.writerows(rows)
+print('contracts',len(rows))" "$W/contracts.parquet" "$CACHE/contracts.csv"
+else
+  echo "pyarrow not available: using the contracts saved on $(date -r "$CACHE/contracts.csv" +%F 2>/dev/null || echo never)"
+fi
+[ -s "$CACHE/contracts.csv" ] && cp "$CACHE/contracts.csv" "$W/contracts.csv"
+
+# build, check, then swap in
+# play-by-play connections (who caught, intercepted or sacked whom): past seasons cached
+mkdir -p "$W/pbp" "$CACHE/pbp"
+for y in $(seq 1999 "$CUR"); do
+  f="pbp_${y}.csv"
+  if [ "$y" -lt "$CUR" ] && [ -s "$CACHE/pbp/$f" ]; then cp "$CACHE/pbp/$f" "$W/pbp/$f"; continue; fi
+  if python3 -I "$HERE/fetch_pbp.py" "$W/pbp/$f" "$y"; then
+    if [ "$y" -lt "$CUR" ]; then cp "$W/pbp/$f" "$CACHE/pbp/$f"; fi
+  else
+    echo "no play-by-play for $y"; rm -f "$W/pbp/$f"
+  fi
+done
+
+cp "$HERE/schedule.json" "$W/schedule.json" 2>/dev/null || true
+rm -rf /tmp/breakaway-site
+mkdir -p /tmp/breakaway-site
+export BREAKAWAY_SITE=/tmp/breakaway-site
+python3 -I "$HERE/build_data.py" "$W" "$W/data.json" "$W/schedule.json" | grep -E "^(players|era balance|contracts|site files)" | cut -c1-200
+python3 -I - "$W/data.json" <<'PY'
+import json,sys
+d=json.load(open(sys.argv[1]))
+assert len(d['qs'])>=4000 and len(d['names'])>=20000, 'build looks too small'
+print('checked:', len(d['qs']), 'questions,', len(d['names']), 'names, built', d['built'], ', days scheduled', len(d['sched']))
+PY
+cp "$W/data.json" "$HERE/data.json"
+cp "$W/schedule.json" "$HERE/schedule.json"
+
+# the page's files: today's questions, names, a practice pack, plus the page itself
+mkdir -p "$HERE/site/days"
+cp /tmp/breakaway-site/names.json /tmp/breakaway-site/meta.json /tmp/breakaway-site/practice.json "$HERE/site/"
+cp /tmp/breakaway-site/days/*.json "$HERE/site/days/"
+cp "$HERE/index.html" "$HERE/manifest.json" "$HERE/icon.svg" "$HERE/sw.js" "$HERE/site/"
+echo "site: $(ls "$HERE/site/days" | wc -l) day files"
+echo "Done. Now republish the files in /mnt/project-files/breakaway/site to the Breakaway page (see REFRESH.md)."

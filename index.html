@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Breakaway</title>
+<meta name="claude:search" content="Breakaway is a daily football trivia game played as one drive down a field. Each question is a play: name a pro player who fits, and the rarer the answer, the more yards you gain toward a touchdown or field goal. It looks like a retro pixel art video game: a small pixel ball carrier runs down a night stadium field in side view on each gain, with crowded stands behind him and clean, readable lettering, with a scoreboard, a play clock and a share card for group chats.">
+<meta name="theme-color" content="#0a0f2c">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:#0a0f2c;--bg2:#121a44;--panel:light-dark(#f4f1e6,#151c40);--ink:light-dark(#12172e,#eef0f7);
+  --muted:light-dark(#545a70,#a3a9c2);--line:light-dark(#12172e,#060914);--chalk:#f4f1e6;
+  --pylon:#ff6b1a;--first:#ffd23f;--los:#4aa3ff;--navy:#16263a;
+  --t0:#d7dcd3;--t1:#2f7de1;--t2:#1fa35a;--t3:#f2c230;--t4:#8a3dff;--sack:#e5484d;
+  --px:'Pixelify Sans',ui-monospace,monospace;--hd:'Barlow Condensed','Arial Narrow',sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;
+  background:var(--bg) repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.025) 3px 4px);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:640px;margin:0 auto;padding:10px 12px 28px}
+header{display:flex;align-items:center;gap:10px;color:var(--chalk);padding:4px 2px 10px}
+h1{font:700 32px/1 var(--px);letter-spacing:1px;margin:0;flex:1;color:var(--chalk);text-shadow:3px 3px 0 var(--pylon)}
+h1 small{font:700 18px var(--hd);color:var(--first);margin-left:10px;text-shadow:none;vertical-align:middle}
+.ib{width:44px;height:44px;border:3px solid var(--chalk);background:var(--navy);color:var(--chalk);font:700 20px var(--hd);box-shadow:3px 3px 0 #000}
+.ib:active,.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+.ib:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--first);outline-offset:2px}
+.field{border:3px solid #000;box-shadow:4px 4px 0 #000;background:#0a0f2c;overflow:hidden}
+.field canvas{display:block;width:100%;height:auto;aspect-ratio:192/104}
+.mini{position:relative;height:10px;margin:10px 2px 0;background:#2f8f3a;border:2px solid #000}
+.mini .ez{position:absolute;top:0;bottom:0;width:8.333%;background:#1d3357}.mini .l{left:0}.mini .r{right:0}
+#mBall{position:absolute;top:-5px;width:12px;height:16px;margin-left:-6px;background:#8a4a22;border:2px solid #000;transition:left .9s cubic-bezier(.3,.7,.35,1)}
+#mFd{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;background:var(--first);transition:left .4s}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 64px;gap:6px;margin:14px 0 12px}
+.cell,.clock{background:#05081a;border:3px solid #000;box-shadow:3px 3px 0 rgba(0,0,0,.6);color:var(--chalk)}
+.cell{padding:6px 6px 4px;text-align:center}
+.cell b{display:block;font:700 22px/1.1 var(--hd);color:var(--first);white-space:nowrap}
+.cell span{font:600 11px Barlow,sans-serif;opacity:.75;text-transform:uppercase;letter-spacing:1px}
+.clock{position:relative;display:grid;place-items:center}
+.clock svg{width:52px;height:52px;transform:rotate(-90deg)}
+.clock b{position:absolute;font:700 22px var(--hd);color:var(--chalk)}
+.clock.low b{color:var(--sack)}
+.card{background:var(--panel);border:3px solid #000;box-shadow:4px 4px 0 #000;padding:16px 14px}
+.kicker{font:600 13px Barlow,sans-serif;color:var(--muted);margin-bottom:6px}
+.q{font:700 25px/1.15 var(--hd);margin:0 0 14px}
+.row{display:flex;gap:8px}
+input{flex:1;font:500 17px Barlow,sans-serif;padding:11px 12px;border:3px solid var(--line);border-radius:0;background:light-dark(#fff,#0b1030);color:var(--ink);min-height:48px}
+.btn{border:3px solid #000;border-radius:0;padding:10px 16px;min-height:48px;font:700 19px var(--hd);background:var(--pylon);color:#1d0d02;box-shadow:3px 3px 0 #000}
+.btn.alt{background:var(--panel);color:var(--ink)}
+.btn.big{width:100%;font-size:21px}
+.btn:disabled{opacity:.45;cursor:default}
+.fb{min-height:24px;margin-top:8px;font-weight:600;color:var(--muted)}
+.fb.bad{color:var(--sack)}
+.ladder{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 12px Barlow,sans-serif;padding:3px 8px 3px 5px;border:2px solid #000;background:color-mix(in srgb,var(--c) 28%,var(--panel))}
+.chip i{width:10px;height:10px;background:var(--c);border:1px solid #000}
+.choices{display:grid;gap:10px}
+.choices .btn small{display:block;font:500 13px Barlow,sans-serif;opacity:.9}
+.overlay{position:fixed;inset:0;display:none;place-items:center;background:rgba(5,8,26,.6);z-index:5;padding:20px}
+.overlay.on{display:grid}
+.reveal{width:min(340px,100%);border:4px solid #000;box-shadow:6px 6px 0 #000;padding:22px 18px 18px;text-align:center;background:var(--c);color:var(--tc,#0b1a12);animation:pop .35s steps(4)}
+.reveal .tn{font:800 38px/1 var(--hd);text-transform:uppercase;letter-spacing:1px}
+.reveal .yd{font:800 64px/1 var(--hd);margin:8px 0}
+.reveal .who{font-weight:700;font-size:18px}
+.reveal .sub{font-size:14px;margin:6px 0 16px;opacity:.9}
+.reveal .btn{background:#05081a;color:#fff;width:100%}
+@keyframes pop{from{transform:scale(.5)}to{transform:scale(1)}}
+.modal{width:min(520px,100%);max-height:86vh;overflow:auto;background:var(--panel);border:4px solid #000;box-shadow:6px 6px 0 #000;padding:18px}
+.modal h2{font:800 30px/1 var(--hd);margin:0 0 12px}
+.modal ul{padding-left:20px;margin:8px 0}
+.modal li{margin:4px 0}
+.result{font:800 50px/1 var(--hd);margin:4px 0}
+.result.td{color:var(--pylon);text-shadow:3px 3px 0 #000}
+.drive{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+.drive li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:10px;align-items:start;font-size:15px}
+.drive i{width:14px;height:14px;margin-top:3px;background:var(--c);border:2px solid #000}
+.drive .dq{color:var(--muted);font-size:13px}
+.drive .dy{font:700 16px var(--hd);white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.stats div{text-align:center;border:2px solid #000;background:color-mix(in srgb,var(--ink) 7%,var(--panel));padding:8px 4px}
+.stats b{display:block;font:800 26px/1 var(--hd)}
+.stats span{font-size:12px;color:var(--muted)}
+pre.share{white-space:pre-wrap;font:15px/1.4 ui-monospace,Menlo,monospace;background:color-mix(in srgb,var(--ink) 7%,var(--panel));border:2px solid #000;padding:10px 12px;margin:10px 0}
+.note{font-size:13px;color:var(--muted)}
+details.ans{border:2px solid #000;margin:8px 0;background:color-mix(in srgb,var(--ink) 4%,var(--panel))}
+details.ans summary{cursor:pointer;padding:10px 12px;display:grid;gap:2px}
+details.ans summary span{font:700 17px/1.2 var(--hd)}details.ans summary small{color:var(--muted);font-size:13px}
+details.ans p{margin:0 12px 10px;font-size:15px}details.ans mark{background:var(--first);color:#111;padding:0 3px}
+.lbt{list-style:none;counter-reset:r;padding:0;margin:0;display:grid;gap:4px}
+.lbt li{counter-increment:r;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:6px 8px;border:2px solid #000;background:color-mix(in srgb,var(--ink) 4%,var(--panel))}
+.lbt li::before{content:counter(r);font:800 18px var(--hd);grid-row:span 2}
+.lbt li span{font-weight:700}.lbt li b{font:800 18px var(--hd);grid-row:span 2}.lbt li small{color:var(--muted);font-size:12px}
+.lbt li.me{background:color-mix(in srgb,var(--first) 35%,var(--panel))}
+.deep{font-size:13px;color:var(--muted);margin-top:2px}
+.foot{color:rgba(244,241,230,.65);font-size:12px;text-align:center;margin-top:16px}
+.foot a{color:inherit}
+.hide{display:none!important}
+@media (max-width:380px){.q{font-size:19px}.cell b{font-size:17px}h1{font-size:27px}.board{grid-template-columns:repeat(3,minmax(0,1fr)) 56px}}
+@media (prefers-reduced-motion:reduce){#mBall,#mFd{transition:none}.reveal{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Breakaway<small id="pno"></small></h1>
+    <button class="ib" id="bHelp" aria-label="How to play">?</button>
+    <button class="ib" id="bStats" aria-label="Your stats">&#9776;</button>
+  </header>
+
+  <div class="field" aria-hidden="true">
+    <canvas id="pitch" width="192" height="104"></canvas>
+  </div>
+  <div class="mini" aria-hidden="true"><i class="ez l"></i><i class="ez r"></i><s id="mFd"></s><b id="mBall"></b></div>
+
+  <div class="board">
+    <div class="cell"><b id="sDown">1st &amp; 10</b><span>Down</span></div>
+    <div class="cell"><b id="sBall">Own 25</b><span>Ball on</span></div>
+    <div class="cell"><b id="sPlay">0 / 12</b><span>Plays</span></div>
+    <div class="clock" id="clock"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="23" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="5"/><circle id="ring" cx="27" cy="27" r="23" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="0"/></svg><b id="sClock">20</b></div>
+  </div>
+
+  <section class="card" id="card">
+    <div id="loading">Loading today's drive…</div>
+  </section>
+
+  <p class="foot">Player data from <a href="https://github.com/nflverse/nflverse-data" target="_blank" rel="noopener">nflverse</a> (CC BY 4.0): stats from 1999 to this season, rosters and the draft back to 1980, single games, play-by-play, combine, trades, playoffs and coaches. Contracts from Over The Cap via nflverse. <span id="built"></span> Not affiliated with any league or team.</p>
+</div>
+
+<div class="overlay" id="ov"></div>
+
+<script>
+{
+/* ---------- constants ---------- */
+const TIERS=[
+  {n:'Common',y:3,sq:'⬜',c:'var(--t0)'},
+  {n:'Solid',y:7,sq:'🟦',c:'var(--t1)',tc:'#fff'},
+  {n:'Deep cut',y:15,sq:'🟩',c:'var(--t2)',tc:'#fff'},
+  {n:'Rare',y:30,sq:'🟨',c:'var(--t3)'},
+  {n:'Breakaway',y:50,sq:'🟪',c:'var(--t4)',tc:'#fff'}];
+const CLOCK=20, POOL=12, START=25, SACK=5;
+const EPOCH=Date.UTC(2026,11,21); // puzzle #1 = Dec 21, 2026 (Eastern)
+// Daily leaderboard backend (Supabase). Empty means the leaderboard is off. See LEADERBOARD.md.
+const LB={url:'',key:''};
+const KEY='breakaway:v1';
+const ALIAS={'megatron':'Calvin Johnson','beast mode':'Marshawn Lynch','cmc':'Christian McCaffrey','gronk':'Rob Gronkowski',
+  'ochocinco':'Chad Johnson','chad ochocinco':'Chad Johnson','tb12':'Tom Brady','lt':'LaDainian Tomlinson','big ben':'Ben Roethlisberger',
+  'matty ice':'Matt Ryan','hollywood brown':'Marquise Brown','ahmad gardner':'Sauce Gardner','michael vick':'Mike Vick','mjd':'Maurice Jones-Drew',
+  'arsb':'Amon-Ra St. Brown','sun god':'Amon-Ra St. Brown','obj':'Odell Beckham Jr.','tj watt':'T.J. Watt','jj watt':'J.J. Watt',
+  'joe cool':'Joe Montana','ed reed':'Ed Reed','hines':'Hines Ward','djax':'DeSean Jackson','larry fitz':'Larry Fitzgerald','fitz':'Larry Fitzgerald',
+  'tyreek':'Tyreek Hill','cheetah':'Tyreek Hill','kamara':'Alvin Kamara','prime time':'Deion Sanders','primetime':'Deion Sanders','shady mccoy':'LeSean McCoy','shady':'LeSean McCoy'};
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SUF=new Set(['jr','sr','ii','iii','iv']);
+function norm(s){
+  s=String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.'’`]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+  const out=[];let run='';
+  for(const w of s.split(' ')){ if(!w)continue;
+    if(SUF.has(w)&&out.length+(run?1:0)>0)continue;
+    if(w.length===1){run+=w;continue}
+    if(run){out.push(run);run=''} out.push(w)}
+  if(run)out.push(run);
+  return out.join(' ')}
+function lev(a,b,max){
+  if(Math.abs(a.length-b.length)>max)return max+1;
+  let p=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){let c=[i],m=i;
+    for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(c[j]<m)m=c[j]}
+    if(m>max)return max+1;p=c}
+  return p[b.length]}
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,seed){const r=rng(seed),a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const tierOf=(rank,n)=>{const p=rank/n;return p<.1?0:p<.3?1:p<.6?2:p<.9?3:4};
+const ord=d=>['','1st','2nd','3rd','4th'][d]||'4th';
+const ballText=pos=>pos===50?'50':pos<50?'Own '+pos:'Opp '+(100-pos);
+// the puzzle day flips at midnight Eastern for everyone, wherever they are
+function eastern(d=new Date()){const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(d);
+  const g=t=>+p.find(x=>x.type===t).value;return{y:g('year'),m:g('month'),d:g('day'),h:g('hour')%24,mi:g('minute')}}
+const dayNo=()=>{const e=eastern();return Math.round((Date.UTC(e.y,e.m-1,e.d)-EPOCH)/864e5)+1};
+function store(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function save(){if(mode==='daily'&&S)DB.games[S.n]=S;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+
+/* ---------- data ---------- */
+let D,byName=new Map(),lastIdx=new Map(),NN=[];
+const CATS=['loc','team','lg','col','more','now','feat','era','season','conn'];
+const MIX=[['loc',1],['team',2],['col',1],['lg',1],['more',1],['feat',1],['now',1],['era',2],['season',1],['conn',1]]; // same mix as the build
+function prep(d){ // names + meta; questions arrive per day (or all at once from an older single data file)
+  D=d;D.qs=[];D.byId=new Map();D.idx=new Map();D.days=new Map();D.cat={};CATS.forEach(k=>D.cat[k]=[]);
+  NN=d.names.map(norm);
+  NN.forEach((n,i)=>{(byName.get(n)||byName.set(n,[]).get(n)).push(i);
+    const t=n.split(' ');for(const k of new Set([t[t.length-1],t.slice(-2).join(' ')]))if(k&&k!==n)(lastIdx.get(k)||lastIdx.set(k,[]).get(k)).push(i)});
+  if(d.qs0)addQs(d.qs0)}
+function addQs(list){ // returns indices into D.qs, adding any question not seen yet
+  return list.map(q=>{if(q.id&&D.idx.has(q.id))return D.idx.get(q.id);
+    const i=D.qs.length;D.qs.push(q);q.rank=new Map();q.a.forEach((p,r)=>{if(!q.rank.has(p))q.rank.set(p,r)});
+    if(q.id){D.byId.set(q.id,q);D.idx.set(q.id,i)}
+    (q.l?D.cat.loc:D.cat[q.c]||D.cat.lg).push(i);return i})}
+const qOf=id=>typeof id==='number'?D.qs[id]:D.byId.get(id)||D.byId.get(D.alias?.[id]);
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);return r.json()}
+async function loadDay(n){ // the day's 13 questions, in order: 12 plays + the end-of-half kick
+  if(D.days.has(n))return D.days.get(n);let idx=null;
+  if(D.sched){const ids=D.sched[n];if(ids){const f=ids.map(id=>D.idx.get(id)).filter(i=>i!==undefined);if(f.length===POOL+1)idx=f}}
+  else if(D.split&&D.dayList.has(n)){const j=await getJSON(`days/${n}.json`);if(j.qs.length===POOL+1)idx=addQs(j.qs)}
+  if(!idx){await loadPractice();idx=pickDay(n)}
+  D.days.set(n,idx);return idx}
+let practiceP=null;
+function loadPractice(){if(!D.split)return Promise.resolve();return practiceP||(practiceP=getJSON('practice.json').then(j=>{addQs(j.qs)}))}
+function pickDay(n){ // practice drives and any day missing from the schedule: same mix as the build
+  const c={};for(const k of CATS)c[k]=shuffle([...D.cat[k]],n*31+k.length*7);
+  const used=new Set(),all=shuffle(D.qs.map((q,i)=>i),n*13+5),plays=[];
+  const take=a=>{for(const i of a)if(!used.has(i)){used.add(i);return i}for(const i of all)if(!used.has(i)){used.add(i);return i}};
+  for(const [k,m] of MIX)for(let j=0;j<m;j++)plays.push(take(c[k]));
+  return [...shuffle(plays,n*7919+1),take(c.lg)]}
+
+/* ---------- answer matching ---------- */
+function bestIn(q,ids){let b=null;for(const i of ids){const r=q.rank.get(i);if(r!==undefined&&(b===null||r<b.r))b={i,r}}return b}
+function judge(input,q){
+  let n=norm(input);if(!n)return{msg:'Type a player name.'};
+  if(ALIAS[n])n=norm(ALIAS[n]);
+  const ex=byName.get(n);
+  if(ex){const b=bestIn(q,ex);return b?{ok:b}:{msg:'No gain. Try another.',bad:1}}
+  const ln=lastIdx.get(n);
+  if(ln){const inQ=ln.filter(i=>q.rank.has(i));
+    const names=new Set(inQ.map(i=>NN[i]));
+    if(names.size===1)return{ok:bestIn(q,inQ)};
+    if(names.size>1)return{msg:'More than one fits. Add a first name.'};
+    return{msg:'No gain. Try another.',bad:1}}
+  const tol=n.length<=10?1:2;let best=tol+1,hits=[];
+  for(const i of q.rank.keys()){const d=lev(n,NN[i],tol);if(d<best){best=d;hits=[i]}else if(d===best)hits.push(i)}
+  if(best<=tol){const names=new Set(hits.map(i=>NN[i]));
+    if(names.size===1)return{ok:bestIn(q,hits)};return{msg:'Check the spelling. More than one name is close.'}}
+  for(let i=0;i<NN.length;i++)if(lev(n,NN[i],tol)<=tol)return{msg:'No gain. Try another.',bad:1};
+  return{msg:"That name isn't in our book (1980 to now). Check the spelling.",bad:1}}
+
+/* ---------- state ---------- */
+let DB=store();DB.games=DB.games||{};DB.stats=DB.stats||{played:0,td:0,fg:0,zero:0,streak:0,best:0,last:0};
+let S=null,Q=[],mode='daily',timer=null,tLeft=CLOCK;
+function newGame(n){return{n,pos:START,down:1,marker:START+10,qi:0,plays:[],st:'pre',res:null,why:''}}
+function kickReq(pos){return pos>=80?0:pos>=65?1:pos>=55?2:-1}
+const kickDist=pos=>100-pos+17;
+
+/* ---------- field ---------- */
+/*PIXEL-START*/
+// Breakaway pixel field: an original 192x104 pixel scene, drawn in code.
+function Pitch(mk){
+  const W=192,H=104,YD=4,X0=40,FIELD_TOP=60,WORLD=560;
+  const C={sky0:'#0a0f2c',sky1:'#121a44',tower:'#2b3150',lamp:'#fff4c2',glow:'#6d6a4e',
+    conc:'#262b40',conc2:'#1d2134',rail:'#aeb6c6',aisle:'#3b4260',
+    wall:'#13213a',wall2:'#0d1729',stripe:'#ff6b1a',
+    turf:'#2f8f3a',turf2:'#2a8235',turfFar:'#236f2d',line:'#e9f0e2',ez:'#1d3357',ez2:'#24406e',
+    post:'#ffd23f',los:'#4aa3ff',fd:'#ffd23f',shadow:'rgba(0,0,0,.38)'};
+  const CROWD=['#c45a22','#b9b6ad','#2a3a5e','#b89a3a','#8f3e3e','#3f78b0','#5f677a','#c27a4a','#1b2742','#7a3d22'];
+  const SKIN=['#f0c39a','#d79c6d','#a8693f','#6e4127','#e8b48a'];
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const px=(g,x,y,c,w=1,h=1)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+  // 3x5 pixel font
+  const F={'0':'111101101101111','1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001',
+    '5':'111100111001111','6':'111100111101111','7':'111001010010010','8':'111101111101111','9':'111101111001111',
+    B:'110101110101110',R:'110101110110101',E:'111100110100111',A:'010101111101101',K:'101110100110101',W:'101101101111101',Y:'101101010010010'};
+  const text=(g,s,x,y,c)=>{for(const ch of s){const m=F[ch];if(m)for(let i=0;i<15;i++)if(m[i]==='1')px(g,x+i%3,y+(i/3|0),c);x+=4}};
+  const layer=(w,h)=>{const c=mk(w,h);const g=c.getContext('2d');g.imageSmoothingEnabled=false;return[c,g]};
+
+  // sky with light towers (parallax .2)
+  const [sky,gs]=layer(300,40);
+  px(gs,0,0,C.sky0,300,40);for(let x=0;x<300;x++)for(let y=0;y<14;y++)if((x+y)%2===0&&y>7)px(gs,x,y,C.sky1);
+  for(let i=0;i<40;i++)px(gs,(rnd()*300)|0,(rnd()*8)|0,'#3c4683');
+  for(const tx of [20,110,200,290]){px(gs,tx+3,4,C.tower,2,12);px(gs,tx-2,1,C.tower,12,5);
+    for(let i=0;i<5;i++)for(let j=0;j<2;j++)px(gs,tx-1+i*2,2+j*2,C.lamp);
+    for(let i=-3;i<15;i++)for(let j=-2;j<9;j++){if(((i+j)&1)&&(i<-1||i>11||j<0||j>6)&&Math.abs(i-5)+Math.abs(j-3)<11)px(gs,tx-1+i,j+1,C.glow)}}
+
+  // upper deck (parallax .5), rows 10..35
+  const [up,gu]=layer(420,36);
+  px(gu,0,0,C.conc2,420,36);
+  for(let r=0;r<11;r++){const y=1+r*2;px(gu,0,y+1,C.conc,420,1);
+    for(let x=(r%2);x<420;x+=2){if(x%36<2)continue;if(rnd()<.74)px(gu,x,y,CROWD[(rnd()*CROWD.length)|0])}}
+  for(let y=0;y<10;y++)for(let x=(y%2);x<420;x+=(y<4?1:2))if(y<4||((x+y)%4===0))px(gu,x,y,'rgba(8,12,36,'+(0.55-y*0.05)+')');
+  for(let x=0;x<420;x+=36)px(gu,x,0,C.aisle,2,24);
+  px(gu,0,24,C.rail,420,1);for(let x=0;x<420;x+=6)px(gu,x,25,'#59627c',1,1);
+  for(let x=0;x<420;x+=48){px(gu,x,26,C.stripe,24,2);px(gu,x+24,26,'#24406e',24,2)}
+  px(gu,0,28,'#0b1020',420,8);for(let x=2;x<420;x+=7){px(gu,x,30,rnd()<.7?'#e8d79a':'#3a3f55',4,3)}
+
+  // lower deck, two crowd frames (parallax .75), rows 36..52
+  const people=[];
+  for(let row=0;row<4;row++)for(let x=(row%2)*2;x<520;x+=3){if(x%44<3)continue;if(rnd()<.9)people.push({x,row,c:CROWD[(rnd()*CROWD.length)|0],s:SKIN[(rnd()*SKIN.length)|0],a:rnd()})}
+  const lower=[0,1].map(fr=>{const [c,g]=layer(520,16);px(g,0,0,C.conc2,520,16);
+    for(let row=0;row<4;row++)px(g,0,3+row*4,C.conc,520,1);
+    for(let x=0;x<520;x+=44)px(g,x,0,C.aisle,3,16);
+    for(const p of people){const up=fr&&p.a<.35?1:0,y=row0(p.row)-up;px(g,p.x,y,p.s);px(g,p.x,y+1,p.c,2,2);if(up&&p.a<.18){px(g,p.x-1,y-1,p.s);px(g,p.x+2,y-1,p.s)}}
+    return c});
+  function row0(r){return 0+r*4}
+
+  // wall + field (parallax 1): drawn sharp at screen resolution, so lines and lettering stay clean
+  const FT=8,FH=44,skew=8; // field top in layer, field height, perspective lean
+  const leanf=r=>skew*(FH-r)/FH;
+  const FONT="'Barlow Condensed','Arial Narrow',sans-serif";
+  let fl=null,flZ=0;
+  function buildField(Z){
+    const c=mk(WORLD*Z,52*Z),g=c.getContext('2d');
+    const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x*Z,y*Z,w*Z,h*Z)};
+    const quad=(x,w,r0,r1,col)=>{g.fillStyle=col;g.beginPath();g.moveTo((x+leanf(r0))*Z,(FT+r0)*Z);g.lineTo((x+w+leanf(r0))*Z,(FT+r0)*Z);g.lineTo((x+w+leanf(r1))*Z,(FT+r1)*Z);g.lineTo((x+leanf(r1))*Z,(FT+r1)*Z);g.closePath();g.fill()};
+    R(0,0,WORLD,8,C.wall);R(0,3.4,WORLD,.5,C.stripe);R(0,7.5,WORLD,.5,C.wall2);
+    g.textBaseline='middle';g.textAlign='center';g.font=`700 ${5*Z}px ${FONT}`;
+    for(let x=8;x<WORLD;x+=72){R(x,1,42,6,'#0a1222');g.fillStyle=x%144<72?C.stripe:'#f2efe4';g.fillText('BREAKAWAY',(x+21)*Z,4.2*Z)}
+    R(0,FT,WORLD,FH,'#1c4a24');
+    for(let yd=0;yd<100;yd+=5)quad(X0+(yd+10)*YD,5*YD,0,FH,(yd/5)%2?C.turf2:C.turf);
+    for(const ez of [0,1]){const x0=X0+(ez?110:0)*YD;quad(x0,10*YD,0,FH,C.ez);for(let k=3;k<10*YD-2;k+=6)quad(x0+k,2,0,FH,C.ez2)}
+    g.fillStyle='rgba(0,0,0,.14)';g.fillRect(0,FT*Z,WORLD*Z,3*Z);
+    R(0,FT,WORLD,.6,C.line);R(0,FT+FH-.6,WORLD,.6,C.line);
+    for(let yd=0;yd<=100;yd+=5){const w=yd===0||yd===100?1.1:.55;quad(X0+(yd+10)*YD-w/2,w,0,FH,yd%10?'rgba(233,240,226,.55)':C.line)}
+    for(let yd=1;yd<100;yd++)for(const r of [14,30])quad(X0+(yd+10)*YD-.25,.5,r,r+1.5,'rgba(233,240,226,.7)');
+    g.font=`800 ${7.5*Z}px ${FONT}`;g.fillStyle='#f4f7ee';
+    for(let yd=10;yd<100;yd+=10){const v=String(yd<=50?yd:100-yd);g.fillText(v,(X0+(yd+10)*YD+leanf(38))*Z,(FT+38.5)*Z)}
+    g.font=`800 ${5.6*Z}px ${FONT}`;g.fillStyle=C.stripe;
+    for(const ez of [0,1])g.fillText('BREAKAWAY',(X0+(ez?110:0)*YD+20+leanf(38))*Z,(FT+38.5)*Z);
+    fl=c;flZ=Z}
+
+  // sprites
+  const PAL={H:'#16263a',h:'#ff6b1a',F:'#c9ced6',J:'#ff6b1a',j:'#c4501a',N:'#ffffff',P:'#f1efe6',p:'#bdb8a8',K:'#16263a',B:'#0a0a0a',O:'#8a4a22',G:'#16263a',S:'#e0a37a'};
+  const DPAL={...PAL,H:'#f2efe4',h:'#24406e',J:'#24406e',j:'#182c4e',P:'#d9d6ca',K:'#f2efe4',G:'#f2efe4',N:'#ffd23f',F:'#7d8699'};
+  const TOP=["....HHHH....","...HhhhhH...","...HHHHHHF..","...HHHHHFHF.","....HHHH.F..","....SSS.....","..JJJJJJJ...",".JJjNNJJOO..",".JjjNNJOOOO.",".Jjj.JJGOO.."];
+  const LEGS={idle:["..GPPPPP....","...PP.PP....","...PP.PP....","...KK.KK....","...KK.KK....","..BBB.BBB..."],
+    a:["..GPPPPP....","..pp..PPP...",".pp.....PP..","KK.......KK.","K.........K.","BB........BB"],
+    b:["..GPPPPP....","....pPPP....","....pPP.....","....KKK.....","....KK.K....","...BB..BB..."],
+    c:["..GPPPPP....","..PPP..pp...",".PP.....pp..","KK.......KK.","K.........K.","BB........BB"],
+    d:["..GPPPPP....","....PPPp....",".....PPp....","....KKK.....","...K.KK.....","..BB..BB...."]};
+  const CELEB=["..........OO",".........OOO","....HHHH.GO.","...HhhhhHJ..","...HHHHHHF..","...HHHHHFHF.","....HHHHJF..","..JJJJJJJ...",".GJjNNJJ....","..JjNNJJ....","...PPPPP....","...PP.PP....","...PP.PP....","...KK.KK....","...KK.KK....","..BBB.BBB..."];
+  const DOWN=["................","..........HHH...",".........HhhHHF.","BBKKPPJJJJJHHHHF","BBKKPPJNNJJJHHF.","..KKPPJJJJGOO...","...........OO..."];
+  const DEF_TOP=["....HHHH....","...HhhhhH...","...HHHHHHF..","...HHHHHFHF.","....HHHH.F..","....SSS.....","..JJJJJJJ...",".JJjNNJJJG..",".JjjNNJJ....",".Jjj.JJ....."];
+  const spr=(rows,pal,flip)=>{const w=rows[0].length+2,h=rows.length+2,[c,g]=layer(w,h);
+    const on=(x,y)=>y>=0&&y<rows.length&&x>=0&&x<rows[0].length&&!!pal[rows[y][x]];
+    for(let y=-1;y<=rows.length;y++)for(let x=-1;x<=rows[0].length;x++)if(!on(x,y)&&(on(x-1,y)||on(x+1,y)||on(x,y-1)||on(x,y+1))){const X=x+1;px(g,flip?w-1-X:X,y+1,'#06080d')}
+    rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(pal[ch]){const X=x+1;px(g,flip?w-1-X:X,y+1,pal[ch])}}));return c};
+  const S={idle:spr([...TOP,...LEGS.idle],PAL),celeb:spr(CELEB,PAL),down:spr(DOWN,PAL)};
+  for(const k of 'abcd')S[k]=spr([...TOP,...LEGS[k]],PAL);
+  const D=['a','b','c','d'].map(k=>spr([...DEF_TOP,...LEGS[k]],DPAL,true));
+
+  const FEET=92; // screen row of the runner's feet
+  let SOFT=true;
+  function draw(ctx,v,Z=1){
+    // v: {x: runner world px, mode:'idle'|'run'|'sack'|'td', t: ms, k: 0..1 progress, dist: px travelled, los, fd (world px or null), cheer}
+    if(flZ!==Z)buildField(Z);
+    ctx.imageSmoothingEnabled=false;
+    const cam=Math.max(0,Math.min(WORLD-W,v.x-72)); // fractional camera, so the field scrolls smoothly
+    // stands are drawn soft, like a camera focused on the field, so the crowd doesn't fight the lettering
+    ctx.imageSmoothingEnabled=SOFT;
+    const L=(img,f,y)=>ctx.drawImage(img,Math.round(-cam*f*Z),y*Z,img.width*Z,img.height*Z);
+    L(sky,.2,0);L(up,.5,10);
+    const fr=((v.t/(v.cheer?140:650))|0)%2;L(lower[fr],.75,36);
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(fl,Math.round(-cam*Z),52*Z);
+    const R=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(Math.round((x-cam)*Z),Math.round(y*Z),Math.max(1,Math.round(w*Z)),Math.max(1,Math.round(h*Z)))};
+    for(const gx of [X0,X0+120*YD]){const x=gx+skew;R(x-.6,40,1.2,21,C.post);R(x-5,39.5,10,1.2,C.post);R(x-5.6,26,1.2,14,C.post);R(x+4.4,26,1.2,14,C.post)}
+    const line=(wx,c)=>{if(wx==null)return;const w=.9;ctx.fillStyle=c;ctx.beginPath();
+      ctx.moveTo((wx-w/2+skew-cam)*Z,60*Z);ctx.lineTo((wx+w/2+skew-cam)*Z,60*Z);ctx.lineTo((wx+w/2-cam)*Z,104*Z);ctx.lineTo((wx-w/2-cam)*Z,104*Z);ctx.fill()};
+    line(v.fd,C.fd);line(v.los,C.los);
+    const sx=v.x+leanf(FEET-60)-cam;
+    const SP=(img,dx,dy)=>ctx.drawImage(img,Math.round((sx+dx)*Z),Math.round(dy*Z),img.width*Z,img.height*Z);
+    const shadow=()=>{ctx.fillStyle=C.shadow;ctx.beginPath();ctx.ellipse(sx*Z,(FEET+.5)*Z,5.5*Z,1.4*Z,0,0,7);ctx.fill()};
+    shadow();
+    if(v.mode==='run'){const f='abcd'[((v.dist||0)/3|0)%4],bob=(f==='b'||f==='d')?1:0;SP(S[f],-7,FEET-17-bob)}
+    else if(v.mode==='sack'){const k=v.k||0;
+      if(k<.45){SP(S.idle,-7,FEET-17);const dx=60*(1-k/.45),f=((v.t/70)|0)%4;SP(D[f],1+dx,FEET-17)}
+      else{SP(S.down,-9,FEET-8);SP(D[1],3,FEET-16)}}
+    else if(v.mode==='td'){const hop=Math.abs(Math.sin(v.t/140))*5;SP(S.celeb,-7,FEET-17-hop)}
+    else SP(S.idle,-7,FEET-17);
+  }
+  return {W,H,draw,worldX:pos=>X0+(10+pos)*YD,YD,reset(){flZ=0}};
+}
+/*PIXEL-END*/
+// ---- pixel field animation ----
+const reduced=!!self.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+let PITCH=null,cx=null,runDur=0;
+const A={x:null,from:0,to:0,t0:0,dur:0,mode:'idle',after:'idle',los:null,fd:null,nLos:null,nFd:null,last:0};
+const ease=k=>1-Math.pow(1-k,2.2);
+let ZZ=0;
+function drawField(){
+  try{const cv=$('pitch');cx=cv.getContext('2d');
+    PITCH=Pitch((w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c});
+    // match the canvas to the screen's real pixels so lines and lettering stay sharp
+    const fit=()=>{const z=Math.max(2,Math.min(8,Math.round((cv.clientWidth||340)*(self.devicePixelRatio||1)/192)));if(z!==ZZ){ZZ=z;cv.width=192*z;cv.height=104*z;A.last=0}};
+    fit();if(self.ResizeObserver)new ResizeObserver(fit).observe(cv);
+    document.fonts?.load("800 20px 'Barlow Condensed'").then(()=>{PITCH.reset();A.last=0}).catch(()=>{});
+    requestAnimationFrame(loop)}catch(e){PITCH=null} // the game still plays without the field picture
+}
+function loop(t){
+  requestAnimationFrame(loop);
+  if(document.hidden||A.x===null)return;
+  const moving=A.mode==='run'||A.mode==='sack';
+  if(!moving&&A.mode!=='td'&&t-A.last<110)return; // idle: a few frames a second is plenty
+  A.last=t;let k=1,dist=0;
+  if(moving){k=Math.min(1,(t-A.t0)/(A.dur*1000));
+    const e=A.mode==='sack'?(k<.45?0:ease((k-.45)/.55)):ease(k);
+    A.x=A.from+(A.to-A.from)*e;dist=Math.abs(A.x-A.from);
+    if(k>=1){A.x=A.to;A.mode=A.after;A.los=A.nLos;A.fd=A.nFd}}
+  PITCH.draw(cx,{x:A.x,mode:A.mode,t,k,dist,los:A.los,fd:A.fd,cheer:A.mode==='run'||A.mode==='td'},ZZ)}
+function setPitch(){
+  if(!PITCH)return;
+  const td=S.pos>=100,to=PITCH.worldX(td?103:S.pos);
+  const nLos=td||S.st==='over'?null:PITCH.worldX(S.pos),nFd=td||S.st==='over'||S.marker>=100?null:PITCH.worldX(Math.min(S.marker,100));
+  if(A.x===null||reduced){A.x=to;A.to=to;A.mode=td?'td':'idle';A.los=nLos;A.fd=nFd;runDur=0;return}
+  if(to===A.to){if(A.mode==='idle'||A.mode==='td'){A.los=nLos;A.fd=nFd}runDur=0;return}
+  const gain=to>A.to,yd=Math.abs(to-A.to)/PITCH.YD;
+  A.from=A.x;A.to=to;A.t0=performance.now();A.mode=gain?'run':'sack';A.after=td?'td':'idle';A.nLos=nLos;A.nFd=nFd;
+  A.dur=runDur=gain?Math.min(2.6,.6+yd*.04):1.2}
+function placeField(){
+  setPitch();
+  const x=100+S.pos*10;$('mBall').style.transitionDuration=(runDur||.3)+'s';
+  $('mBall').style.left=(x/12)+'%';$('mFd').style.left=(100+Math.min(S.marker,100)*10)/12+'%';$('mFd').style.opacity=S.st==='over'||S.marker>=100?0:1;
+  const goal=S.marker>=100;
+  $('sDown').textContent=S.st==='over'?'Final':`${ord(S.down)} & ${goal?'Goal':S.marker-S.pos}`;
+  $('sBall').textContent=ballText(S.pos);
+  $('sPlay').textContent=`${Math.min(S.qi,POOL)} / ${POOL}`;
+  $('pno').textContent=mode==='daily'?'#'+S.n:'Practice'}
+
+/* ---------- clock ---------- */
+let onOut=null,resumeAt=null;
+function startClock(fn){stopClock();onOut=fn;tLeft=resumeAt??CLOCK;resumeAt=null;tick();
+  timer=setInterval(()=>{tLeft--;tick();if(tLeft<=0){stopClock();onOut()}},1000)}
+function stopClock(){clearInterval(timer);timer=null}
+function tick(){$('sClock').textContent=Math.max(tLeft,0);$('ring').style.strokeDashoffset=144.5*(1-Math.max(tLeft,0)/CLOCK);$('clock').classList.toggle('low',tLeft<=5)}
+
+/* ---------- screens ---------- */
+const card=()=>$('card');
+const ladder=()=>`<div class="ladder">${TIERS.map(t=>`<span class="chip" style="--c:${t.c}"><i></i>${t.n} +${t.y}</span>`).join('')}</div>`;
+function render(){placeField();
+  ({pre:scrPre,play:scrPlay,kick:scrPlay,decide:scrDecide,over:scrOver})[S.st]()}
+function scrPre(){stopClock();tick();
+  card().innerHTML=`<div class="kicker">${mode==='daily'?"Today's drive":'Practice drive'}</div>
+  <h2 class="q">One drive. Ball on your own 25. Name rare players to gain big yards.</h2>
+  <p class="note">Each question is a play with a ${CLOCK}-second clock. Guess as many times as you like; the first answer that fits is the play. Common names gain 3 yards, the deepest cuts gain 50.</p>
+  ${ladder()}<p></p><button class="btn big" id="go">Kick off</button>`;
+  $('go').onclick=()=>{S.st='play';save();render()}}
+function scrPlay(){
+  const kick=S.st==='kick',q=D.qs[Q[S.qi]];
+  const req=kickReq(S.pos);
+  const head=kick?`Field goal try · ${kickDist(S.pos)} yards · needs ${req?TIERS[req].n+' or better':'any answer that fits'}`
+    :`${ord(S.down)} & ${S.marker>=100?'Goal':S.marker-S.pos} · Play ${S.qi+1} of ${POOL}`;
+  card().innerHTML=`<div class="kicker">${esc(head)}</div><h2 class="q">${esc(q.t)}</h2>
+  <form class="row" id="f" autocomplete="off"><input id="ans" aria-label="Player name" placeholder="Player name" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><button class="btn">Snap</button></form>
+  <div class="fb" id="fb" aria-live="polite"></div>${kick?'':ladder()}`;
+  const inp=$('ans');setTimeout(()=>inp.focus(),50);
+  $('f').onsubmit=e=>{e.preventDefault();if(!timer)return;const r=judge(inp.value,q);
+    if(r.ok){stopClock();answered(r.ok)}else{const fb=$('fb');fb.textContent=r.msg;fb.className='fb'+(r.bad?' bad':'');inp.select()}};
+  startClock(timeout)}
+function scrDecide(){stopClock();
+  const req=kickReq(S.pos),inR=req>=0;
+  card().innerHTML=`<div class="kicker">4th & ${S.marker>=100?'Goal':S.marker-S.pos} · ball on ${esc(ballText(S.pos))}</div>
+  <h2 class="q">Go for it or kick?</h2><div class="choices">
+  <button class="btn big" id="cGo">Go for it<small>Make the line and keep the drive alive. Fall short and the drive is over.</small></button>
+  <button class="btn big alt" id="cKick" ${inR?'':'disabled'}>${inR?`Kick a ${kickDist(S.pos)}-yard field goal<small>One more question. Needs ${req?TIERS[req].n+' or better':'any answer that fits'}.</small>`:'Out of field goal range<small>Get to the opponent 45 to try a kick.</small>'}</button></div>`;
+  $('cGo').onclick=()=>{S.st='play';save();render()};
+  if(inR)$('cKick').onclick=()=>{S.st='kick';save();render()}}
+
+/* ---------- play resolution ---------- */
+function answered(hit){
+  const q=D.qs[Q[S.qi]],t=tierOf(hit.r,q.a.length),name=D.names[hit.i];
+  if(S.st==='kick'){const good=t>=kickReq(S.pos);
+    S.plays.push({q:D.qs[Q[S.qi]].id??Q[S.qi],a:name,t,y:0,k:1,g:good});S.qi++;
+    finish(good?'fg':'zero',good?'':'The kick is no good.');
+    reveal({c:TIERS[t].c,tc:TIERS[t].tc,top:TIERS[t].n,big:good?"IT'S GOOD":'NO GOOD',who:name,sub:good?'Three points.':`Needed ${TIERS[kickReq(S.pos+0)]?.n||''} or better.`});return}
+  const y=TIERS[t].y;S.plays.push({q:D.qs[Q[S.qi]].id??Q[S.qi],a:name,t,y});S.qi++;S.pos=Math.min(100,S.pos+y);
+  const sub=advance();
+  reveal({c:TIERS[t].c,tc:TIERS[t].tc,top:TIERS[t].n,big:`+${y} YDS`,who:name,sub})}
+function timeout(){
+  if(S.st==='kick'){S.plays.push({q:D.qs[Q[S.qi]].id??Q[S.qi],a:null,t:-1,y:0,k:1,g:false});S.qi++;finish('zero','The play clock ran out on the kick.');
+    reveal({c:'var(--sack)',tc:'#fff',top:'Delay',big:'NO GOOD',who:'Clock ran out',sub:'No points.'});return}
+  S.plays.push({q:D.qs[Q[S.qi]].id??Q[S.qi],a:null,t:-1,y:-SACK});S.qi++;S.pos=Math.max(1,S.pos-SACK);
+  const sub=advance(true);
+  reveal({c:'var(--sack)',tc:'#fff',top:'Sacked',big:`-${SACK} YDS`,who:'Play clock ran out',sub})}
+function advance(sacked){
+  if(S.pos>=100){finish('td');return 'Touchdown!'}
+  let sub='';
+  if(!sacked&&S.pos>=S.marker){S.down=1;S.marker=Math.min(S.pos+10,100);sub='First down!'}
+  else{S.down++;if(S.down>4){finish('zero','Turnover on downs.');return 'Turnover on downs.'}}
+  if(S.qi>=POOL){const req=kickReq(S.pos);
+    if(req>=0){S.st='kick';return 'Out of plays. One last field goal try.'}
+    finish('zero','Out of plays and out of field goal range.');return 'Out of plays.'}
+  S.st=S.down===4?'decide':'play';
+  return sub||`${ord(S.down)} & ${S.marker>=100?'Goal':S.marker-S.pos}`}
+function finish(res,why){S.st='over';S.res=res;S.why=why||'';
+  if(mode==='daily'&&!S.counted){S.counted=1;const st=DB.stats;st.played++;st[res]=(st[res]||0)+1;
+    st.streak=st.last===S.n-1?st.streak+1:1;st.best=Math.max(st.best,st.streak);st.last=S.n}}
+function reveal(o){save();
+  const ov=$('ov');ov.innerHTML=`<div class="reveal" style="--c:${o.c};--tc:${o.tc||'#0b1a12'}"><div class="tn">${esc(o.top)}</div><div class="yd">${esc(o.big)}</div><div class="who">${esc(o.who)}</div><div class="sub">${esc(o.sub||'')}</div><button class="btn" id="rNext">${S.st==='over'?'See the drive':'Next play'}</button></div>`;
+  placeField();
+  setTimeout(()=>{ov.classList.add('on');$('rNext')?.focus()},runDur?runDur*1000+200:0);
+  const close=()=>{ov.classList.remove('on');ov.innerHTML='';render()};
+  $('rNext').onclick=close}
+
+/* ---------- end screen ---------- */
+function shareText(){
+  const sq=S.plays.map(p=>p.k?(p.g?'🥅':'❌'):p.t<0?'🟥':TIERS[p.t].sq).join('');
+  const nplays=S.plays.length,deep=S.plays.filter(p=>p.t>=2).length,gained=S.pos-START;
+  const head=S.res==='td'?`🏈 TOUCHDOWN in ${nplays} plays`:S.res==='fg'?`🏈 FIELD GOAL in ${nplays} plays`:`🏈 No score in ${nplays} plays`;
+  return `Breakaway ${mode==='daily'?'#'+S.n:'practice'}\n${head}\n${sq}\n${gained>=0?gained:0} yards gained · ${deep} deep cut${deep===1?'':'s'}`}
+function scrOver(){stopClock();tick();
+  const st=DB.stats,big=S.res==='td'?'TOUCHDOWN':S.res==='fg'?'FIELD GOAL':'NO SCORE';
+  const rows=S.plays.map(p=>{const q=qOf(p.q),c=p.t<0?'var(--sack)':TIERS[p.t].c;
+    const right=p.k?(p.g?'Good':'No good'):(p.y>0?'+':'')+p.y;
+    return `<li style="--c:${c}"><i></i><div><div class="dq">${esc(q?q.t:'Question from an earlier version')}</div><b>${esc(p.a||'Clock ran out')}</b>${p.t>=0?` · ${TIERS[p.t].n}`:''}</div><span class="dy">${esc(right)}</span></li>`}).join('');
+  // every question of the day, with its rarest possible answers
+  const key=(q,j)=>String(q.id??Q[j]);
+  const mine=new Map(S.plays.map(p=>[String(p.q),p.a]));
+  const used=new Set(S.plays.map(p=>String(p.q)));
+  const dayQs=Q.map((i,j)=>[D.qs[i],j]).filter(([q,j])=>j<POOL||used.has(key(q,j)));
+  const answers=dayQs.map(([q,j],n0)=>{const n=q.a.length,uniq=a=>[...new Set(a.map(i=>D.names[i]))];
+    const rare=uniq(q.a.slice(Math.floor(n*.9)).reverse()).slice(0,8),common=uniq(q.a.slice(0,3)),k=key(q,j),me=mine.get(k);
+    return `<details class="ans"${n0===0?' open':''}><summary><span>${esc(q.t)}</span><small>${n} answers${me?' · you said '+esc(me):used.has(k)?' · clock ran out':' · not reached'}</small></summary>
+      <p><b>Rarest (Breakaway, +50):</b> ${rare.map(x=>x===me?'<mark>'+esc(x)+'</mark>':esc(x)).join(', ')}</p>
+      <p><b>Most common (+3):</b> ${common.map(esc).join(', ')}</p></details>`}).join('');
+  card().innerHTML=`<div class="kicker">${mode==='daily'?"Today's drive is over":'Practice drive over'}</div>
+  <div class="result ${S.res==='td'?'td':''}">${big}</div><div class="note">${esc(S.why)}</div>
+  <pre class="share" id="shareTxt">${esc(shareText())}</pre>
+  <div class="row"><button class="btn" id="bShare" style="flex:1">Copy result</button><button class="btn alt" id="bPrac">Practice drive</button></div>
+  <div class="fb" id="cfb" aria-live="polite"></div>
+  ${mode==='daily'?`<div class="stats"><div><b>${st.played}</b><span>Played</span></div><div><b>${st.played?Math.round(100*((st.td||0)+(st.fg||0))/st.played):0}%</b><span>Scored</span></div><div><b>${st.td||0}</b><span>TDs</span></div><div><b>${st.streak}</b><span>Day streak</span></div></div><p class="note" id="next"></p>`:''}
+  ${mode==='daily'&&LB.url?`<h3 class="q" style="margin:18px 0 6px;font-size:20px">Today's leaderboard</h3><div id="lb"></div>`:''}
+  <h3 class="q" style="margin:16px 0 0;font-size:20px">The drive</h3><ul class="drive">${rows}</ul>
+  <h3 class="q" style="margin:16px 0 4px;font-size:20px">Rarest answers</h3><p class="note">Every question from today's drive, with the deepest answers that would have gone 50 yards.</p>${answers}`;
+  if(mode==='daily'&&LB.url)lbRender();
+  $('bShare').onclick=async()=>{const t=shareText();
+    try{await navigator.clipboard.writeText(t);$('cfb').textContent='Copied. Paste it in the group chat.'}
+    catch(e){try{if(navigator.share){await navigator.share({text:t});return}}catch(_){}
+      const r=document.createRange();r.selectNodeContents($('shareTxt'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('cfb').textContent='Copy the highlighted text above.'}};
+  $('bPrac').onclick=()=>startPractice();
+  if(mode==='daily'){const n=$('next');const upd=()=>{if(!document.body.contains(n))return clearInterval(iv);
+    if(dayNo()!==S.n){clearInterval(iv);startDaily();return} // a new day started while this screen was open
+    const e=eastern(),left=(23-e.h)*60+(60-e.mi);n.textContent=`Next drive in ${Math.floor(left/60)}h ${left%60}m (midnight Eastern).`};const iv=setInterval(upd,30000);upd()}}
+
+/* ---------- daily leaderboard (works once the game is hosted with a backend; see LEADERBOARD.md) ---------- */
+function device(){try{let d=localStorage.getItem('breakaway:device');if(!d){d=(crypto.randomUUID?.()||String(Math.random()).slice(2));localStorage.setItem('breakaway:device',d)}return d}catch(e){return 'anon'}}
+const lbHead=()=>({apikey:LB.key,Authorization:'Bearer '+LB.key,'Content-Type':'application/json'});
+async function lbTop(day){const r=await fetch(`${LB.url}/rest/v1/scores?day=eq.${day}&select=name,points,plays,yards,device&order=points.desc,plays.asc,yards.desc,created_at.asc&limit=25`,{headers:lbHead()});if(!r.ok)throw new Error(r.status);return r.json()}
+async function lbPost(name){const row={day:S.n,name:name.slice(0,20),device:device(),points:S.res==='td'?7:S.res==='fg'?3:0,plays:S.plays.length,yards:Math.max(-30,Math.min(75,S.pos-START)),deep:S.plays.filter(p=>p.t>=2).length};
+  const r=await fetch(`${LB.url}/rest/v1/scores`,{method:'POST',headers:{...lbHead(),Prefer:'return=minimal,resolution=ignore-duplicates'},body:JSON.stringify(row)});if(!r.ok&&r.status!==409)throw new Error(r.status)}
+async function lbRender(){const box=$('lb');if(!box)return;
+  let name='';try{name=localStorage.getItem('breakaway:name')||''}catch(e){}
+  const table=async()=>{box.innerHTML='<p class="note">Loading the leaderboard…</p>';
+    try{const rows=await lbTop(S.n),me=device();
+      box.innerHTML=rows.length?`<ol class="lbt">${rows.map(r=>`<li class="${r.device===me?'me':''}"><span>${esc(r.name)}</span><b>${r.points?r.points===7?'TD':'FG':'—'}</b><small>${esc(r.plays)} plays · ${esc(r.yards)} yds</small></li>`).join('')}</ol>`:'<p class="note">No drives posted yet today.</p>'}
+    catch(e){box.innerHTML="<p class='note'>The leaderboard didn't load. Try again in a bit.</p>"}};
+  if(S.posted)return table();
+  box.innerHTML=`<form class="row" id="lbf"><input id="lbName" maxlength="20" placeholder="Your name" aria-label="Your name for the leaderboard" value="${esc(name)}"><button class="btn">Post my drive</button></form><div class="fb" id="lbfb"></div>`;
+  $('lbf').onsubmit=async e=>{e.preventDefault();const n=$('lbName').value.trim();if(!n){$('lbfb').textContent='Add a name first.';return}
+    try{localStorage.setItem('breakaway:name',n)}catch(_){}
+    try{await lbPost(n);S.posted=1;save();table()}catch(err){$('lbfb').textContent="Your drive didn't post. Try again in a bit."}}}
+
+/* ---------- modals ---------- */
+function modal(html){const ov=$('ov');ov.innerHTML=`<div class="modal">${html}<p></p><button class="btn big" id="mClose">Close</button></div>`;ov.classList.add('on');
+  const close=()=>{ov.classList.remove('on');ov.innerHTML='';if(S&&(S.st==='play'||S.st==='kick')&&!timer&&resumeAt!==null)render()};
+  $('mClose').onclick=close;ov.onclick=e=>{if(e.target===ov)close()}}
+function help(){if(timer){resumeAt=Math.max(tLeft,1);stopClock()}
+  modal(`<h2>How to play</h2><ul>
+  <li>One drive a day. Ball on your own 25, 1st and 10.</li>
+  <li>Each question is a play. Name a pro player who fits. Guess as many times as you like in ${CLOCK} seconds; the first answer that fits is the play.</li>
+  <li>The rarer your answer, the more yards: ${TIERS.map(t=>`${t.n} ${t.y}`).join(', ')}.</li>
+  <li>Gain 10 yards in 4 downs for a first down. If the clock runs out you're sacked for a loss of ${SACK}.</li>
+  <li>On 4th down, go for it or kick a field goal. The kick is one more question: inside the opponent 20 any answer is good, from the 20 to the 35 you need Solid or better, from the 35 to the 45 you need a Deep cut or better.</li>
+  <li>You get ${POOL} plays. Run out and you get one last kick if you're in range.</li></ul>
+  <p class="note">Questions cover players from 1999 to this season, plus team rosters and the draft back to 1980, single-game performances, jersey numbers, team and league leaders, the combine, trades, contracts, head coaches, who caught or sacked which quarterback, the playoffs and Super Bowl winners. Each day mixes eras, with one question about this season. Last names work when only one answer fits. Small typos are fine. A real player who doesn't fit gets "No gain".</p>`);
+}
+function stats(){if(timer){resumeAt=Math.max(tLeft,1);stopClock()}const st=DB.stats;
+  modal(`<h2>Your stats</h2><div class="stats"><div><b>${st.played}</b><span>Played</span></div><div><b>${st.td||0}</b><span>TDs</span></div><div><b>${st.fg||0}</b><span>FGs</span></div><div><b>${st.best||0}</b><span>Best streak</span></div></div><p class="note">Stats stay on this device.</p>`)}
+$('bHelp').onclick=help;$('bStats').onclick=stats;
+
+/* ---------- boot ---------- */
+async function startDaily(){mode='daily';const n=dayNo();Q=await loadDay(n);S=DB.games[n]||(DB.games[n]=newGame(n));
+  render()}
+async function startPractice(){await loadPractice();mode='practice';A.x=null;const n=100000+Math.floor(Math.random()*900000);S=newGame(n);Q=pickDay(n);S.st='play';render()}
+async function load(){
+  const el=document.getElementById('bdata');if(el){const d=JSON.parse(el.textContent);d.qs0=d.qs;delete d.qs;return d}
+  let meta=null;try{meta=await getJSON('meta.json')}catch(e){}
+  if(!meta){const d=await getJSON('data.json');d.qs0=d.qs;delete d.qs;return d} // older single-file data
+  const names=await getJSON('names.json');return {...meta,names,split:1,dayList:new Set(meta.days||[])}}
+drawField();
+load().then(d=>{prep(d);if(d.built)$('built').textContent='Updated '+new Date(d.built+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+'.';return startDaily()}).catch(e=>{card().innerHTML=`<p>Today's drive didn't load. Reload the page to try again.</p><p class="note">${esc(e.message)}</p>`});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&self===top){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
