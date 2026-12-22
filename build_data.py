@@ -773,27 +773,37 @@ for k, v in old.items():  # locked days: keep every question that still exists; 
 last = {}
 for k in sorted(sched, key=int):
     for i in sched[k]: last[i] = int(k)
-for n in range(max(1, today_n - 1), today_n + 61):
-    if str(n) in sched: continue
-    pick = []
+# defense questions (sacks, interceptions, defensive positions) are the hardest for most fans: at most 2 per drive, never back to back
+qtext = {q['id']: q['t'] for q in qs}
+DEF = re.compile(r'sack|intercept|defens|linebacker|forced|lineman', re.I)
+isdef = lambda i: bool(DEF.search(qtext[i])) and 'offensive lineman' not in qtext[i]
+MAXDEF = 2
+def plan_day(n):
+    pick, nd = [], 0
     for c, k in MIX + [('lg', 1)]:
         cand = sorted((i for i in bycat[c] if i not in pick), key=lambda i: (last.get(i, -999), H(i, n)))
-        pick += cand[:k]
+        for i in cand:
+            if k == 0: break
+            if isdef(i) and nd >= MAXDEF: continue
+            pick.append(i); k -= 1; nd += isdef(i)
     plays, reserve = pick[:-1], pick[-1]
     plays.sort(key=lambda i: H('order', i, n))
-    sched[str(n)] = plays + [reserve]
+    for _ in range(len(plays)):  # move a defense question away from another one
+        j = next((j for j in range(1, len(plays)) if isdef(plays[j]) and isdef(plays[j - 1])), None)
+        if j is None: break
+        k_ = next((k_ for k_ in range(len(plays)) if not isdef(plays[k_]) and (k_ == 0 or not isdef(plays[k_ - 1])) and (k_ == len(plays) - 1 or not isdef(plays[k_ + 1]))), None)
+        if k_ is None: break
+        plays[j], plays[k_] = plays[k_], plays[j]
+    return plays + [reserve]
+for n in range(max(1, today_n - 1), today_n + 61):
+    if str(n) in sched: continue
+    sched[str(n)] = plan_day(n)
     for i in sched[str(n)]: last[i] = n
 REPLAN = int(os.environ.get('BREAKAWAY_REPLAN_FROM') or 0)  # one-off: re-plan days from this number on (only days nobody has started)
 if REPLAN:
     for k in [k for k in sched if int(k) >= max(REPLAN, today_n + 1)]: del sched[k]
     for n in range(max(REPLAN, today_n + 1), today_n + 61):
-        pick = []
-        for c, k in MIX + [('lg', 1)]:
-            cand = sorted((i for i in bycat[c] if i not in pick), key=lambda i: (last.get(i, -999), H(i, n)))
-            pick += cand[:k]
-        plays, reserve = pick[:-1], pick[-1]
-        plays.sort(key=lambda i: H('order', i, n))
-        sched[str(n)] = plays + [reserve]
+        sched[str(n)] = plan_day(n)
         for i in sched[str(n)]: last[i] = n
 if SCHED: json.dump(sched, open(SCHED, 'w'), separators=(',', ':'))
 era = Counter()
