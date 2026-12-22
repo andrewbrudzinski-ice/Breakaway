@@ -601,12 +601,15 @@ const resLabel=g=>!g?'':g.st!=='over'?'In progress':g.res==='td'?'Touchdown':g.r
 function menu(){const st=DB.stats,today=dayNo();
   const past=[];for(let n=today-1;n>=1&&past.length<60;n--)if(!D.split||D.dayList.has(n)||D.sched?.[n])past.push(n);
   const packs=D.packs||[];
-  modal(`<h2>Your stats</h2><div class="stats"><div><b>${st.played}</b><span>Played</span></div><div><b>${st.td||0}</b><span>TDs</span></div><div><b>${st.fg||0}</b><span>FGs</span></div><div><b>${st.best||0}</b><span>Best streak</span></div></div>
+  const restart=S&&(mode==='archive'||mode==='practice')?`<button class="btn big" id="bRestart" style="width:100%;margin-bottom:14px">Restart this ${mode==='archive'?'past drive':'practice drive'}</button>`:'';
+  modal(`${restart}<h2>Your stats</h2><div class="stats"><div><b>${st.played}</b><span>Played</span></div><div><b>${st.td||0}</b><span>TDs</span></div><div><b>${st.fg||0}</b><span>FGs</span></div><div><b>${st.best||0}</b><span>Best streak</span></div></div>
   ${(()=>{const c=[0,0,0,0,0];let sk=0,tot=0,secs=0,ns=0;Object.values(DB.games).forEach(g=>(g.plays||[]).forEach(p=>{tot++;if(p.t<0)sk++;else c[p.t]++;if(p.s!=null){secs+=p.s;ns++}}));
     return tot?`<p class="note">Your answers so far (${tot} plays): ${TIERS.map((t,i)=>`${t.n} ${Math.round(100*c[i]/tot)}%`).join(', ')}, sacks ${Math.round(100*sk/tot)}%${ns?`. Average time per answer: ${(secs/ns).toFixed(1)} seconds`:''}.</p>`:''})()}
   <h2>Past drives</h2>${past.length?`<ul class="list">${past.map(n=>`<li><button class="btn alt" data-day="${n}">#${n} · ${esc(dayDate(n))}<small>${esc(resLabel(DB.games[n]||DB.arch[n])||'Not played')}</small></button></li>`).join('')}</ul>`:'<p class="note">Each day\'s drive joins this list once the day is over.</p>'}
   ${packs.length?`<h2>Practice packs</h2><ul class="list">${packs.map(p=>`<li><button class="btn alt" data-pack="${esc(p.k)}">${esc(p.name)}<small>${p.n} questions</small></button></li>`).join('')}</ul>`:''}
   <p class="note">Past drives and practice don't count toward your stats or streak. Stats stay on this device.</p>`);
+  $('bRestart')&&($('bRestart').onclick=()=>{closeModal();stopClock();
+    if(mode==='archive'){const n=S.n;S=DB.arch[n]=newGame(n);save();A.x=null;render()}else startPractice(S.pk)});
   document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{closeModal();startArchive(+b.dataset.day)});
   document.querySelectorAll('[data-pack]').forEach(b=>b.onclick=()=>{closeModal();startPractice(b.dataset.pack)})}
 const stats=menu;
@@ -640,8 +643,8 @@ async function startDaily(){mode='daily';const n=dayNo();Q=await loadDay(n);S=DB
 async function startPractice(pack){const n=100000+Math.floor(Math.random()*900000);let q,name='';
   if(pack&&D.split){const j=await getJSON(`packs/${pack}.json`);q=shuffle(addQs(j.qs),n).slice(0,POOL+1);name=j.name}
   else{await loadPractice();q=pickDay(n)}
-  mode='practice';A.x=null;S=newGame(n);S.pack=name;Q=q;S.st='play';render()}
-async function startArchive(n){Q=await loadDay(n);mode='archive';A.x=null;S=DB.games[n]||DB.arch[n]||(DB.arch[n]=newGame(n));render()}
+  mode='practice';A.x=null;S=newGame(n);S.pack=name;S.pk=pack;Q=q;S.st='play';render()}
+async function startArchive(n){Q=await loadDay(n);mode='archive';A.x=null;S=DB.arch[n]||DB.games[n]||(DB.arch[n]=newGame(n));render()}
 async function load(){
   const el=document.getElementById('bdata');if(el){const d=JSON.parse(el.textContent);d.qs0=d.qs;delete d.qs;return d}
   let meta=null;try{meta=await getJSON('meta.json')}catch(e){}
