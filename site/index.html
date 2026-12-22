@@ -142,7 +142,7 @@ details.ans p{margin:0 12px 10px;font-size:15px}details.ans mark{background:var(
   <section class="card extra" id="rate" aria-live="polite"></section>
   <section class="card extra faq" id="faq">
     <h3>FAQ</h3>
-    <details><summary>How does scoring work?</summary><p>Each answer is ranked against every player who fits the question. The most common tenth gain 3 yards (Common), then 7 (Solid), 15 (Deep cut), 30 (Rare), and the rarest tenth gain 50 (Breakaway). Gain 10 yards in four downs to keep the drive going. A touchdown is 7 points and a field goal is 3.</p></details>
+    <details><summary>How does scoring work?</summary><p>Each answer is ranked against every player who fits the question. The most common tenth gain 5 yards (Common), then 7 (Solid), 10 (Deep cut), 20 (Rare), and the rarest tenth gain 35 (Breakaway). Gain 10 yards in four downs to keep the drive going. A touchdown is 7 points and a field goal is 3.</p></details>
     <details><summary>Who decides what counts as rare?</summary><p>The game does, ahead of time. It scores each answer from how much that player did for the team or stat in the question, plus how well known he is overall. A star who spent one season somewhere is a rare answer for that team.</p></details>
     <details><summary>Why did a real player get "No gain"?</summary><p>He played, but he doesn't fit that question, for example the wrong team, years or position. Most questions cover 1999 to now; older questions say so, like "in the 1980s" or "(1980 on)".</p></details>
     <details><summary>Do I need to spell names exactly?</summary><p>No. Small typos are fine, a last name works when only one answer fits, and common nicknames like Megatron or Beast Mode work too.</p></details>
@@ -163,11 +163,11 @@ details.ans p{margin:0 12px 10px;font-size:15px}details.ans mark{background:var(
 {
 /* ---------- constants ---------- */
 const TIERS=[
-  {n:'Common',y:3,sq:'⬜',c:'var(--t0)'},
+  {n:'Common',y:5,sq:'⬜',c:'var(--t0)'},
   {n:'Solid',y:7,sq:'🟦',c:'var(--t1)',tc:'#fff'},
-  {n:'Deep cut',y:15,sq:'🟩',c:'var(--t2)',tc:'#fff'},
-  {n:'Rare',y:30,sq:'🟨',c:'var(--t3)'},
-  {n:'Breakaway',y:50,sq:'🟪',c:'var(--t4)',tc:'#fff'}];
+  {n:'Deep cut',y:10,sq:'🟩',c:'var(--t2)',tc:'#fff'},
+  {n:'Rare',y:20,sq:'🟨',c:'var(--t3)'},
+  {n:'Breakaway',y:35,sq:'🟪',c:'var(--t4)',tc:'#fff'}];
 const CLOCK=20, POOL=12, START=25, SACK=5;
 const EPOCH=Date.UTC(2026,11,21); // puzzle #1 = Dec 21, 2026 (Eastern)
 // Daily leaderboard backend (Supabase). Empty means the leaderboard is off. See LEADERBOARD.md.
@@ -464,7 +464,7 @@ function render(){placeField();
 function scrPre(){stopClock();tick();
   card().innerHTML=`<div class="kicker">${mode==='daily'?"Today's drive":mode==='archive'?`Past drive #${S.n} · ${esc(dayDate(S.n))}`:S.pack?`Practice: ${esc(S.pack)}`:'Practice drive'}</div>
   <h2 class="q">One drive. Ball on your own 25. Name rare players to gain big yards.</h2>
-  <p class="note">Each question is a play with a ${CLOCK}-second clock. Guess as many times as you like; the first answer that fits is the play. Common names gain 3 yards, the deepest cuts gain 50.</p>
+  <p class="note">Each question is a play with a ${CLOCK}-second clock. Guess as many times as you like; the first answer that fits is the play. Common names gain ${TIERS[0].y} yards, the deepest cuts gain ${TIERS[4].y}.</p>
   ${ladder()}<p></p><button class="btn big" id="go">Kick off</button>`;
   $('go').onclick=()=>{S.st='play';save();render()}}
 function scrPlay(){
@@ -543,8 +543,8 @@ function scrOver(){stopClock();tick();
   const answers=dayQs.map(([q,j],n0)=>{const n=q.a.length,uniq=a=>[...new Set(a.map(i=>D.names[i]))];
     const rare=uniq(q.a.slice(Math.floor(n*.9)).reverse()).slice(0,8),common=uniq(q.a.slice(0,3)),k=key(q,j),me=mine.get(k);
     return `<details class="ans"${n0===0?' open':''}><summary><span>${esc(q.t)}</span><small>${n} answers${me?' · you said '+esc(me):used.has(k)?' · clock ran out':' · not reached'}</small></summary>
-      <p><b>Rarest (Breakaway, +50):</b> ${rare.map(x=>x===me?'<mark>'+esc(x)+'</mark>':esc(x)).join(', ')}</p>
-      <p><b>Most common (+3):</b> ${common.map(esc).join(', ')}</p></details>`}).join('');
+      <p><b>Rarest (Breakaway, +${TIERS[4].y}):</b> ${rare.map(x=>x===me?'<mark>'+esc(x)+'</mark>':esc(x)).join(', ')}</p>
+      <p><b>Most common (+${TIERS[0].y}):</b> ${common.map(esc).join(', ')}</p></details>`}).join('');
   card().innerHTML=`<div class="kicker">${mode==='daily'?"Today's drive is over":mode==='archive'?`Past drive #${S.n} is over`:'Practice drive over'}</div>
   <div class="result ${S.res==='td'?'td':''}">${big}</div><div class="note">${esc(S.why)}</div>
   <pre class="share" id="shareTxt">${esc(shareText())}</pre>
@@ -553,7 +553,7 @@ function scrOver(){stopClock();tick();
   ${mode==='daily'?`<div class="stats"><div><b>${st.played}</b><span>Played</span></div><div><b>${st.played?Math.round(100*((st.td||0)+(st.fg||0))/st.played):0}%</b><span>Scored</span></div><div><b>${st.td||0}</b><span>TDs</span></div><div><b>${st.streak}</b><span>Day streak</span></div></div><p class="note" id="next"></p>`:''}
   ${mode==='daily'&&LB.url?`<h3 class="q" style="margin:18px 0 6px;font-size:20px">Today's leaderboard</h3><div id="lb"></div>`:''}
   <h3 class="q" style="margin:16px 0 0;font-size:20px">The drive</h3><ul class="drive">${rows}</ul>
-  <h3 class="q" style="margin:16px 0 4px;font-size:20px">Rarest answers</h3><p class="note">Every question from today's drive, with the deepest answers that would have gone 50 yards.</p>${answers}`;
+  <h3 class="q" style="margin:16px 0 4px;font-size:20px">Rarest answers</h3><p class="note">Every question from today's drive, with the deepest answers that would have gone ${TIERS[4].y} yards.</p>${answers}`;
   if(mode==='daily'&&LB.url)lbRender();
   $('bShare').onclick=async()=>{const t=shareText();
     try{await navigator.clipboard.writeText(t);$('cfb').textContent='Copied. Paste it in the group chat.'}
