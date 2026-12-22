@@ -45,3 +45,13 @@ To apply a new daily mix to days nobody has started, run with `BREAKAWAY_REPLAN_
 ## Season rollover
 
 The script works out the season from the date: September onward is that year's season, January to August belongs to the previous one. "This season" questions and the draft/trade/contract years follow it automatically.
+
+
+## Nightly routine without the project folder (fresh clone)
+
+A scheduled run may not have /mnt/project-files. It can run the whole refresh from the public repo instead (tested Dec 22, about 2 minutes):
+
+1. `git clone --depth 1 https://github.com/andrewbrudzinski-ice/breakaway /tmp/breakaway` (public, so no sign-in is needed to read it).
+2. `cd /tmp/breakaway && bash refresh.sh`. With no project folder it works in the clone, seeds its cache from `data-cache/` (play-by-play, single games through last season, contracts) and downloads the rest.
+3. Call `list_files` on the Breakaway page (slug 352af455-e12b-4a0f-97fc-d1a5c2b4a667), then `publish_files` every file under `/tmp/breakaway/site/` with its path under site/ as `as` (index.html, meta.json, names.json, practice.json, packs/*.json, days/*.json).
+4. If the run can push to the repo, commit `schedule.json` and `site/` to main, so the next run starts from tonight's locked days. If it can't, the next run starts from the repo's schedule: today and the next two days stay as published, but later days may be planned again.
