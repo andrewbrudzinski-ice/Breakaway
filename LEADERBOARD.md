@@ -56,3 +56,26 @@ create policy "add a score" on public.scores for insert with check (true);
 - Scores are trusted: someone who digs into the page could post a fake score. For a friends game that's usually fine. A later version could check drives on the server.
 - Names aren't filtered for bad words. Deleting a row is easy from the Supabase dashboard.
 - Supabase's free tier pauses a project after about a week with no traffic; the first visit after that wakes it up slowly.
+
+
+## Drive ratings (Rate this drive)
+
+The page keeps every rating on the phone. Once `LB` is filled in, it also sends the first rating per phone per day to this table. Ratings are write-only for the public key: players can't read each other's notes; you read them in the Supabase dashboard.
+
+```sql
+create table public.ratings (
+  id bigint generated always as identity primary key,
+  day int not null check (day between 1 and 100000),
+  device text not null check (char_length(device) between 1 and 64),
+  stars int not null check (stars between 1 and 5),
+  tags text[] not null default '{}' check (cardinality(tags) <= 5),
+  note text not null default '' check (char_length(note) <= 300),
+  created_at timestamptz not null default now(),
+  unique (day, device)
+);
+alter table public.ratings enable row level security;
+-- anyone can add one rating per phone per day; nobody can read, edit or delete through the public key
+create policy "add a rating" on public.ratings for insert with check (true);
+```
+
+A summary query for you: `select day, round(avg(stars),2) avg, count(*) n from ratings group by day order by day desc;`

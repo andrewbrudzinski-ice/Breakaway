@@ -819,9 +819,25 @@ if SITE:
     rnd = random.Random(TODAY.toordinal())
     pack = [q for q in qs if q['c'] != 'now']; rnd.shuffle(pack)
     dump({'qs': pack[:300]}, f'{SITE}/practice.json')
+    # themed practice packs (40 questions each), leaving out anything on the schedule so practice never spoils a daily drive
+    os.makedirs(f'{SITE}/packs', exist_ok=True)
+    on_sched = {i for v in sched.values() for i in v}
+    old_era = lambda q: (lambda ys: bool(ys) and max(ys) <= 1998 and '(1980 on)' not in q['t'])([int(x) for x in re.findall(r'\b(19[89]\d|20[0-2]\d)\b', q['t'])])
+    GAMEK = ('g', 'vs', 'mnf', 'tg', 'xm', 'sb')
+    PACKS = [('lions', 'Lions', lambda q: q['l']),
+             ('old', 'Old school (1980 to 1998)', old_era),
+             ('conn', 'Quarterback connections', lambda q: q['c'] == 'conn'),
+             ('col', 'College', lambda q: q['c'] == 'col'),
+             ('season', 'Team seasons', lambda q: q['c'] == 'season'),
+             ('games', 'Big games', lambda q: q['k'].startswith(GAMEK) and q['c'] != 'now')]
+    packs = []
+    for k, name, fit in PACKS:
+        pool = [q for q in qs if fit(q) and q['id'] not in on_sched]; rnd.shuffle(pool)
+        if len(pool) >= 13:
+            dump({'k': k, 'name': name, 'qs': pool[:40]}, f'{SITE}/packs/{k}.json'); packs.append({'k': k, 'name': name, 'n': min(40, len(pool))})
     dump({'v': 3, 'built': TODAY.isoformat(), 'season': CUR, 'src': out['src'], 'alias': alias, 'questions': len(qs), 'names': len(out['names']),
-          'days': sorted(int(k) for k in sched)}, f'{SITE}/meta.json')
-    print('site files:', len(sched) + 3)
+          'days': sorted(int(k) for k in sched), 'packs': packs}, f'{SITE}/meta.json')
+    print('site files:', len(sched) + 3 + len(packs), 'packs:', [p_['k'] for p_ in packs])
 from collections import Counter
 print('players', len(pids), 'questions', len(qs), Counter(q['k'] for q in qs))
 sz = sorted(len(q['a']) for q in qs); print('sizes min/med/max', sz[0], sz[len(sz)//2], sz[-1])
