@@ -158,7 +158,7 @@ details.ans p{margin:0 12px 10px;font-size:15px}details.ans mark{background:var(
   <section class="card extra" id="rate" aria-live="polite"></section>
   <section class="card extra faq" id="faq">
     <h3>FAQ</h3>
-    <details><summary>How does scoring work?</summary><p>Each answer is ranked against every player who fits the question. The most common tenth gain 5 yards (Common), then 7 (Solid), 10 (Deep cut), 20 (Rare), and the rarest tenth gain 35 (Breakaway). Gain 10 yards in four downs to keep the drive going. A touchdown is 7 points and a field goal is 3.</p></details>
+    <details><summary>How does scoring work?</summary><p>Each answer is ranked against every player who fits the question. The most common tenth gain 5 yards (Common), then 7 (Solid), 10 (Deep cut), 20 (Rare), and the rarest tenth gain 35 (Breakaway). Gain 10 yards in four downs to keep the drive going. A touchdown is 7 points and a field goal is 3. If a drive ends with plays left, a new one starts from your own 25, and your points add up over all 12 plays.</p></details>
     <details><summary>Who decides what counts as rare?</summary><p>The game does, ahead of time. It scores each answer from how much that player did for the team or stat in the question, plus how well known he is overall. A star who spent one season somewhere is a rare answer for that team.</p></details>
     <details><summary>Why did a real player get "No gain"?</summary><p>He played, but he doesn't fit that question, for example the wrong team, years or position. Most questions cover 1999 to now; older questions say so, like "in the 1980s" or "(1980 on)".</p></details>
     <details><summary>Do I need to spell names exactly?</summary><p>No. Small typos are fine, a last name works when only one answer fits, and common nicknames like Megatron or Beast Mode work too.</p></details>
@@ -330,7 +330,16 @@ function suggest(input,q){
 /* ---------- state ---------- */
 let DB=store();DB.games=DB.games||{};DB.arch=DB.arch||{};DB.rate=DB.rate||{};DB.tips=DB.tips||{};DB.stats=DB.stats||{played:0,td:0,fg:0,zero:0,streak:0,best:0,last:0};
 let S=null,Q=[],mode='daily',timer=null,tLeft=CLOCK;
-function newGame(n){return{n,pos:START,down:1,marker:START+10,qi:0,plays:[],st:'pre',res:null,why:''}}
+function newGame(n){return{n,pos:START,down:1,marker:START+10,qi:0,plays:[],st:'pre',res:null,why:'',pts:0,scores:[]}}
+/* points for a game saved before drives could restart (one score at most) */
+const ptsOf=g=>g.pts??(g.res==='td'?7:g.res==='fg'?3:0);
+const tdsOf=g=>g.scores?g.scores.filter(x=>x==='td').length:g.res==='td'?1:0;
+const fgsOf=g=>g.scores?g.scores.filter(x=>x==='fg').length:g.res==='fg'?1:0;
+/* a drive ended with plays left: a new one starts from your own 25 once the play's result is closed */
+function newDrive(){S.pos=START;S.down=1;S.marker=START+10;S.st='play';S.next=0;S.drive=(S.drive||1)+1;A.x=null}
+function driveOver(kind,why){S.scores=S.scores||[];if(kind==='td'||kind==='fg'){S.scores.push(kind);S.pts=(S.pts||0)+(kind==='td'?7:3)}
+  if(S.qi<POOL){S.next=1;S.st='play';return why+' New drive from your own 25.'}
+  finish(kind,kind==='zero'?why:'');return why}
 function kickReq(pos){return pos>=80?0:pos>=65?1:pos>=55?2:-1}
 const kickDist=pos=>100-pos+17;
 
@@ -529,7 +538,7 @@ const TIPS={
   kick:`<b>Field goal:</b> the farther out you are, the rarer the answer has to be.`,
   over:`<b>That's the drive.</b> A new one comes out every day at midnight Eastern. The menu (top right) has past drives and practice packs.`};
 function tip(k){if(DB.tips[k])return'';DB.tips[k]=1;save();return `<div class="tip">${TIPS[k]}</div>`}
-function render(){placeField();
+function render(){if(S&&S.next&&S.st!=='over')newDrive();placeField();
   ({pre:scrPre,play:scrPlay,kick:scrPlay,decide:scrDecide,over:scrOver})[S.st]();renderRate()}
 function scrPre(){stopClock();tick();
   card().innerHTML=`<div class="kicker">${mode==='daily'?"Today's drive":mode==='archive'?`Past drive #${S.n} · ${esc(dayDate(S.n))}`:S.pack?`Practice: ${esc(S.pack)}`:'Practice drive'}</div>
@@ -545,7 +554,7 @@ function scrPlay(){
   const kick=S.st==='kick',q=D.qs[Q[S.qi]];
   const req=kickReq(S.pos);
   const head=kick?`Field goal try · ${kickDist(S.pos)} yards · needs ${req?TIERS[req].n+' or better':'any answer that fits'}`
-    :`${ord(S.down)} & ${S.marker>=100?'Goal':S.marker-S.pos} · Play ${S.qi+1} of ${POOL}`;
+    :`${ord(S.down)} & ${S.marker>=100?'Goal':S.marker-S.pos} · Play ${S.qi+1} of ${POOL}${S.pts?` · ${S.pts} pts`:''}`;
   const tp=kick?tip('kick'):S.qi===0?tip('play'):tip('downs');
   card().innerHTML=`<div class="kicker">${esc(head)}</div>${tp}<h2 class="q">${esc(q.t)}</h2>
   <form class="row" id="f" autocomplete="off"><input id="ans" aria-label="Player name" placeholder="Player name" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><button class="btn">Snap</button></form>
@@ -571,30 +580,35 @@ function scrDecide(){stopClock();
 function answered(hit){
   const q=D.qs[Q[S.qi]],t=tierOf(hit.r,q.a.length),name=D.names[hit.i];
   if(S.st==='kick'){const good=t>=kickReq(S.pos);
+    const need=TIERS[kickReq(S.pos)]?.n||'';
     S.plays.push({q:D.qs[Q[S.qi]].id??Q[S.qi],a:name,t,y:0,k:1,g:good,r:hit.r,n:q.a.length,s:CLOCK-tLeft});S.qi++;
-    finish(good?'fg':'zero',good?'':'The kick is no good.');
-    reveal({c:TIERS[t].c,tc:TIERS[t].tc,top:TIERS[t].n,boom:good,buzz:good?[60,40,120]:null,big:good?"IT'S GOOD":'NO GOOD',who:name,sub:good?'Three points.':`Needed ${TIERS[kickReq(S.pos+0)]?.n||''} or better.`});return}
+    const sub=driveOver(good?'fg':'zero',good?'Three points.':`The kick is no good. Needed ${need} or better.`);
+    reveal({c:TIERS[t].c,tc:TIERS[t].tc,top:TIERS[t].n,boom:good,buzz:good?[60,40,120]:null,big:good?"IT'S GOOD":'NO GOOD',who:name,sub});return}
   const y=TIERS[t].y;S.plays.push({q:D.qs[Q[S.qi]].id??Q[S.qi],a:name,t,y,r:hit.r,n:q.a.length,s:CLOCK-tLeft});S.qi++;S.pos=Math.min(100,S.pos+y);
   const sub=advance();
-  reveal({c:TIERS[t].c,tc:TIERS[t].tc,top:TIERS[t].n,big:`+${y} YDS`,who:name,sub,boom:t>=3||S.res==='td',buzz:S.res==='td'?[80,40,80,40,180]:t>=3?[40,30,90]:null})}
+  const td=S.pos>=100;reveal({c:TIERS[t].c,tc:TIERS[t].tc,top:TIERS[t].n,big:`+${y} YDS`,who:name,sub,boom:t>=3||td,buzz:td?[80,40,80,40,180]:t>=3?[40,30,90]:null})}
 function timeout(){
-  if(S.st==='kick'){S.plays.push({q:D.qs[Q[S.qi]].id??Q[S.qi],a:null,t:-1,y:0,k:1,g:false});S.qi++;finish('zero','The play clock ran out on the kick.');
-    reveal({c:'var(--sack)',tc:'#fff',top:'Delay',big:'NO GOOD',who:'Clock ran out',sub:'No points.'});return}
+  if(S.st==='kick'){S.plays.push({q:D.qs[Q[S.qi]].id??Q[S.qi],a:null,t:-1,y:0,k:1,g:false});S.qi++;
+    const sub=driveOver('zero','The play clock ran out on the kick.');
+    reveal({c:'var(--sack)',tc:'#fff',top:'Delay',big:'NO GOOD',who:'Clock ran out',sub});return}
   S.plays.push({q:D.qs[Q[S.qi]].id??Q[S.qi],a:null,t:-1,y:-SACK});S.qi++;S.pos=Math.max(1,S.pos-SACK);
   const sub=advance(true);
   reveal({c:'var(--sack)',tc:'#fff',top:'Sacked',big:`-${SACK} YDS`,who:'Play clock ran out',sub,buzz:[150]})}
 function advance(sacked){
-  if(S.pos>=100){finish('td');return 'Touchdown!'}
+  if(S.pos>=100)return driveOver('td','Touchdown!');
   let sub='';
   if(!sacked&&S.pos>=S.marker){S.down=1;S.marker=Math.min(S.pos+10,100);sub='First down!'}
-  else{S.down++;if(S.down>4){finish('zero','Turnover on downs.');return 'Turnover on downs.'}}
+  else{S.down++;if(S.down>4)return driveOver('zero','Turnover on downs.')}
   if(S.qi>=POOL){const req=kickReq(S.pos);
     if(req>=0){S.st='kick';return 'Out of plays. One last field goal try.'}
     finish('zero','Out of plays and out of field goal range.');return 'Out of plays.'}
   S.st=S.down===4?'decide':'play';
   return sub||`${ord(S.down)} & ${S.marker>=100?'Goal':S.marker-S.pos}`}
-function finish(res,why){S.st='over';S.res=res;S.why=why||'';
-  if(mode==='daily'&&!S.counted){S.counted=1;const st=DB.stats;st.played++;st[res]=(st[res]||0)+1;
+function finish(res,why){S.st='over';S.next=0;S.scores=S.scores||[];S.pts=S.pts||0;
+  S.res=S.scores.includes('td')?'td':S.scores.includes('fg')?'fg':'zero';S.why=why||'';
+  if(mode==='daily'&&!S.counted){S.counted=1;const st=DB.stats;
+    if(st.scored==null)st.scored=(st.td||0)+(st.fg||0);  // before drives could restart, one game held one score at most
+    st.played++;if(S.pts)st.scored++;st.td=(st.td||0)+tdsOf(S);st.fg=(st.fg||0)+fgsOf(S);st.pts=(st.pts||0)+S.pts;st.best_pts=Math.max(st.best_pts||0,S.pts);
     // one missed day a week pauses the streak instead of ending it
     const gap=S.n-(st.last||0);
     if(gap===1)st.streak++;
@@ -604,7 +618,7 @@ function finish(res,why){S.st='over';S.res=res;S.why=why||'';
 function burst(){let h='';for(let i=0;i<16;i++){const a=i/16*Math.PI*2,d=110+((i*37)%60);h+=`<i style="--dx:${Math.round(Math.cos(a)*d)}px;--dy:${Math.round(Math.sin(a)*d)}px;--bc:${['#ffd23f','#ff6b1a','#ffffff','#4aa3ff'][i%4]}"></i>`}return `<div class="burst" aria-hidden="true">${h}</div>`}
 function buzz(p){if(p&&DB.buzz!==false&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
 function reveal(o){save();$('ans')?.blur();setTimeout(()=>buzz(o.buzz),runDur?runDur*1000+200:0);
-  const ov=$('ov');ov.innerHTML=`<div class="reveal${o.boom?' big':''}" style="--c:${o.c};--tc:${o.tc||'#0b1a12'}">${o.boom?burst():''}<div class="tn">${esc(o.top)}</div><div class="yd">${esc(o.big)}</div><div class="who">${esc(o.who)}</div><div class="sub">${esc(o.sub||'')}</div><button class="btn" id="rNext">${S.st==='over'?'See the drive':'Next play'}</button></div>`;
+  const ov=$('ov');ov.innerHTML=`<div class="reveal${o.boom?' big':''}" style="--c:${o.c};--tc:${o.tc||'#0b1a12'}">${o.boom?burst():''}<div class="tn">${esc(o.top)}</div><div class="yd">${esc(o.big)}</div><div class="who">${esc(o.who)}</div><div class="sub">${esc(o.sub||'')}</div><button class="btn" id="rNext">${S.next?'Next drive':S.st==='over'?'See the drive':'Next play'}</button></div>`;
   placeField();
   setTimeout(()=>{ov.classList.add('on');$('rNext')?.focus()},runDur?runDur*1000+200:0);
   const close=()=>{ov.classList.remove('on');ov.innerHTML='';render()};
@@ -612,12 +626,17 @@ function reveal(o){save();$('ans')?.blur();setTimeout(()=>buzz(o.buzz),runDur?ru
 
 /* ---------- end screen ---------- */
 function shareText(){
-  const sq=S.plays.map(p=>p.k?(p.g?'🥅':'❌'):p.t<0?'🟥':TIERS[p.t].sq).join('');
-  const nplays=S.plays.length,deep=S.plays.filter(p=>p.t>=2).length,gained=S.pos-START;
-  const head=S.res==='td'?`🏈 TOUCHDOWN in ${nplays} plays`:S.res==='fg'?`🏈 FIELD GOAL in ${nplays} plays`:`🏈 No score in ${nplays} plays`;
-  return `House Call ${mode==='daily'?'#'+S.n:mode==='archive'?'#'+S.n+' (replay)':'practice'}\n${head}\n${sq}\n${gained>=0?gained:0} yards gained · ${deep} deep cut${deep===1?'':'s'}`}
+  // a touchdown play gets a football after its square, so each drive shows in the row
+  let pos=START;const sq=S.plays.map(p=>{if(p.k)return p.g?'🥅':'❌';pos=Math.max(1,pos+(p.y||0));const s_=p.t<0?'🟥':TIERS[p.t].sq;if(pos>=100){pos=START;return s_+'🏈'}return s_}).join('');
+  const nplays=S.plays.length,deep=S.plays.filter(p=>p.t>=2).length,gained=S.plays.reduce((a,p)=>a+(p.y>0?p.y:0),0);
+  const pts=ptsOf(S),tds=tdsOf(S),fgs=fgsOf(S);
+  const parts=[tds?`${tds} TD${tds>1?'s':''}`:'',fgs?`${fgs} FG${fgs>1?'s':''}`:''].filter(Boolean).join(' + ');
+  const head=pts?`🏈 ${pts} points (${parts}) in ${nplays} plays`:`🏈 No score in ${nplays} plays`;
+  return `House Call ${mode==='daily'?'#'+S.n:mode==='archive'?'#'+S.n+' (replay)':'practice'}\n${head}\n${sq}\n${gained} yards gained · ${deep} deep cut${deep===1?'':'s'}`}
 function scrOver(){stopClock();tick();
-  const st=DB.stats,big=S.res==='td'?'TOUCHDOWN':S.res==='fg'?'FIELD GOAL':'NO SCORE';
+  const st=DB.stats,pts=ptsOf(S),tds=tdsOf(S),fgs=fgsOf(S);
+  const big=!pts?'NO SCORE':tds+fgs===1?(tds?'TOUCHDOWN':'FIELD GOAL'):`${pts} POINTS`;
+  const scoreLine=pts?[tds?`${tds} touchdown${tds>1?'s':''}`:'',fgs?`${fgs} field goal${fgs>1?'s':''}`:''].filter(Boolean).join(' and ')+` for ${pts} points.`:'';
   const rows=S.plays.map(p=>{const q=qOf(p.q),c=p.t<0?'var(--sack)':TIERS[p.t].c;
     const right=p.k?(p.g?'Good':'No good'):(p.y>0?'+':'')+p.y;
     return `<li style="--c:${c}"><i></i><div><div class="dq">${esc(q?q.t:'Question from an earlier version')}</div><b>${esc(p.a||'Clock ran out')}</b>${p.t>=0?` · ${TIERS[p.t].n}`:''}${p.n?`<div class="rar">Rarer than ${Math.round(100*p.r/p.n)}% of the ${p.n} answers</div>`:''}</div><span class="dy">${esc(right)}</span></li>`}).join('');
@@ -632,13 +651,13 @@ function scrOver(){stopClock();tick();
       <p><b>Rarest (Breakaway, +${TIERS[4].y}):</b> ${rare.map(x=>x===me?'<mark>'+esc(x)+'</mark>':esc(x)).join(', ')}</p>
       <p><b>Most common (+${TIERS[0].y}):</b> ${common.map(esc).join(', ')}</p></details>`}).join('');
   card().innerHTML=`<div class="kicker">${mode==='daily'?"Today's drive is over":mode==='archive'?`Past drive #${S.n} is over`:'Practice drive over'}</div>
-  <div class="result ${S.res==='td'?'td':''}">${big}</div><div class="note">${esc(S.why)}</div>${mode==='practice'?'':tip('over')}
+  <div class="result ${S.res==='td'?'td':''}">${big}</div><div class="note">${esc([scoreLine,S.why].filter(Boolean).join(' '))}</div>${mode==='practice'?'':tip('over')}
   ${S.paused?'<p class="note"><b>Streak saved.</b> You missed a day, so this week\'s pause kept your streak going.</p>':''}
   ${mode==='daily'?a2hsBox():''}
   <pre class="share" id="shareTxt">${esc(shareText())}</pre>
   <div class="row"><button class="btn" id="bShare" style="flex:1">Copy result</button><button class="btn alt" id="bPrac">Practice</button><button class="btn alt" id="bMore">More drives</button></div>
   <div class="fb" id="cfb" aria-live="polite"></div>
-  ${mode==='daily'?`<div class="stats"><div><b>${st.played}</b><span>Played</span></div><div><b>${st.played?Math.round(100*((st.td||0)+(st.fg||0))/st.played):0}%</b><span>Scored</span></div><div><b>${st.td||0}</b><span>TDs</span></div><div><b>${st.streak}</b><span>Day streak</span></div></div><p class="note" id="next"></p>`:''}
+  ${mode==='daily'?`<div class="stats"><div><b>${st.played}</b><span>Played</span></div><div><b>${st.played?Math.round(100*(st.scored??((st.td||0)+(st.fg||0)))/st.played):0}%</b><span>Scored</span></div><div><b>${st.td||0}</b><span>TDs</span></div><div><b>${st.streak}</b><span>Day streak</span></div></div><p class="note" id="next"></p>`:''}
   ${mode==='daily'&&LB.url?`<h3 class="q" style="margin:18px 0 6px;font-size:20px">Today's leaderboard</h3><div id="lb"></div>`:''}
   <h3 class="q" style="margin:16px 0 0;font-size:20px">The drive</h3><ul class="drive">${rows}</ul>
   <h3 class="q" style="margin:16px 0 4px;font-size:20px">Rarest answers</h3><p class="note">Every question from today's drive, with the deepest answers that would have gone ${TIERS[4].y} yards.</p>${answers}`;
@@ -656,13 +675,13 @@ function scrOver(){stopClock();tick();
 function device(){try{let d=localStorage.getItem('breakaway:device');if(!d){d=(crypto.randomUUID?.()||String(Math.random()).slice(2));localStorage.setItem('breakaway:device',d)}return d}catch(e){return 'anon'}}
 const lbHead=()=>({apikey:LB.key,Authorization:'Bearer '+LB.key,'Content-Type':'application/json'});
 async function lbTop(day){const r=await fetch(`${LB.url}/rest/v1/scores?day=eq.${day}&select=name,points,plays,yards,device&order=points.desc,plays.asc,yards.desc,created_at.asc&limit=25`,{headers:lbHead()});if(!r.ok)throw new Error(r.status);return r.json()}
-async function lbPost(name){const row={day:S.n,name:name.slice(0,20),device:device(),points:S.res==='td'?7:S.res==='fg'?3:0,plays:S.plays.length,yards:Math.max(-30,Math.min(75,S.pos-START)),deep:S.plays.filter(p=>p.t>=2).length};
+async function lbPost(name){const row={day:S.n,name:name.slice(0,20),device:device(),points:ptsOf(S),plays:S.plays.length,yards:Math.max(-60,Math.min(420,S.plays.reduce((a,p)=>a+(p.y||0),0))),deep:S.plays.filter(p=>p.t>=2).length};
   const r=await fetch(`${LB.url}/rest/v1/scores`,{method:'POST',headers:{...lbHead(),Prefer:'return=minimal,resolution=ignore-duplicates'},body:JSON.stringify(row)});if(!r.ok&&r.status!==409)throw new Error(r.status)}
 async function lbRender(){const box=$('lb');if(!box)return;
   let name='';try{name=localStorage.getItem('breakaway:name')||''}catch(e){}
   const table=async()=>{box.innerHTML='<p class="note">Loading the leaderboard…</p>';
     try{const rows=await lbTop(S.n),me=device();
-      box.innerHTML=rows.length?`<ol class="lbt">${rows.map(r=>`<li class="${r.device===me?'me':''}"><span>${esc(r.name)}</span><b>${r.points?r.points===7?'TD':'FG':'—'}</b><small>${esc(r.plays)} plays · ${esc(r.yards)} yds</small></li>`).join('')}</ol>`:'<p class="note">No drives posted yet today.</p>'}
+      box.innerHTML=rows.length?`<ol class="lbt">${rows.map(r=>`<li class="${r.device===me?'me':''}"><span>${esc(r.name)}</span><b>${r.points?esc(r.points)+' pts':'—'}</b><small>${esc(r.plays)} plays · ${esc(r.yards)} yds</small></li>`).join('')}</ol>`:'<p class="note">No drives posted yet today.</p>'}
     catch(e){box.innerHTML="<p class='note'>The leaderboard didn't load. Try again in a bit.</p>"}};
   if(S.posted)return table();
   box.innerHTML=`<form class="row" id="lbf"><input id="lbName" maxlength="20" placeholder="Your name" aria-label="Your name for the leaderboard" value="${esc(name)}"><button class="btn">Post my drive</button></form><div class="fb" id="lbfb"></div>`;
@@ -681,7 +700,7 @@ function help(){
   <li>The rarer your answer, the more yards: ${TIERS.map(t=>`${t.n} ${t.y}`).join(', ')}.</li>
   <li>Gain 10 yards in 4 downs for a first down. If the clock runs out you're sacked for a loss of ${SACK}. The clock keeps running if you open this screen, leave or reload.</li>
   <li>On 4th down, go for it or kick a field goal. The kick is one more question: inside the opponent 20 any answer is good, from the 20 to the 35 you need Solid or better, from the 35 to the 45 you need a Deep cut or better.</li>
-  <li>You get ${POOL} plays. Run out and you get one last kick if you're in range.</li></ul>
+  <li>You get ${POOL} plays. Score, or turn it over, with plays left and a new drive starts from your own 25, so every question gets played. Points add up: 7 a touchdown, 3 a field goal. Run out of plays and you get one last kick if you're in range.</li></ul>
   <p class="note">Questions cover players from 1999 to this season, plus team rosters and the draft back to 1980, single-game performances, jersey numbers, team and league leaders, the combine, trades, contracts, head coaches, who caught or sacked which quarterback, the playoffs and Super Bowl winners. Each day mixes eras, with one question about this season. Last names work when only one answer fits. Small typos are fine. A real player who doesn't fit gets "No gain".</p>`);
 }
 function histChart(){const today=dayNo(),from=Math.max(1,today-29);let h='',c={td:0,fg:0,no:0};
@@ -689,7 +708,8 @@ function histChart(){const today=dayNo(),from=Math.max(1,today-29);let h='',c={t
     h+=`<i class="${k}" title="#${n}">${n}</i>`}
   return `<div class="hist">${h}</div><p class="legend">Green touchdown (${c.td}), yellow field goal (${c.fg}), gray no score (${c.no}), dashed missed.</p>`}
 const dayDate=n=>new Date(EPOCH+(n-1)*864e5+12*36e5).toLocaleDateString(undefined,{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'});
-const resLabel=g=>!g?'':g.st!=='over'?'In progress':g.res==='td'?'Touchdown':g.res==='fg'?'Field goal':'No score';
+const resLabel=g=>{if(!g)return '';if(g.st!=='over')return 'In progress';const p=ptsOf(g),n=tdsOf(g)+fgsOf(g);
+  return !p?'No score':n>1?`${p} points`:g.res==='td'?'Touchdown':'Field goal'};
 function menu(){const st=DB.stats,today=dayNo();
   const past=[];for(let n=today-1;n>=1&&past.length<60;n--)if(!D.split||D.dayList.has(n)||D.sched?.[n])past.push(n);
   const packs=D.packs||[];

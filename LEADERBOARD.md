@@ -35,9 +35,9 @@ create table public.scores (
   day int not null check (day between 1 and 100000),
   name text not null check (char_length(name) between 1 and 20),
   device text not null check (char_length(device) between 1 and 64),
-  points int not null check (points in (0, 3, 7)),
+  points int not null check (points between 0 and 40),  -- a drive restarts after each score, so a day can hold several
   plays int not null check (plays between 1 and 14),
-  yards int not null check (yards between -30 and 75),
+  yards int not null check (yards between -60 and 420),  -- total yards over the day's 12 plays
   deep int not null default 0 check (deep between 0 and 14),
   created_at timestamptz not null default now(),
   unique (day, device)
