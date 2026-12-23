@@ -48,7 +48,8 @@ for y in range(1999, CUR + 1):
             sk=f(r['def_sacks']), di=f(r['def_interceptions']), tk=f(r['def_tackles_solo'])+0.5*f(r['def_tackle_assists']),
             ff=f(r['def_fumbles_forced']), dtd=f(r['def_tds']), sttd=f(r['special_teams_tds']),
             fgm=f(r['fg_made']), fg50=f(r['fg_made_50_59'])+f(r['fg_made_60_']), pat=f(r['pat_made']),
-            ppr=f(r['fantasy_points_ppr']), pint=f(r.get('passing_interceptions') or r.get('interceptions') or ''))
+            ppr=f(r['fantasy_points_ppr']), pint=f(r.get('passing_interceptions') or r.get('interceptions') or ''),
+            ret=f(r.get('punt_returns', '')) + f(r.get('kickoff_returns', '')))
         d['val'] = max(d['ppr'],0) + d['sk']*8 + d['di']*10 + d['tk']*0.6 + d['ff']*5 + d['dtd']*15 + d['fgm']*3 + d['pat']*0.5 + d['g']*1.5
         seasons[pid].append(d)
 
@@ -244,7 +245,16 @@ leagueq(lambda s: s['di'] >= 6, lambda s: s['di'], 'Name a player with 6+ interc
 leagueq(lambda s: s['fg50'] >= 1, lambda s: s['fg50'], 'Name a kicker who made a 50+ yard field goal', 'l50fg')
 leagueq(lambda s: s['pos'] == 'TE' and s['recyd'] >= 800, lambda s: s['recyd'], 'Name a tight end with an 800-yard receiving season', 'lte8')
 leagueq(lambda s: s['pg'] == 'QB' and s['ryd'] >= 500, lambda s: s['ryd'], 'Name a quarterback who ran for 500+ yards in a season', 'lqbr')
-leagueq(lambda s: s['sttd'] >= 1, lambda s: s['sttd'], 'Name a player who scored a kick or punt return touchdown', 'lst')
+# return touchdowns: a special-teams touchdown by a player who returned kicks or punts that season (a blocked-kick or fumble score by a linebacker doesn't count).
+# The older version counted every special-teams touchdown; it stays only where a drive that has started already holds it.
+TODAY_N = (TODAY - date(2026, 12, 21)).days + 1
+LOCKED = set()
+if SCHED and os.path.exists(SCHED):
+    try: LOCKED = {i for k, v in json.load(open(SCHED)).items() if int(k) <= TODAY_N + 2 for i in v}
+    except Exception: pass
+RETIRED = {'lst', 'st2'}
+if any(i.startswith('lst:') for i in LOCKED): leagueq(lambda s: s['sttd'] >= 1, lambda s: s['sttd'], 'Name a player who scored a kick or punt return touchdown', 'lst')
+leagueq(lambda s: s['sttd'] >= 1 and s['ret'] >= 1, lambda s: s['sttd'], 'Name a player who scored a kick or punt return touchdown', 'lrt')
 leagueq(lambda s: s['dtd'] >= 1, lambda s: s['dtd'], 'Name a defender who scored a touchdown', 'ldtd')
 leagueq(lambda s: s['pint'] >= 20, lambda s: s['pint'], 'Name a quarterback who threw 20+ interceptions in a season', 'l20i')
 leagueq(lambda s: s['ff'] >= 4, lambda s: s['ff'], 'Name a player who forced 4+ fumbles in a season', 'l4ff')
@@ -324,9 +334,14 @@ leagueq(lambda s: s['rec'] >= 10, lambda s: s['recyd'], 'Name a rookie with 10+ 
 
 # ---- single games (weekly stats, 1999 to this week) ----
 teamset = defaultdict(set); gfeat = defaultdict(list); tseason = defaultdict(set); spec = defaultdict(list)
-gday = {}
+gday = {}; gcoach = {}; underc = defaultdict(lambda: defaultdict(int))  # (coach, team) -> pid -> games played for that coach
+def cfix(c, code):
+    if c == 'Jay Rosburg': return 'Jerry Rosburg'                  # the schedule file's spelling of the 2022 Broncos interim coach
+    if c == 'Jim Mora': return 'Jim Mora Sr.' if TEAM.get(code) in ('Colts', 'Saints') else 'Jim Mora Jr.'  # father (Colts) and son (Falcons, Seahawks)
+    return c
 for r in csv.DictReader(open(f'{DL}/sched.csv', encoding='utf-8')):
     for side in ('home', 'away'):
+        if r[side + '_coach']: gcoach[(r['season'], r['week'], TEAM.get(r[side + '_team']))] = cfix(r[side + '_coach'], r[side + '_team'])
         gday[(r['season'], r['week'], TEAM.get(r[side + '_team']))] = (r['gameday'], r['weekday'], r['game_type'])  # by franchise, so STL/SD/OAK games match LA/LAC/LV stats
 def special(season, week, team):
     g = gday.get((season, week, TEAM.get(team)))
@@ -343,6 +358,8 @@ for r in csv.DictReader(open(f'{DL}/weekly_all.csv', encoding='utf-8')):
     if not t: continue
     pid = person(r['player_id'], '', r['player_display_name'])
     teamset[pid].add(t); tseason[(t, int(r['season']))].add(pid)
+    c_ = gcoach.get((r['season'], r['week'], t))
+    if c_: underc[(c_, t)][pid] += 1
     sp = special(r['season'], r['week'], r['team'] or r['recent_team'])
     if sp:
         spec[pid].append(dict(sp=sp, y=int(r['season']), td=f(r['rushing_tds']) + f(r['receiving_tds']) + f(r['def_tds']) + f(r['special_teams_tds']),
@@ -382,11 +399,14 @@ for t, ys in wins.items():
         for pid in tseason.get((t, y), ()): m[pid] = sum(s['val'] for s in tsplit.get(pid, []) if s['team'] == t and s['y'] in ys) + 1
     if len(ys) >= 2: add(f'Name a player who won a Super Bowl with the {t} (1999 on)', 'sb', m, team=t, local=False, cat='more')
 # colleges: every school a player went to counts, under one name
+COLFIX = {'Miami (Fla.)': 'Miami', 'Miami (FL)': 'Miami', 'Miami, O.': 'Miami (Ohio)', 'Miami (OH)': 'Miami (Ohio)', 'Central Florida': 'UCF', 'Brigham Young': 'BYU',
+          'Texas Christian': 'TCU', 'Southern Methodist': 'SMU', 'Nevada-Las Vegas': 'UNLV', 'Alabama-Birmingham': 'UAB', 'Southern California': 'USC',
+          'Louisiana State': 'LSU', 'North Carolina State': 'N.C. State', 'Louisiana': 'Louisiana-Lafayette', 'Ohio U.': 'Ohio', 'Middle Tennessee': 'Middle Tennessee State'}
 def colleges(pid):
     out = []
-    for c in (players.get(pid, {}).get('college_name') or '').split(';'):
+    for c in (players.get(pid, {}).get('college_name') or '').replace('&amp;', '&').split(';'):  # "Texas A&amp;M" was splitting at the ;
         c = c.strip()
-        c = {'Miami (Fla.)': 'Miami', 'Miami (FL)': 'Miami', 'Miami, O.': 'Miami (Ohio)', 'Miami (OH)': 'Miami (Ohio)'}.get(c, c)
+        c = COLFIX.get(c, c)
         if c and c not in out: out.append(c)
     return out
 # the source is missing the Chiefs-Chargers game of Sept 17, 2000: Elvis Grbac threw 5 touchdowns and Sylvester Morris caught 3
@@ -443,10 +463,6 @@ career(lambda pid, ss: wgt(pid) >= 340, 'Name a player listed at 340 pounds or m
 # ---- more draft ----
 teamq(lambda s: s['pb'] >= 1, lambda s: s['pb'], 'Name a player the {t} drafted who made a Pro Bowl (1980 on)', 'tdpb', minn=12, cat='more', src=dsrc)
 # ---- head coaches (from the game schedules) ----
-def cfix(c, code):
-    if c == 'Jay Rosburg': return 'Jerry Rosburg'                  # the schedule file's spelling of the 2022 Broncos interim coach
-    if c == 'Jim Mora': return 'Jim Mora Sr.' if TEAM.get(code) in ('Colts', 'Saints') else 'Jim Mora Jr.'  # father (Colts) and son (Falcons, Seahawks)
-    return c
 cg = defaultdict(lambda: defaultdict(int)); sbc = set()
 for r in csv.DictReader(open(f'{DL}/sched.csv', encoding='utf-8')):
     if int(r['season']) < 1999 or r['home_score'] in ('', 'NA'): continue
@@ -593,6 +609,7 @@ for y in range(1999, CUR + 1):
     for r in csv.DictReader(open(fp, encoding='utf-8')):
         g = r['gsis_id']; num = (r['jersey_number'] or '').replace('.0', '')
         pos_ = JPOS.get(r['position'], r['position'])  # 2002-2015 rosters list CB, SS, DE, OLB and so on
+        if pos_ == 'SPEC' and players.get(g, {}).get('position') in ('K', 'P'): pos_ = players[g]['position']  # 1999-2001 rosters code kickers as SPEC
         if g in seasons and seasons[g] and num.isdigit(): jer[g].add((int(num), pos_, fr(r['team'], y)))
 POSN = {'QB': 'quarterback', 'RB': 'running back', 'WR': 'wide receiver', 'TE': 'tight end', 'LB': 'linebacker', 'DL': 'defensive lineman', 'DB': 'defensive back', 'K': 'kicker'}
 NUMQ = [('QB', 12), ('QB', 7), ('QB', 9), ('QB', 10), ('QB', 1), ('QB', 4), ('QB', 3), ('RB', 28), ('RB', 22), ('RB', 26), ('RB', 32), ('RB', 21), ('WR', 81), ('WR', 80), ('WR', 84), ('WR', 11), ('WR', 13), ('WR', 17), ('WR', 88),
@@ -637,7 +654,8 @@ R_(lambda s: s['recyd'] >= 1000, lambda s: s['recyd'], 'Name a player with 1,000
 R_(lambda s: s['ptd'] >= 18, lambda s: s['ptd'], 'Name a rookie quarterback who threw 18+ touchdowns', 'rkqb')
 R_(lambda s: s['sk'] >= 7, lambda s: s['sk'], 'Name a rookie with 7+ sacks', 'rksk')
 R_(lambda s: s['rtd'] + s['rectd'] >= 9, lambda s: s['rtd'] + s['rectd'], 'Name a rookie who scored 9+ touchdowns', 'rktd')
-leagueq(lambda s: s['sttd'] >= 2, lambda s: s['sttd'], 'Name a player with 2+ kick or punt return touchdowns in one season', 'st2', cat='lg')
+if any(i.startswith('st2:') for i in LOCKED): leagueq(lambda s: s['sttd'] >= 2, lambda s: s['sttd'], 'Name a player with 2+ kick or punt return touchdowns in one season', 'st2', cat='lg')
+leagueq(lambda s: s['sttd'] >= 2 and s['ret'] >= 1, lambda s: s['sttd'], 'Name a player with 2+ kick or punt return touchdowns in one season', 'st2r', cat='lg')
 # big games against each team
 for t in sorted(set(TEAM.values())):
     m = {pid: sum(x['wyd'] for x in gs if x['opp'] == t and x['wyd'] >= 100) for pid, gs in gfeat.items() if any(x['opp'] == t and x['wyd'] >= 100 for x in gs)}
@@ -779,11 +797,17 @@ for r in csv.DictReader(open(f'{DL}/sched.csv', encoding='utf-8')):
     for side in ('home', 'away'):
         t = TEAM.get(r[side + '_team'])
         if t and r[side + '_coach']: cten[(cfix(r[side + '_coach'], r[side + '_team']), t)].add(y)
+cgames = defaultdict(lambda: defaultdict(int))  # (team, season) -> coach -> games coached
+for (y_, w_, t_), c_ in gcoach.items():
+    if t_ and int(y_) >= 1999: cgames[(t_, int(y_))][c_] += 1
 for (c, t), ys in sorted(cten.items()):
     if len(ys) < 3: continue
-    m = {}
+    # players who played a game for this coach; players with no games (injured reserve, linemen) count only in seasons he coached every game
+    m = {pid: n for pid, n in underc.get((c, t), {}).items()}
     for y in ys:
-        for pid in tseason.get((t, y), ()): m[pid] = m.get(pid, 0) + 1
+        if len(cgames[(t, y)]) != 1: continue
+        for pid in tseason.get((t, y), ()):
+            if pid not in m: m[pid] = 1
     add(f'Name a player who played for the {t} under {c}', 'hcp', {pid: v + gval(pid) / 200 for pid, v in m.items()}, team=t, local=(t == 'Lions'), minn=40, cat='more')
 # --- first names by position (1999 on) ---
 fn = defaultdict(dict)
@@ -860,7 +884,7 @@ gone = set()
 for i in sorted(range(len(qs)), key=lambda i: -len(sets[i])):
     if i in gone: continue
     for j in {j for p_ in qs[i]['a'][:5] for j in byp[p_]}:
-        if j == i or j in gone or len(sets[j]) > len(sets[i]) or qs[j]['id'] in keep_ids: continue
+        if j == i or j in gone or len(sets[j]) > len(sets[i]) or qs[j]['id'] in keep_ids or qs[i]['k'] in RETIRED: continue
         inter = len(sets[i] & sets[j])
         if inter / len(sets[i] | sets[j]) >= 0.75: gone.add(j)
 dropped['near-duplicate'] = len(gone)
@@ -873,7 +897,8 @@ today_n = (TODAY - EPOCH).days + 1
 MIX = [('loc', 1), ('team', 2), ('col', 1), ('lg', 1), ('more', 1), ('feat', 1), ('now', 1), ('era', 2), ('season', 1), ('conn', 1)]  # 12 plays; this season is 1 of 12
 ids = {q['id'] for q in qs}
 bycat = defaultdict(list)
-for q in qs: bycat['loc' if q['l'] else q['c']].append(q['id'])
+for q in qs:
+    if q['k'] not in RETIRED: bycat['loc' if q['l'] else q['c']].append(q['id'])
 old = {}
 if SCHED and os.path.exists(SCHED):
     try: old = json.load(open(SCHED))
@@ -995,7 +1020,7 @@ if SITE:
         dump({'n': int(k), 'qs': [qm[i] for i in ids_ if i in qm]}, f'{SITE}/days/{k}.json')
     rnd = random.Random(TODAY.toordinal())
     on_sched = {i for v in sched.values() for i in v}
-    pack = [q for q in qs if q['c'] != 'now' and q['id'] not in on_sched]; rnd.shuffle(pack)
+    pack = [q for q in qs if q['c'] != 'now' and q['id'] not in on_sched and q['k'] not in RETIRED]; rnd.shuffle(pack)
     dump({'qs': pack[:300]}, f'{SITE}/practice.json')
     # themed practice packs (40 questions each), leaving out anything on the schedule so practice never spoils a daily drive
     os.makedirs(f'{SITE}/packs', exist_ok=True)
@@ -1010,7 +1035,7 @@ if SITE:
              ('games', 'Big games', lambda q: q['k'].startswith(GAMEK) and q['c'] != 'now')]
     packs = []
     for k, name, fit in PACKS:
-        pool = [q for q in qs if fit(q) and q['id'] not in on_sched]; rnd.shuffle(pool)
+        pool = [q for q in qs if fit(q) and q['id'] not in on_sched and q['k'] not in RETIRED]; rnd.shuffle(pool)
         if len(pool) >= 13:
             dump({'k': k, 'name': name, 'qs': pool[:40]}, f'{SITE}/packs/{k}.json'); packs.append({'k': k, 'name': name, 'n': min(40, len(pool))})
     dump({'v': 3, 'built': TODAY.isoformat(), 'season': CUR, 'src': out['src'], 'alias': alias, 'questions': len(qs), 'names': len(out['names']),
