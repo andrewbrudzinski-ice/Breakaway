@@ -71,6 +71,21 @@ input{flex:1;font:500 17px Barlow,sans-serif;padding:11px 12px;border:3px solid 
 .reveal .sub{font-size:14px;margin:6px 0 16px;opacity:.9}
 .reveal .btn{background:#05081a;color:#fff;width:100%}
 @keyframes pop{from{transform:scale(.5)}to{transform:scale(1)}}
+.tip{background:var(--first);color:#111;border:3px solid #000;box-shadow:3px 3px 0 #000;padding:8px 10px;margin:10px 0;font-size:15px;line-height:1.35}
+.tip b{font-family:var(--hd);font-size:17px;margin-right:4px}
+.reveal{position:relative}.reveal.big{animation:boom .7s cubic-bezier(.2,1.7,.4,1)}.reveal.big .yd{font-size:76px}
+@keyframes boom{0%{transform:scale(.2) rotate(-8deg)}60%{transform:scale(1.12) rotate(2deg)}100%{transform:scale(1) rotate(0)}}
+.burst{position:absolute;left:50%;top:40%;width:0;height:0;pointer-events:none}
+.burst i{position:absolute;width:10px;height:10px;border:2px solid #000;background:var(--bc);animation:fly .9s ease-out forwards}
+@keyframes fly{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(var(--dx),var(--dy)) rotate(260deg);opacity:0}}
+.hist{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:8px 0}
+.hist i{aspect-ratio:1;border:2px solid #000;display:flex;align-items:center;justify-content:center;font:700 11px var(--hd);font-style:normal;color:#111;background:color-mix(in srgb,var(--ink) 8%,var(--panel))}
+.hist i.td{background:var(--t2);color:#fff}.hist i.fg{background:var(--first)}.hist i.no{background:#9aa3ad}.hist i.miss{background:transparent;border-style:dashed;color:var(--muted)}
+.legend{font-size:13px;color:var(--muted)}
+.a2hs{border:3px dashed #000;padding:10px 12px;margin:14px 0;background:color-mix(in srgb,var(--first) 22%,var(--panel))}
+.a2hs h3{font:700 20px var(--hd);margin:0 0 4px}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;font-weight:600}
+body.kb .field,body.kb .mini{display:none}
 .modal{width:min(520px,100%);max-height:86vh;overflow:auto;background:var(--panel);border:4px solid #000;box-shadow:6px 6px 0 #000;padding:18px}
 .modal h2{font:800 30px/1 var(--hd);margin:0 0 12px}
 .modal ul{padding-left:20px;margin:8px 0}.modal ul.list{padding-left:0}
@@ -112,7 +127,7 @@ details.ans p{margin:0 12px 10px;font-size:15px}details.ans mark{background:var(
 .list .btn small{font:500 14px Barlow,system-ui,sans-serif;opacity:.8}
 .rar{color:var(--muted);font-size:13px}
 @media (max-width:380px){.q{font-size:19px}.cell b{font-size:17px}h1{font-size:27px}.board{grid-template-columns:repeat(3,minmax(0,1fr)) 56px}}
-@media (prefers-reduced-motion:reduce){#mBall,#mFd{transition:none}.reveal{animation:none}}
+@media (prefers-reduced-motion:reduce){#mBall,#mFd{transition:none}.reveal,.reveal.big{animation:none}.burst{display:none}}
 </style>
 </head>
 <body>
@@ -265,7 +280,7 @@ function judge(input,q){
   return{msg:"That name isn't in our book (1980 to now). Check the spelling.",bad:1}}
 
 /* ---------- state ---------- */
-let DB=store();DB.games=DB.games||{};DB.arch=DB.arch||{};DB.rate=DB.rate||{};DB.stats=DB.stats||{played:0,td:0,fg:0,zero:0,streak:0,best:0,last:0};
+let DB=store();DB.games=DB.games||{};DB.arch=DB.arch||{};DB.rate=DB.rate||{};DB.tips=DB.tips||{};DB.stats=DB.stats||{played:0,td:0,fg:0,zero:0,streak:0,best:0,last:0};
 let S=null,Q=[],mode='daily',timer=null,tLeft=CLOCK;
 function newGame(n){return{n,pos:START,down:1,marker:START+10,qi:0,plays:[],st:'pre',res:null,why:''}}
 function kickReq(pos){return pos>=80?0:pos>=65?1:pos>=55?2:-1}
@@ -459,30 +474,42 @@ function tick(){$('sClock').textContent=Math.max(tLeft,0);$('ring').style.stroke
 /* ---------- screens ---------- */
 const card=()=>$('card');
 const ladder=()=>`<div class="ladder">${TIERS.map(t=>`<span class="chip" style="--c:${t.c}"><i></i>${t.n} +${t.y}</span>`).join('')}</div>`;
+const TIPS={
+  play:`<b>How it works:</b> type any player who fits. The rarer he is, the more yards you gain. Wrong guesses cost nothing, but the clock does.`,
+  downs:`<b>Moving the chains:</b> gain 10 yards in 4 downs for a first down. Common answers gain ${TIERS[0].y}, rare ones can do it in one play.`,
+  decide:`<b>4th down:</b> go for it, or kick if you're close enough. Inside the opponent 20, any answer makes the kick.`,
+  kick:`<b>Field goal:</b> the farther out you are, the rarer the answer has to be.`,
+  over:`<b>That's the drive.</b> A new one comes out every day at midnight Eastern. The menu (top right) has past drives and practice packs.`};
+function tip(k){if(DB.tips[k])return'';DB.tips[k]=1;save();return `<div class="tip">${TIPS[k]}</div>`}
 function render(){placeField();
   ({pre:scrPre,play:scrPlay,kick:scrPlay,decide:scrDecide,over:scrOver})[S.st]();renderRate()}
 function scrPre(){stopClock();tick();
   card().innerHTML=`<div class="kicker">${mode==='daily'?"Today's drive":mode==='archive'?`Past drive #${S.n} · ${esc(dayDate(S.n))}`:S.pack?`Practice: ${esc(S.pack)}`:'Practice drive'}</div>
   <h2 class="q">One drive. Ball on your own 25. Name rare players to gain big yards.</h2>
+  ${DB.tips.play?'':'<div class="tip"><b>First time?</b> Just kick off. Short tips will show you the rest as you play.</div>'}
   <p class="note">Each question is a play with a ${CLOCK}-second clock. Guess as many times as you like; the first answer that fits is the play. Common names gain ${TIERS[0].y} yards, the deepest cuts gain ${TIERS[4].y}.</p>
   ${ladder()}<p></p><button class="btn big" id="go">Kick off</button>`;
   $('go').onclick=()=>{S.st='play';save();render()}}
+function kbCheck(){const vv=self.visualViewport;if(!vv)return;const open=vv.height<innerHeight*0.78&&document.activeElement?.id==='ans';document.body.classList.toggle('kb',open);if(open)document.querySelector('.board')?.scrollIntoView({block:'start'})}
+function kbFit(){setTimeout(kbCheck,250);setTimeout(kbCheck,600)}
+self.visualViewport?.addEventListener('resize',kbCheck);document.addEventListener('focusout',()=>setTimeout(kbCheck,100));
 function scrPlay(){
   const kick=S.st==='kick',q=D.qs[Q[S.qi]];
   const req=kickReq(S.pos);
   const head=kick?`Field goal try · ${kickDist(S.pos)} yards · needs ${req?TIERS[req].n+' or better':'any answer that fits'}`
     :`${ord(S.down)} & ${S.marker>=100?'Goal':S.marker-S.pos} · Play ${S.qi+1} of ${POOL}`;
-  card().innerHTML=`<div class="kicker">${esc(head)}</div><h2 class="q">${esc(q.t)}</h2>
+  const tp=kick?tip('kick'):S.qi===0?tip('play'):tip('downs');
+  card().innerHTML=`<div class="kicker">${esc(head)}</div>${tp}<h2 class="q">${esc(q.t)}</h2>
   <form class="row" id="f" autocomplete="off"><input id="ans" aria-label="Player name" placeholder="Player name" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><button class="btn">Snap</button></form>
   <div class="fb" id="fb" aria-live="polite"></div>${kick?'':ladder()}`;
-  const inp=$('ans');setTimeout(()=>inp.focus(),50);
+  const inp=$('ans');setTimeout(()=>inp.focus(),50);inp.addEventListener('focus',kbFit);
   $('f').onsubmit=e=>{e.preventDefault();if(!timer)return;const r=judge(inp.value,q);
     if(r.ok){stopClock();answered(r.ok)}else{const fb=$('fb');fb.textContent=r.msg;fb.className='fb'+(r.bad?' bad':'');inp.select()}};
   startClock(timeout)}
 function scrDecide(){stopClock();
   const req=kickReq(S.pos),inR=req>=0;
   card().innerHTML=`<div class="kicker">4th & ${S.marker>=100?'Goal':S.marker-S.pos} · ball on ${esc(ballText(S.pos))}</div>
-  <h2 class="q">Go for it or kick?</h2><div class="choices">
+  <h2 class="q">Go for it or kick?</h2>${tip('decide')}<div class="choices">
   <button class="btn big" id="cGo">Go for it<small>Make the line and keep the drive alive. Fall short and the drive is over.</small></button>
   <button class="btn big alt" id="cKick" ${inR?'':'disabled'}>${inR?`Kick a ${kickDist(S.pos)}-yard field goal<small>One more question. Needs ${req?TIERS[req].n+' or better':'any answer that fits'}.</small>`:'Out of field goal range<small>Get to the opponent 45 to try a kick.</small>'}</button></div>`;
   $('cGo').onclick=()=>{S.st='play';save();render()};
@@ -494,16 +521,16 @@ function answered(hit){
   if(S.st==='kick'){const good=t>=kickReq(S.pos);
     S.plays.push({q:D.qs[Q[S.qi]].id??Q[S.qi],a:name,t,y:0,k:1,g:good,r:hit.r,n:q.a.length,s:CLOCK-tLeft});S.qi++;
     finish(good?'fg':'zero',good?'':'The kick is no good.');
-    reveal({c:TIERS[t].c,tc:TIERS[t].tc,top:TIERS[t].n,big:good?"IT'S GOOD":'NO GOOD',who:name,sub:good?'Three points.':`Needed ${TIERS[kickReq(S.pos+0)]?.n||''} or better.`});return}
+    reveal({c:TIERS[t].c,tc:TIERS[t].tc,top:TIERS[t].n,boom:good,buzz:good?[60,40,120]:null,big:good?"IT'S GOOD":'NO GOOD',who:name,sub:good?'Three points.':`Needed ${TIERS[kickReq(S.pos+0)]?.n||''} or better.`});return}
   const y=TIERS[t].y;S.plays.push({q:D.qs[Q[S.qi]].id??Q[S.qi],a:name,t,y,r:hit.r,n:q.a.length,s:CLOCK-tLeft});S.qi++;S.pos=Math.min(100,S.pos+y);
   const sub=advance();
-  reveal({c:TIERS[t].c,tc:TIERS[t].tc,top:TIERS[t].n,big:`+${y} YDS`,who:name,sub})}
+  reveal({c:TIERS[t].c,tc:TIERS[t].tc,top:TIERS[t].n,big:`+${y} YDS`,who:name,sub,boom:t>=3||S.res==='td',buzz:S.res==='td'?[80,40,80,40,180]:t>=3?[40,30,90]:null})}
 function timeout(){
   if(S.st==='kick'){S.plays.push({q:D.qs[Q[S.qi]].id??Q[S.qi],a:null,t:-1,y:0,k:1,g:false});S.qi++;finish('zero','The play clock ran out on the kick.');
     reveal({c:'var(--sack)',tc:'#fff',top:'Delay',big:'NO GOOD',who:'Clock ran out',sub:'No points.'});return}
   S.plays.push({q:D.qs[Q[S.qi]].id??Q[S.qi],a:null,t:-1,y:-SACK});S.qi++;S.pos=Math.max(1,S.pos-SACK);
   const sub=advance(true);
-  reveal({c:'var(--sack)',tc:'#fff',top:'Sacked',big:`-${SACK} YDS`,who:'Play clock ran out',sub})}
+  reveal({c:'var(--sack)',tc:'#fff',top:'Sacked',big:`-${SACK} YDS`,who:'Play clock ran out',sub,buzz:[150]})}
 function advance(sacked){
   if(S.pos>=100){finish('td');return 'Touchdown!'}
   let sub='';
@@ -516,9 +543,16 @@ function advance(sacked){
   return sub||`${ord(S.down)} & ${S.marker>=100?'Goal':S.marker-S.pos}`}
 function finish(res,why){S.st='over';S.res=res;S.why=why||'';
   if(mode==='daily'&&!S.counted){S.counted=1;const st=DB.stats;st.played++;st[res]=(st[res]||0)+1;
-    st.streak=st.last===S.n-1?st.streak+1:1;st.best=Math.max(st.best,st.streak);st.last=S.n}}
-function reveal(o){save();
-  const ov=$('ov');ov.innerHTML=`<div class="reveal" style="--c:${o.c};--tc:${o.tc||'#0b1a12'}"><div class="tn">${esc(o.top)}</div><div class="yd">${esc(o.big)}</div><div class="who">${esc(o.who)}</div><div class="sub">${esc(o.sub||'')}</div><button class="btn" id="rNext">${S.st==='over'?'See the drive':'Next play'}</button></div>`;
+    // one missed day a week pauses the streak instead of ending it
+    const gap=S.n-(st.last||0);
+    if(gap===1)st.streak++;
+    else if(gap===2&&st.streak>0&&(!st.pauseAt||S.n-st.pauseAt>=7)){st.streak++;st.pauseAt=S.n-1;S.paused=1}
+    else st.streak=1;
+    st.best=Math.max(st.best,st.streak);st.last=S.n}}
+function burst(){let h='';for(let i=0;i<16;i++){const a=i/16*Math.PI*2,d=110+((i*37)%60);h+=`<i style="--dx:${Math.round(Math.cos(a)*d)}px;--dy:${Math.round(Math.sin(a)*d)}px;--bc:${['#ffd23f','#ff6b1a','#ffffff','#4aa3ff'][i%4]}"></i>`}return `<div class="burst" aria-hidden="true">${h}</div>`}
+function buzz(p){if(p&&DB.buzz!==false&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
+function reveal(o){save();$('ans')?.blur();setTimeout(()=>buzz(o.buzz),runDur?runDur*1000+200:0);
+  const ov=$('ov');ov.innerHTML=`<div class="reveal${o.boom?' big':''}" style="--c:${o.c};--tc:${o.tc||'#0b1a12'}">${o.boom?burst():''}<div class="tn">${esc(o.top)}</div><div class="yd">${esc(o.big)}</div><div class="who">${esc(o.who)}</div><div class="sub">${esc(o.sub||'')}</div><button class="btn" id="rNext">${S.st==='over'?'See the drive':'Next play'}</button></div>`;
   placeField();
   setTimeout(()=>{ov.classList.add('on');$('rNext')?.focus()},runDur?runDur*1000+200:0);
   const close=()=>{ov.classList.remove('on');ov.innerHTML='';render()};
@@ -546,7 +580,9 @@ function scrOver(){stopClock();tick();
       <p><b>Rarest (Breakaway, +${TIERS[4].y}):</b> ${rare.map(x=>x===me?'<mark>'+esc(x)+'</mark>':esc(x)).join(', ')}</p>
       <p><b>Most common (+${TIERS[0].y}):</b> ${common.map(esc).join(', ')}</p></details>`}).join('');
   card().innerHTML=`<div class="kicker">${mode==='daily'?"Today's drive is over":mode==='archive'?`Past drive #${S.n} is over`:'Practice drive over'}</div>
-  <div class="result ${S.res==='td'?'td':''}">${big}</div><div class="note">${esc(S.why)}</div>
+  <div class="result ${S.res==='td'?'td':''}">${big}</div><div class="note">${esc(S.why)}</div>${mode==='practice'?'':tip('over')}
+  ${S.paused?'<p class="note"><b>Streak saved.</b> You missed a day, so this week\'s pause kept your streak going.</p>':''}
+  ${mode==='daily'?a2hsBox():''}
   <pre class="share" id="shareTxt">${esc(shareText())}</pre>
   <div class="row"><button class="btn" id="bShare" style="flex:1">Copy result</button><button class="btn alt" id="bPrac">Practice</button><button class="btn alt" id="bMore">More drives</button></div>
   <div class="fb" id="cfb" aria-live="polite"></div>
@@ -596,6 +632,10 @@ function help(){
   <li>You get ${POOL} plays. Run out and you get one last kick if you're in range.</li></ul>
   <p class="note">Questions cover players from 1999 to this season, plus team rosters and the draft back to 1980, single-game performances, jersey numbers, team and league leaders, the combine, trades, contracts, head coaches, who caught or sacked which quarterback, the playoffs and Super Bowl winners. Each day mixes eras, with one question about this season. Last names work when only one answer fits. Small typos are fine. A real player who doesn't fit gets "No gain".</p>`);
 }
+function histChart(){const today=dayNo(),from=Math.max(1,today-29);let h='',c={td:0,fg:0,no:0};
+  for(let n=from;n<=today;n++){const g=DB.games[n],k=!g?(n===today?'':'miss'):g.st!=='over'?'':g.res==='td'?'td':g.res==='fg'?'fg':'no';if(c[k]!=null)c[k]++;
+    h+=`<i class="${k}" title="#${n}">${n}</i>`}
+  return `<div class="hist">${h}</div><p class="legend">Green touchdown (${c.td}), yellow field goal (${c.fg}), gray no score (${c.no}), dashed missed.</p>`}
 const dayDate=n=>new Date(EPOCH+(n-1)*864e5+12*36e5).toLocaleDateString(undefined,{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'});
 const resLabel=g=>!g?'':g.st!=='over'?'In progress':g.res==='td'?'Touchdown':g.res==='fg'?'Field goal':'No score';
 function menu(){const st=DB.stats,today=dayNo();
@@ -605,9 +645,13 @@ function menu(){const st=DB.stats,today=dayNo();
   modal(`${restart}<h2>Your stats</h2><div class="stats"><div><b>${st.played}</b><span>Played</span></div><div><b>${st.td||0}</b><span>TDs</span></div><div><b>${st.fg||0}</b><span>FGs</span></div><div><b>${st.best||0}</b><span>Best streak</span></div></div>
   ${(()=>{const c=[0,0,0,0,0];let sk=0,tot=0,secs=0,ns=0;Object.values(DB.games).forEach(g=>(g.plays||[]).forEach(p=>{tot++;if(p.t<0)sk++;else c[p.t]++;if(p.s!=null){secs+=p.s;ns++}}));
     return tot?`<p class="note">Your answers so far (${tot} plays): ${TIERS.map((t,i)=>`${t.n} ${Math.round(100*c[i]/tot)}%`).join(', ')}, sacks ${Math.round(100*sk/tot)}%${ns?`. Average time per answer: ${(secs/ns).toFixed(1)} seconds`:''}.</p>`:''})()}
+  <h2>Last 30 drives</h2>${histChart()}
+  <p class="note">Day streak ${st.streak||0}. ${!st.pauseAt||today-st.pauseAt>=7?'Your streak pause is ready: miss one day this week and the streak keeps going.':`Your streak pause comes back on ${esc(dayDate(st.pauseAt+7))}.`}</p>
+  <label class="toggle">Buzz on big plays (phones that support it)<input type="checkbox" id="tBuzz" ${DB.buzz!==false?'checked':''}></label>
   <h2>Past drives</h2>${past.length?`<ul class="list">${past.map(n=>`<li><button class="btn alt" data-day="${n}">#${n} · ${esc(dayDate(n))}<small>${esc(resLabel(DB.games[n]||DB.arch[n])||'Not played')}</small></button></li>`).join('')}</ul>`:'<p class="note">Each day\'s drive joins this list once the day is over.</p>'}
   ${packs.length?`<h2>Practice packs</h2><ul class="list">${packs.map(p=>`<li><button class="btn alt" data-pack="${esc(p.k)}">${esc(p.name)}<small>${p.n} questions</small></button></li>`).join('')}</ul>`:''}
   <p class="note">Past drives and practice don't count toward your stats or streak. Stats stay on this device.</p>`);
+  $('tBuzz').onchange=e=>{DB.buzz=e.target.checked;save();if(e.target.checked)buzz([40])};
   $('bRestart')&&($('bRestart').onclick=()=>{closeModal();stopClock();
     if(mode==='archive'){const n=S.n;S=DB.arch[n]=newGame(n);save();A.x=null;render()}else startPractice(S.pk)});
   document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{closeModal();startArchive(+b.dataset.day)});
@@ -616,6 +660,15 @@ const stats=menu;
 function closeModal(){const ov=$('ov');ov.classList.remove('on');ov.innerHTML=''}
 /* ---------- rate this drive (kept on this device; sent to the same backend as the leaderboard once it's set up) ---------- */
 const RTAGS=['Too easy','Just right','Too hard','Fun questions','A question felt unfair'];
+let installEvt=null;self.addEventListener?.('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
+const standalone=()=>!!(self.matchMedia?.('(display-mode: standalone)').matches||navigator.standalone);
+function a2hsBox(){if(standalone()||DB.a2hs==='done'||(DB.a2hs&&DB.a2hs>Date.now()))return'';
+  const ios=/iP(hone|ad|od)/.test(navigator.userAgent);
+  setTimeout(()=>{$('a2Add')&&($('a2Add').onclick=async()=>{if(installEvt){installEvt.prompt();const r=await installEvt.userChoice.catch(()=>({}));if(r.outcome==='accepted'){DB.a2hs='done';save();$('a2').remove()}}else $('a2how').hidden=false});
+    $('a2No')&&($('a2No').onclick=()=>{DB.a2hs=Date.now()+7*864e5;save();$('a2').remove()})},0);
+  return `<div class="a2hs" id="a2"><h3>Put House Call on your home screen</h3><p class="note" style="margin:0 0 8px">Then tomorrow's drive is one tap away.</p>
+  <div class="row"><button class="btn" id="a2Add" style="flex:1">Add to home screen</button><button class="btn alt" id="a2No">Not now</button></div>
+  <p class="note" id="a2how" hidden>${ios?'In Safari, tap the Share button, then Add to Home Screen.':'Open your browser menu, then tap Add to Home screen or Install app.'}</p></div>`}
 function renderRate(){const box=$('rate');if(!box||!D)return;
   const n=(mode!=='practice'&&S&&S.st==='over')?S.n:(DB.games[dayNo()]?.st==='over'?dayNo():null);
   const r=n?DB.rate[n]||{stars:0,tags:[],note:''}:{stars:0,tags:[],note:''};
