@@ -12,12 +12,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
-  --bg:#0a0f2c;--bg2:#121a44;--panel:light-dark(#f4f1e6,#151c40);--ink:light-dark(#12172e,#eef0f7);
-  --muted:light-dark(#545a70,#a3a9c2);--line:light-dark(#12172e,#060914);--chalk:#f4f1e6;
+  --bg:#0a0f2c;--bg2:#121a44;--panel:#f4f1e6;--ink:#12172e;--muted:#545a70;--line:#12172e;--inbg:#fff;--chalk:#f4f1e6;
   --pylon:#ff6b1a;--first:#ffd23f;--los:#4aa3ff;--navy:#16263a;
   --t0:#d7dcd3;--t1:#2f7de1;--t2:#1fa35a;--t3:#f2c230;--t4:#8a3dff;--sack:#e5484d;
   --px:'Pixelify Sans',ui-monospace,monospace;--hd:'Barlow Condensed','Arial Narrow',sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* dark colors by media query, not light-dark(), so iPhones on iOS 17.4 and older show the cards */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--panel:#151c40;--ink:#eef0f7;--muted:#a3a9c2;--line:#060914;--inbg:#0b1030}}
+:root[data-theme=dark]{--panel:#151c40;--ink:#eef0f7;--muted:#a3a9c2;--line:#060914;--inbg:#0b1030}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;
@@ -50,7 +52,7 @@ h1 small{font:700 18px var(--hd);color:var(--first);margin-left:10px;text-shadow
 .kicker{font:600 13px Barlow,sans-serif;color:var(--muted);margin-bottom:6px}
 .q{font:700 25px/1.15 var(--hd);margin:0 0 14px}
 .row{display:flex;gap:8px}
-input{flex:1;font:500 17px Barlow,sans-serif;padding:11px 12px;border:3px solid var(--line);border-radius:0;background:light-dark(#fff,#0b1030);color:var(--ink);min-height:48px}
+input{flex:1;font:500 17px Barlow,sans-serif;padding:11px 12px;border:3px solid var(--line);border-radius:0;background:var(--inbg);color:var(--ink);min-height:48px}
 .btn{border:3px solid #000;border-radius:0;padding:10px 16px;min-height:48px;font:700 19px var(--hd);background:var(--pylon);color:#1d0d02;box-shadow:3px 3px 0 #000}
 .btn.alt{background:var(--panel);color:var(--ink)}
 .btn.big{width:100%;font-size:21px}
@@ -195,7 +197,7 @@ const ALIAS={'megatron':'Calvin Johnson','beast mode':'Marshawn Lynch','cmc':'Ch
   'arsb':'Amon-Ra St. Brown','sun god':'Amon-Ra St. Brown','obj':'Odell Beckham Jr.','tj watt':'T.J. Watt','jj watt':'J.J. Watt',
   'joe cool':'Joe Montana','ed reed':'Ed Reed','hines':'Hines Ward','djax':'DeSean Jackson','larry fitz':'Larry Fitzgerald','fitz':'Larry Fitzgerald',
   'tyreek':'Tyreek Hill','cheetah':'Tyreek Hill','kamara':'Alvin Kamara','prime time':'Deion Sanders','primetime':'Deion Sanders','shady mccoy':'LeSean McCoy','shady':'LeSean McCoy',
-  'rg3':'Robert Griffin III','rgiii':'Robert Griffin III','rg 3':'Robert Griffin III','brax berrios':'Braxton Berrios','cd lamb':'CeeDee Lamb','ceedee':'CeeDee Lamb',
+  'rg3':'Robert Griffin III','rgiii':'Robert Griffin III','rg 3':'Robert Griffin III','brax berrios':'Braxton Berrios','cd lamb':'CeeDee Lamb','ceedee':'CeeDee Lamb','kamren curl':'Kam Curl','beanie wells':'Chris Wells','pacman jones':'Adam Jones','peanut tillman':'Charles Tillman','carnell williams':'Cadillac Williams','cadillac':'Cadillac Williams','rjay soward':'R.Jay Soward','r jay soward':'R.Jay Soward',
   'robby anderson':'Robbie Chosen','darius leonard':'Shaquille Leonard','domanick davis':'Domanick Williams','tariq woolen':'Riq Woolen','ziggy ansah':'Ezekiel Ansah','moose johnston':'Daryl Johnston','tua':'Tua Tagovailoa','ajb':'A.J. Brown',
   'sauce':'Sauce Gardner','deebo':'Deebo Samuel','zeke':'Ezekiel Elliott'};
 /* short and long first names count as the same player: "Pat Mahomes", "Matt Stafford", "Robert Gronkowski" */
@@ -259,7 +261,10 @@ function addQs(list){ // returns indices into D.qs, adding any question not seen
     if(q.id){D.byId.set(q.id,q);D.idx.set(q.id,i)}
     (q.l?D.cat.loc:D.cat[q.c]||D.cat.lg).push(i);return i})}
 const qOf=id=>typeof id==='number'?D.qs[id]:D.byId.get(id)||D.byId.get(D.alias?.[id]);
-async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);return r.json()}
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);const j=await r.json();
+  if(D&&D.b&&j&&!Array.isArray(j)&&j.b&&j.b!==D.b){  // a newer nightly build than the names on this page: answers would point at the wrong players
+    const k='hc:reload:'+j.b;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.reload();await new Promise(()=>{})}}
+  return j}
 async function loadDay(n){ // the day's 13 questions, in order: 12 plays + the end-of-half kick
   if(D.days.has(n))return D.days.get(n);let idx=null;
   if(D.sched){const ids=D.sched[n];if(ids){const f=ids.map(id=>D.idx.get(id)).filter(i=>i!==undefined);if(f.length===POOL+1)idx=f}}
@@ -278,9 +283,12 @@ function pickDay(n){ // practice drives and any day missing from the schedule: s
 /* ---------- answer matching ---------- */
 function bestIn(q,ids){let b=null;for(const i of ids){const r=q.rank.get(i);if(r!==undefined&&(b===null||r<b.r))b={i,r}}return b}
 /* first name close enough to count: the same, or a short form (Pat/Patrick, Mitch/Mitchell, Stevie/Steve) */
-/* the consonants of a first name, so spellings like Jamal/Jamaal, Karim/Kareem, Stephon/Stefon and Jalen/Jaylen agree */
-const skel=w=>w[0]+w.slice(1).replace(/ph/g,'f').replace(/[aeiouy]/g,'').replace(/(.)\1+/g,'$1');
-function firstClose(a,b){return a===b||(NICKOF.get(a)||[]).includes(b)||(a.length>=4&&b.length>=4&&a[0]===b[0]&&skel(a)===skel(b))}
+/* first names that are the same name spelled another way: Jamal/Jamaal, Jalen/Jaylen, Stephon/Stefon */
+function oneVowelOff(a,b){if(a.length<4||b.length<4||a[0]!==b[0]||Math.abs(a.length-b.length)!==1)return false;
+  const [s_,l_]=a.length<b.length?[a,b]:[b,a];
+  for(let i=0;i<l_.length;i++)if(l_.slice(0,i)+l_.slice(i+1)===s_)return /[aeiouy]/.test(l_[i])||l_[i]===l_[i-1]||l_[i]===l_[i+1];
+  return false}
+function firstClose(a,b){return a===b||(NICKOF.get(a)||[]).includes(b)||oneVowelOff(a,b)||a.replace('ph','f')===b.replace('ph','f')}
 /* typed name could mean this answer: last names match and first names are close, or every typed word is in the answer's name in order (Josh Allen -> Josh Hines-Allen) */
 function couldBe(t,a){
   if(t.length<2||a.length<2)return false;
@@ -297,7 +305,8 @@ function judge(input,q){
     const b=bestIn(q,e);if(b)return{ok:b}}
   const toks=n.split(' ');
   if(toks.length>=2){  // a namesake or a variant of someone who is in this question
-    const hits=[...q.rank.keys()].filter(i=>couldBe(toks,NN[i].split(' ')));
+    let hits=[...q.rank.keys()].filter(i=>couldBe(toks,NN[i].split(' ')));
+    if(suf)hits=hits.filter(i=>new RegExp('\\b'+suf+'\\b','i').test(D.names[i]));  // "Marvin Harrison Jr." never scores the father
     const names=new Set(hits.map(i=>NN[i]));
     if(names.size===1)return{ok:bestIn(q,hits)};
     if(names.size>1)return{msg:'More than one fits. Check the full name.'}}
@@ -319,7 +328,7 @@ function judge(input,q){
 /* "Did you mean …?": a typed first and last name that no player has, close to one answer in this question (a typo or two) */
 function suggest(input,q){
   let n=norm(input);if(!n||ALIAS[n]||byName.has(n))return null;  // an exact name in the book means the player typed someone real
-  const t=n.split(' ');if(t.length<2)return null;                  // a last name alone never gets a suggestion
+  const t=n.split(' ');if(t.length<2||t[0].length<3)return null;   // a last name alone, or an initial, never gets a suggestion
   const max=n.length>=12?3:2;let best=max+1,hits=[];
   for(const i of q.rank.keys()){const a=NN[i].split(' ');if(a.length<2)continue;
     let d=lev(n,NN[i],max);
@@ -337,7 +346,7 @@ const tdsOf=g=>g.scores?g.scores.filter(x=>x==='td').length:g.res==='td'?1:0;
 const fgsOf=g=>g.scores?g.scores.filter(x=>x==='fg').length:g.res==='fg'?1:0;
 /* a drive ended with plays left: a new one starts from your own 25 once the play's result is closed */
 function newDrive(){S.pos=START;S.down=1;S.marker=START+10;S.st='play';S.next=0;S.drive=(S.drive||1)+1;A.x=null}
-function driveOver(kind,why){S.scores=S.scores||[];if(kind==='td'||kind==='fg'){S.scores.push(kind);S.pts=(S.pts||0)+(kind==='td'?7:3)}
+function driveOver(kind,why){S.scores=S.scores||[];const lp=S.plays[S.plays.length-1];if(lp)lp.end=kind;if(kind==='td'||kind==='fg'){S.scores.push(kind);S.pts=(S.pts||0)+(kind==='td'?7:3)}
   if(S.qi<POOL){S.next=1;S.st='play';return why+' New drive from your own 25.'}
   finish(kind,kind==='zero'?why:'');return why}
 function kickReq(pos){return pos>=80?0:pos>=65?1:pos>=55?2:-1}
@@ -584,9 +593,10 @@ function answered(hit){
     S.plays.push({q:D.qs[Q[S.qi]].id??Q[S.qi],a:name,t,y:0,k:1,g:good,r:hit.r,n:q.a.length,s:CLOCK-tLeft});S.qi++;
     const sub=driveOver(good?'fg':'zero',good?'Three points.':`The kick is no good. Needed ${need} or better.`);
     reveal({c:TIERS[t].c,tc:TIERS[t].tc,top:TIERS[t].n,boom:good,buzz:good?[60,40,120]:null,big:good?"IT'S GOOD":'NO GOOD',who:name,sub});return}
-  const y=TIERS[t].y;S.plays.push({q:D.qs[Q[S.qi]].id??Q[S.qi],a:name,t,y,r:hit.r,n:q.a.length,s:CLOCK-tLeft});S.qi++;S.pos=Math.min(100,S.pos+y);
+  const y=TIERS[t].y,gain=Math.min(y,100-S.pos);  // yards past the goal line don't count
+  S.plays.push({q:D.qs[Q[S.qi]].id??Q[S.qi],a:name,t,y:gain,ty:y,r:hit.r,n:q.a.length,s:CLOCK-tLeft});S.qi++;S.pos=Math.min(100,S.pos+y);
   const sub=advance();
-  const td=S.pos>=100;reveal({c:TIERS[t].c,tc:TIERS[t].tc,top:TIERS[t].n,big:`+${y} YDS`,who:name,sub,boom:t>=3||td,buzz:td?[80,40,80,40,180]:t>=3?[40,30,90]:null})}
+  const td=S.pos>=100;reveal({c:TIERS[t].c,tc:TIERS[t].tc,top:TIERS[t].n,big:`+${gain} YDS`,who:name,sub,boom:t>=3||td,buzz:td?[80,40,80,40,180]:t>=3?[40,30,90]:null})}
 function timeout(){
   if(S.st==='kick'){S.plays.push({q:D.qs[Q[S.qi]].id??Q[S.qi],a:null,t:-1,y:0,k:1,g:false});S.qi++;
     const sub=driveOver('zero','The play clock ran out on the kick.');
@@ -620,21 +630,26 @@ function finish(res,why){S.st='over';S.next=0;S.scores=S.scores||[];S.pts=S.pts|
     st.best=Math.max(st.best,st.streak);st.last=S.n}}
 function burst(){let h='';for(let i=0;i<16;i++){const a=i/16*Math.PI*2,d=110+((i*37)%60);h+=`<i style="--dx:${Math.round(Math.cos(a)*d)}px;--dy:${Math.round(Math.sin(a)*d)}px;--bc:${['#ffd23f','#ff6b1a','#ffffff','#4aa3ff'][i%4]}"></i>`}return `<div class="burst" aria-hidden="true">${h}</div>`}
 function buzz(p){if(p&&DB.buzz!==false&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
-function reveal(o){save();$('ans')?.blur();setTimeout(()=>buzz(o.buzz),runDur?runDur*1000+200:0);
+let REVP=0;  // a play's result is on its way or on screen
+function reveal(o){REVP=1;save();$('ans')?.blur();setTimeout(()=>buzz(o.buzz),runDur?runDur*1000+200:0);
   const ov=$('ov');ov.innerHTML=`<div class="reveal${o.boom?' big':''}" style="--c:${o.c};--tc:${o.tc||'#0b1a12'}">${o.boom?burst():''}<div class="tn">${esc(o.top)}</div><div class="yd">${esc(o.big)}</div><div class="who">${esc(o.who)}</div><div class="sub">${esc(o.sub||'')}</div><button class="btn" id="rNext">${S.next?'Next drive':S.st==='over'?'See the drive':'Next play'}</button></div>`;
   placeField();
   setTimeout(()=>{ov.classList.add('on');$('rNext')?.focus()},runDur?runDur*1000+200:0);
-  const close=()=>{ov.classList.remove('on');ov.innerHTML='';render()};
+  const close=()=>{REVP=0;ov.classList.remove('on');ov.innerHTML='';render()};
   $('rNext').onclick=close}
 
 /* ---------- end screen ---------- */
 function shareText(){
   // a touchdown play gets a football after its square, so each drive shows in the row
-  let pos=START;const sq=S.plays.map(p=>{if(p.k)return p.g?'🥅':'❌';pos=Math.max(1,pos+(p.y||0));const s_=p.t<0?'🟥':TIERS[p.t].sq;if(pos>=100){pos=START;return s_+'🏈'}return s_}).join('');
-  const nplays=S.plays.length,deep=S.plays.filter(p=>p.t>=2).length,gained=S.plays.reduce((a,p)=>a+(p.y>0?p.y:0),0);
+  const marked=S.plays.some(p=>p.end);let pos=START;
+  const sq=S.plays.map(p=>{if(p.k)return p.g?'🥅':'❌';const s_=p.t<0?'🟥':TIERS[p.t].sq;
+    if(marked)return p.end==='td'?s_+'🏈':s_;
+    pos=Math.max(1,pos+(p.y||0));if(pos>=100){pos=START;return s_+'🏈'}return s_}).join('');  // older saved games: replay the yards
+  const nkick=S.plays.length>POOL?1:0,nplays=Math.min(S.plays.length,POOL),deep=S.plays.filter(p=>p.t>=2).length,gained=S.plays.reduce((a,p)=>a+(p.y>0?p.y:0),0);
   const pts=ptsOf(S),tds=tdsOf(S),fgs=fgsOf(S);
   const parts=[tds?`${tds} TD${tds>1?'s':''}`:'',fgs?`${fgs} FG${fgs>1?'s':''}`:''].filter(Boolean).join(' + ');
-  const head=pts?`🏈 ${pts} points (${parts}) in ${nplays} plays`:`🏈 No score in ${nplays} plays`;
+  const inp=`${nplays} plays${nkick?' + kick':''}`;
+  const head=pts?`🏈 ${pts} points (${parts}) in ${inp}`:`🏈 No score in ${inp}`;
   return `House Call ${mode==='daily'?'#'+S.n:mode==='archive'?'#'+S.n+' (replay)':'practice'}\n${head}\n${sq}\n${gained} yards gained · ${deep} deep cut${deep===1?'':'s'}`}
 function scrOver(){stopClock();tick();
   const st=DB.stats,pts=ptsOf(S),tds=tdsOf(S),fgs=fgsOf(S);
@@ -642,14 +657,14 @@ function scrOver(){stopClock();tick();
   const scoreLine=pts?[tds?`${tds} touchdown${tds>1?'s':''}`:'',fgs?`${fgs} field goal${fgs>1?'s':''}`:''].filter(Boolean).join(' and ')+` for ${pts} points.`:'';
   const rows=S.plays.map(p=>{const q=qOf(p.q),c=p.t<0?'var(--sack)':TIERS[p.t].c;
     const right=p.k?(p.g?'Good':'No good'):(p.y>0?'+':'')+p.y;
-    return `<li style="--c:${c}"><i></i><div><div class="dq">${esc(q?q.t:'Question from an earlier version')}</div><b>${esc(p.a||'Clock ran out')}</b>${p.t>=0?` · ${TIERS[p.t].n}`:''}${p.n?`<div class="rar">Rarer than ${Math.round(100*p.r/p.n)}% of the ${p.n} answers</div>`:''}</div><span class="dy">${esc(right)}</span></li>`}).join('');
+    return `<li style="--c:${c}"><i></i><div><div class="dq">${esc(q?q.t:'Question from an earlier version')}</div><b>${esc(p.a||'Clock ran out')}</b>${p.t>=0?` · ${TIERS[p.t].n}`:''}${p.n?`<div class="rar">${Math.round(100*p.r/p.n)<1?`One of the most common of the ${p.n} answers`:`Rarer than ${Math.round(100*p.r/p.n)}% of the ${p.n} answers`}</div>`:''}</div><span class="dy">${esc(right)}</span></li>`}).join('');
   // every question of the day, with its rarest possible answers
   const key=(q,j)=>String(q.id??Q[j]);
   const mine=new Map(S.plays.map(p=>[String(p.q),p.a]));
   const used=new Set(S.plays.map(p=>String(p.q)));
   const dayQs=Q.map((i,j)=>[D.qs[i],j]).filter(([q,j])=>j<POOL||used.has(key(q,j)));
   const answers=dayQs.map(([q,j],n0)=>{const n=q.a.length,uniq=a=>[...new Set(a.map(i=>D.names[i]))];
-    const rare=uniq(q.a.slice(Math.floor(n*.9)).reverse()).slice(0,8),common=uniq(q.a.slice(0,3)),k=key(q,j),me=mine.get(k);
+    const rare=uniq(q.a.filter((_,r)=>tierOf(r,n)===4).reverse()).slice(0,8),common=uniq(q.a.filter((_,r)=>tierOf(r,n)===0).slice(0,3))/* the same tiers the plays use */,k=key(q,j),me=mine.get(k);
     return `<details class="ans"${n0===0?' open':''}><summary><span>${esc(q.t)}</span><small>${n} answers${me?' · you said '+esc(me):used.has(k)?' · clock ran out':' · not reached'}</small></summary>
       <p><b>Rarest (Breakaway, +${TIERS[4].y}):</b> ${rare.map(x=>x===me?'<mark>'+esc(x)+'</mark>':esc(x)).join(', ')}</p>
       <p><b>Most common (+${TIERS[0].y}):</b> ${common.map(esc).join(', ')}</p></details>`}).join('');
@@ -658,7 +673,7 @@ function scrOver(){stopClock();tick();
   ${S.paused?'<p class="note"><b>Streak saved.</b> You missed a day, so this week\'s pause kept your streak going.</p>':''}
   ${mode==='daily'?a2hsBox():''}
   <pre class="share" id="shareTxt">${esc(shareText())}</pre>
-  <div class="row"><button class="btn" id="bShare" style="flex:1">Copy result</button><button class="btn alt" id="bPrac">Practice</button><button class="btn alt" id="bMore">More drives</button></div>
+  <div class="row"><button class="btn" id="bShare" style="flex:1">Copy result</button>${mode!=='daily'?'<button class="btn alt" id="bToday2">Today\'s drive</button>':''}<button class="btn alt" id="bPrac">Practice</button><button class="btn alt" id="bMore">More drives</button></div>
   <div class="fb" id="cfb" aria-live="polite"></div>
   ${mode==='daily'?`<div class="stats"><div><b>${st.played}</b><span>Played</span></div><div><b>${st.played?Math.round(100*(st.scored??((st.td||0)+(st.fg||0)))/st.played):0}%</b><span>Scored</span></div><div><b>${st.td||0}</b><span>TDs</span></div><div><b>${st.streak}</b><span>Day streak</span></div></div><p class="note" id="next"></p>`:''}
   ${mode==='daily'&&LB.url?`<h3 class="q" style="margin:18px 0 6px;font-size:20px">Today's leaderboard</h3><div id="lb"></div>`:''}
@@ -669,32 +684,32 @@ function scrOver(){stopClock();tick();
     try{await navigator.clipboard.writeText(t);$('cfb').textContent='Copied. Paste it in the group chat.'}
     catch(e){try{if(navigator.share){await navigator.share({text:t});return}}catch(_){}
       const r=document.createRange();r.selectNodeContents($('shareTxt'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('cfb').textContent='Copy the highlighted text above.'}};
-  $('bPrac').onclick=()=>startPractice();$('bMore').onclick=menu;
+  $('bPrac').onclick=()=>startPractice();$('bMore').onclick=menu;$('bToday2')&&($('bToday2').onclick=()=>{A.x=null;startDaily()});
   if(mode==='daily'){const n=$('next');const upd=()=>{if(!document.body.contains(n))return clearInterval(iv);
-    if(dayNo()!==S.n){clearInterval(iv);startDaily();return} // a new day started while this screen was open
+    if(dayNo()!==S.n){clearInterval(iv);n.innerHTML='A new drive is out. <button class="btn sm" id="bNew">Play it</button>';$('bNew').onclick=()=>location.reload();return} // a new day started while this screen was open
     const e=eastern(),left=(23-e.h)*60+(60-e.mi);n.textContent=`Next drive in ${Math.floor(left/60)}h ${left%60}m (midnight Eastern).`};const iv=setInterval(upd,30000);upd()}}
 
 /* ---------- daily leaderboard (works once the game is hosted with a backend; see LEADERBOARD.md) ---------- */
 function device(){try{let d=localStorage.getItem('breakaway:device');if(!d){d=(crypto.randomUUID?.()||String(Math.random()).slice(2));localStorage.setItem('breakaway:device',d)}return d}catch(e){return 'anon'}}
 const lbHead=()=>({apikey:LB.key,Authorization:'Bearer '+LB.key,'Content-Type':'application/json'});
-async function lbTop(day){const r=await fetch(`${LB.url}/rest/v1/scores?day=eq.${day}&select=name,points,plays,yards,device&order=points.desc,plays.asc,yards.desc,created_at.asc&limit=25`,{headers:lbHead()});if(!r.ok)throw new Error(r.status);return r.json()}
+async function lbTop(day){const r=await fetch(`${LB.url}/rest/v1/scores?day=eq.${day}&select=name,points,plays,yards&order=points.desc,yards.desc,created_at.asc&limit=25`,{headers:lbHead()});if(!r.ok)throw new Error(r.status);return r.json()}
 async function lbPost(name){const row={day:S.n,name:name.slice(0,20),device:device(),points:ptsOf(S),plays:S.plays.length,yards:Math.max(-60,Math.min(420,S.plays.reduce((a,p)=>a+(p.y||0),0))),deep:S.plays.filter(p=>p.t>=2).length};
   const r=await fetch(`${LB.url}/rest/v1/scores`,{method:'POST',headers:{...lbHead(),Prefer:'return=minimal,resolution=ignore-duplicates'},body:JSON.stringify(row)});if(!r.ok&&r.status!==409)throw new Error(r.status)}
 async function lbRender(){const box=$('lb');if(!box)return;
   let name='';try{name=localStorage.getItem('breakaway:name')||''}catch(e){}
   const table=async()=>{box.innerHTML='<p class="note">Loading the leaderboard…</p>';
-    try{const rows=await lbTop(S.n),me=device();
-      box.innerHTML=rows.length?`<ol class="lbt">${rows.map(r=>`<li class="${r.device===me?'me':''}"><span>${esc(r.name)}</span><b>${r.points?esc(r.points)+' pts':'—'}</b><small>${esc(r.plays)} plays · ${esc(r.yards)} yds</small></li>`).join('')}</ol>`:'<p class="note">No drives posted yet today.</p>'}
+    try{const rows=await lbTop(S.n),me=S.postName||'';
+      box.innerHTML=rows.length?`<ol class="lbt">${rows.map(r=>`<li class="${me&&r.name===me?'me':''}"><span>${esc(r.name)}</span><b>${r.points?esc(r.points)+' pts':'—'}</b><small>${esc(r.plays)} plays · ${esc(r.yards)} yds</small></li>`).join('')}</ol>`:'<p class="note">No drives posted yet today.</p>'}
     catch(e){box.innerHTML="<p class='note'>The leaderboard didn't load. Try again in a bit.</p>"}};
   if(S.posted)return table();
   box.innerHTML=`<form class="row" id="lbf"><input id="lbName" maxlength="20" placeholder="Your name" aria-label="Your name for the leaderboard" value="${esc(name)}"><button class="btn">Post my drive</button></form><div class="fb" id="lbfb"></div>`;
   $('lbf').onsubmit=async e=>{e.preventDefault();const n=$('lbName').value.trim();if(!n){$('lbfb').textContent='Add a name first.';return}
     try{localStorage.setItem('breakaway:name',n)}catch(_){}
-    try{await lbPost(n);S.posted=1;save();table()}catch(err){$('lbfb').textContent="Your drive didn't post. Try again in a bit."}}}
+    try{await lbPost(n);S.posted=1;S.postName=n.slice(0,20);save();table()}catch(err){$('lbfb').textContent="Your drive didn't post. Try again in a bit."}}}
 
 /* ---------- modals ---------- */
 function modal(html){const ov=$('ov');ov.innerHTML=`<div class="modal">${html}<p></p><button class="btn big" id="mClose">Close</button></div>`;ov.classList.add('on');
-  const close=()=>{ov.classList.remove('on');ov.innerHTML='';};
+  const close=()=>{ov.classList.remove('on');ov.innerHTML='';if(REVP){REVP=0;render()}};  // a play's result was waiting: carry on with the drive
   $('mClose').onclick=close;ov.onclick=e=>{if(e.target===ov)close()}}
 function help(){
   modal(`<h2>How to play</h2><ul>
@@ -718,7 +733,8 @@ function menu(){const st=DB.stats,today=dayNo();
   const past=[];for(let n=today-1;n>=1&&past.length<60;n--)if(!D.split||D.dayList.has(n)||D.sched?.[n])past.push(n);
   const packs=D.packs||[];
   const restart=S&&(mode==='archive'||mode==='practice')?`<button class="btn big" id="bRestart" style="width:100%;margin-bottom:14px">Restart this ${mode==='archive'?'past drive':'practice drive'}</button>`:'';
-  modal(`${restart}<h2>Your stats</h2><div class="stats"><div><b>${st.played}</b><span>Played</span></div><div><b>${st.td||0}</b><span>TDs</span></div><div><b>${st.fg||0}</b><span>FGs</span></div><div><b>${st.best||0}</b><span>Best streak</span></div></div>
+  const back=mode!=='daily'?`<button class="btn big" id="bToday" style="width:100%;margin-bottom:10px">Back to today's drive</button>`:'';
+  modal(`${back}${restart}<h2>Your stats</h2><div class="stats"><div><b>${st.played}</b><span>Played</span></div><div><b>${st.td||0}</b><span>TDs</span></div><div><b>${st.fg||0}</b><span>FGs</span></div><div><b>${st.best||0}</b><span>Best streak</span></div></div>
   ${(()=>{const c=[0,0,0,0,0];let sk=0,tot=0,secs=0,ns=0;Object.values(DB.games).forEach(g=>(g.plays||[]).forEach(p=>{tot++;if(p.t<0)sk++;else c[p.t]++;if(p.s!=null){secs+=p.s;ns++}}));
     return tot?`<p class="note">Your answers so far (${tot} plays): ${TIERS.map((t,i)=>`${t.n} ${Math.round(100*c[i]/tot)}%`).join(', ')}, sacks ${Math.round(100*sk/tot)}%${ns?`. Average time per answer: ${(secs/ns).toFixed(1)} seconds`:''}.</p>`:''})()}
   <h2>Last 30 drives</h2>${histChart()}
@@ -727,13 +743,14 @@ function menu(){const st=DB.stats,today=dayNo();
   <h2>Past drives</h2>${past.length?`<ul class="list">${past.map(n=>`<li><button class="btn alt" data-day="${n}">#${n} · ${esc(dayDate(n))}<small>${esc(resLabel(DB.games[n]||DB.arch[n])||'Not played')}</small></button></li>`).join('')}</ul>`:'<p class="note">Each day\'s drive joins this list once the day is over.</p>'}
   ${packs.length?`<h2>Practice packs</h2><ul class="list">${packs.map(p=>`<li><button class="btn alt" data-pack="${esc(p.k)}">${esc(p.name)}<small>${p.n} questions</small></button></li>`).join('')}</ul>`:''}
   <p class="note">Past drives and practice don't count toward your stats or streak. Stats stay on this device.</p>`);
+  $('bToday')&&($('bToday').onclick=()=>{closeModal();stopClock();A.x=null;startDaily()});
   $('tBuzz').onchange=e=>{DB.buzz=e.target.checked;save();if(e.target.checked)buzz([40])};
   $('bRestart')&&($('bRestart').onclick=()=>{closeModal();stopClock();
     if(mode==='archive'){const n=S.n;S=DB.arch[n]=newGame(n);save();A.x=null;render()}else startPractice(S.pk)});
   document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{closeModal();startArchive(+b.dataset.day)});
   document.querySelectorAll('[data-pack]').forEach(b=>b.onclick=()=>{closeModal();startPractice(b.dataset.pack)})}
 const stats=menu;
-function closeModal(){const ov=$('ov');ov.classList.remove('on');ov.innerHTML=''}
+function closeModal(){const ov=$('ov');ov.classList.remove('on');ov.innerHTML='';REVP=0}
 /* ---------- rate this drive (kept on this device; sent to the same backend as the leaderboard once it's set up) ---------- */
 const RTAGS=['Too easy','Just right','Too hard','Fun questions','A question felt unfair'];
 let installEvt=null;self.addEventListener?.('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});

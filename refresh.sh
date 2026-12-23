@@ -39,6 +39,11 @@ for y in $(seq 1999 "$CUR"); do
     if get "stats_player/stats_player_${kind}_${y}.csv" "$W/$f"; then
       if [ "$y" -lt "$CUR" ]; then cp "$W/$f" "$CACHE/$f"; fi
     else
+      # in season (Sept to Feb) this season's regular-season file must come down, or every "this season" question would vanish and locked days would change
+      MO=$(TZ=America/Detroit date +%-m)
+      if [ "$y" -eq "$CUR" ] && [ "$kind" = reg ] && { [ "$MO" -ge 9 ] || [ "$MO" -le 2 ]; }; then
+        echo "STOP: this season's stats ($f) didn't download. Keeping yesterday's site."; exit 1
+      fi
       echo "no $f yet"; rm -f "$W/$f"
     fi
   done

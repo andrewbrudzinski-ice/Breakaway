@@ -35,20 +35,23 @@ create table public.scores (
   day int not null check (day between 1 and 100000),
   name text not null check (char_length(name) between 1 and 20),
   device text not null check (char_length(device) between 1 and 64),
-  points int not null check (points between 0 and 40),  -- a drive restarts after each score, so a day can hold several
+  points int not null check (points between 0 and 30),  -- a drive restarts after each score; 12 plays can hold at most four touchdowns (28)
   plays int not null check (plays between 1 and 14),
   yards int not null check (yards between -60 and 420),  -- total yards over the day's 12 plays
   deep int not null default 0 check (deep between 0 and 14),
   created_at timestamptz not null default now(),
   unique (day, device)
 );
-create index scores_day_rank on public.scores (day, points desc, plays, yards desc, created_at);
+create index scores_day_rank on public.scores (day, points desc, yards desc, created_at);  -- the page orders by points, then yards, then who posted first
 
 alter table public.scores enable row level security;
 -- anyone can read the board
 create policy "read scores" on public.scores for select using (true);
 -- anyone can add one score per phone per day; nobody can edit or delete through the public key
-create policy "add a score" on public.scores for insert with check (true);
+-- only today's or yesterday's drive (Eastern; day 1 = Dec 21, 2026), so nobody posts scores for future days
+create policy "add a score" on public.scores for insert with check (
+  day between ((now() at time zone 'America/New_York')::date - date '2026-12-21') and ((now() at time zone 'America/New_York')::date - date '2026-12-21') + 1
+);
 ```
 
 ## Honest limits

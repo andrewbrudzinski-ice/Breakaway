@@ -49,19 +49,32 @@ for y in range(1999, CUR + 1):
             ff=f(r['def_fumbles_forced']), dtd=f(r['def_tds']), sttd=f(r['special_teams_tds']),
             fgm=f(r['fg_made']), fg50=f(r['fg_made_50_59'])+f(r['fg_made_60_']), pat=f(r['pat_made']),
             ppr=f(r['fantasy_points_ppr']), pint=f(r.get('passing_interceptions') or r.get('interceptions') or ''),
-            ret=f(r.get('punt_returns', '')) + f(r.get('kickoff_returns', '')))
+            ret=f(r.get('punt_returns', '')) + f(r.get('kickoff_returns', '')),
+            comp=f(r.get('completions', '')), tfl=f(r.get('def_tackles_for_loss', '')), pd=f(r.get('def_pass_defended', '')), qbh=f(r.get('def_qb_hits', '')),
+            gwfg=f(r.get('gwfg_made', '')), fglong=f(r.get('fg_long', '')), fg60=f(r.get('fg_made_60_', '')), ptlong=f(r.get('pt_long', '')),
+            pty=f(r.get('pt_yards', '')), pta=f(r.get('pt_att', '')), kry=f(r.get('kickoff_return_yards', '')), pry=f(r.get('punt_return_yards', '')),
+            r40=f(r.get('rushing_40', '')), w40=f(r.get('receiving_40', '')), p40=f(r.get('passing_40', '')), tgt=f(r.get('targets', '')),
+            sksuf=f(r.get('sacks_suffered', '')), fum=f(r.get('fumbles_total', '')))
         d['val'] = max(d['ppr'],0) + d['sk']*8 + d['di']*10 + d['tk']*0.6 + d['ff']*5 + d['dtd']*15 + d['fgm']*3 + d['pat']*0.5 + d['g']*1.5
         seasons[pid].append(d)
 
 def valof(d): return max(d['ppr'],0) + d['sk']*8 + d['di']*10 + d['tk']*0.6 + d['ff']*5 + d['dtd']*15 + d['fgm']*3 + d['pat']*0.5 + d['g']*1.5
 # positions by season (1999 on): rosters list what a player was that year (Jordan Matthews a receiver, Taysom Hill a quarterback some years).
 # Only QB, RB, WR and TE are taken from rosters; a roster's fullback or returner keeps the stats position (Chris Cooley, Devin Hester).
-rpos = {}
+rpos = {}; rgrp = defaultdict(set)  # rgrp: every position group a player was listed at, any season
+GRP = {'QB': 'QB', 'RB': 'RB', 'FB': 'RB', 'HB': 'RB', 'WR': 'WR', 'TE': 'TE', 'LB': 'LB', 'OLB': 'LB', 'ILB': 'LB', 'MLB': 'LB', 'DL': 'DL', 'DE': 'DL', 'DT': 'DL', 'NT': 'DL',
+       'DB': 'DB', 'CB': 'DB', 'S': 'DB', 'SS': 'DB', 'FS': 'DB', 'OL': 'OL', 'T': 'OL', 'G': 'OL', 'C': 'OL', 'OT': 'OL', 'OG': 'OL', 'K': 'SPEC', 'P': 'SPEC', 'LS': 'SPEC', 'SPEC': 'SPEC'}
 for y in range(1999, CUR + 1):
     fp = f'{DL}/roster_{y}.csv'
     if not os.path.exists(fp): continue
     for r in csv.DictReader(open(fp, encoding='utf-8')):
+        if r['gsis_id'] and r['status'] in ('ACT', 'INA', 'RES') and GRP.get(r['position']): rgrp[r['gsis_id']].add(GRP[r['position']])
         if r['gsis_id'] and r['position'] in ('QB', 'RB', 'WR', 'TE') and ((r['gsis_id'], y) not in rpos or r['status'] == 'ACT'): rpos[(r['gsis_id'], y)] = r['position']
+def pgroups(pid):
+    gs = {GRP.get(s_['pg'], s_['pg']) for s_ in seasons.get(pid, [])} | rgrp.get(pid, set())
+    pg_ = players.get(pid, {}).get('position_group')
+    if not gs and pg_: gs = {pg_}
+    return gs
 pos_fixed = 0
 for pid, ss in seasons.items():
     for d in ss:
@@ -114,6 +127,20 @@ def person(gsis, pfr, name):
     key = 'X:' + (pfr or gsis or name)
     if key not in names: names[key] = name; seasons.setdefault(key, [])
     return key
+# supplemental-draft picks (USFL and college players who came in outside the regular draft), typed from general football knowledge.
+# pick 0: they were first-round picks of the supplemental draft, not #1 overall picks of a regular draft.
+SUPP = [(1984, 1, 'TAM', 'Steve Young', 'QB', 'YounSt00', 'TRUE', 7), (1984, 1, 'HOU', 'Mike Rozier', 'RB', 'RoziMi00', 'FALSE', 2),
+        (1984, 1, 'NYG', 'Gary Zimmerman', 'T', 'ZimmGa00', 'TRUE', 7), (1984, 1, 'PHI', 'Reggie White', 'DE', 'WhitRe00', 'TRUE', 13),
+        (1985, 1, 'CLE', 'Bernie Kosar', 'QB', 'KosaBe00', 'FALSE', 1), (1987, 1, 'SEA', 'Brian Bosworth', 'LB', 'BoswBr20', 'FALSE', 0),
+        (1987, 4, 'PHI', 'Cris Carter', 'WR', 'CartCr00', 'TRUE', 8), (1989, 1, 'DEN', 'Bobby Humphrey', 'RB', 'HumpBo00', 'FALSE', 1),
+        (1989, 1, 'DAL', 'Steve Walsh', 'QB', 'WalsSt00', 'FALSE', 0), (1989, 1, 'PHO', 'Timm Rosenbach', 'QB', 'RoseTi00', 'FALSE', 0),
+        (1990, 1, 'NYJ', 'Rob Moore', 'WR', 'MoorRo00', 'FALSE', 2), (1992, 1, 'NYG', 'Dave Brown', 'QB', 'BrowDa00', 'FALSE', 0)]
+have_pfr = {r['pfr_player_id'] for r in draft}
+for y_, rd_, tm_, nm_, ps_, pf_, hof_, pb_ in SUPP:
+    if pf_ in have_pfr: continue
+    g_ = (pfr_row.get(pf_) or {}).get('gsis_id', '')
+    draft.append({k_: '' for k_ in draft[0]} | dict(season=str(y_), round=str(rd_), pick='0', team=tm_, gsis_id=g_, pfr_player_id=pf_, pfr_player_name=nm_,
+                                                    hof=hof_, position=ps_, probowls=str(pb_), allpro='0', college=''))
 dp = {}; dps = defaultdict(list)
 for r in draft:
     r['car_av'] = r['car_av'] or r['w_av']  # the draft file's car_av column is empty; w_av is the career value
@@ -227,12 +254,12 @@ teamq(lambda s: s['rec'] >= 1 and s['pos'] == 'WR', lambda s: s['recyd'] + 20*s[
 teamq(lambda s: s['rec'] >= 1 and s['pos'] == 'TE', lambda s: s['recyd'] + 20*s['rectd'], 'Name a tight end who caught a pass for the {t}', 'tte')
 teamq(lambda s: s['sk'] >= 0.5, lambda s: s['sk'], 'Name a player who recorded a sack for the {t}', 'tsk')
 teamq(lambda s: s['di'] >= 1, lambda s: s['di'], 'Name a player who intercepted a pass for the {t}', 'tint')
-def leagueq(cond, valf, text, kind, cat='lg', src=None):
+def leagueq(cond, valf, text, kind, cat='lg', src=None, minn=20):
     m = {}
     for pid, ss in (seasons if src is None else src).items():
         hit = [s for s in ss if cond(s)]
         if hit: m[pid] = sum(valf(s) for s in hit)
-    add(text, kind, m, cat=cat)
+    add(text, kind, m, cat=cat, minn=minn)
 leagueq(lambda s: s['ryd'] >= 1000, lambda s: s['ryd'], 'Name a player with a 1,000-yard rushing season', 'l1kr')
 leagueq(lambda s: s['recyd'] >= 1000, lambda s: s['recyd'], 'Name a player with a 1,000-yard receiving season', 'l1kw')
 leagueq(lambda s: s['pyd'] >= 4000, lambda s: s['pyd'], 'Name a quarterback with a 4,000-yard passing season', 'l4kp')
@@ -267,6 +294,115 @@ leagueq(lambda s: s['tk'] >= 120, lambda s: s['tk'], 'Name a player with 120+ ta
 leagueq(lambda s: s['pos'] == 'TE' and s['rectd'] >= 8, lambda s: s['rectd'], 'Name a tight end with 8+ touchdown catches in a season', 'lte8td')
 leagueq(lambda s: s['ryd'] >= 1500, lambda s: s['ryd'], 'Name a player with a 1,500-yard rushing season', 'l15r')
 leagueq(lambda s: s['recyd'] >= 1400, lambda s: s['recyd'], 'Name a player with a 1,400-yard receiving season', 'l14w')
+# ---- more league questions (Dec 23), so the league slot doesn't repeat for months ----
+RBP = ('RB', 'FB', 'HB')
+scrim = lambda s: s['ryd'] + s['recyd']
+LQ = [
+    (lambda s: s['ryd'] >= 1200, lambda s: s['ryd'], 'Name a player with a 1,200-yard rushing season', 'x12r'),
+    (lambda s: s['recyd'] >= 1300, lambda s: s['recyd'], 'Name a player with a 1,300-yard receiving season', 'x13w'),
+    (lambda s: s['pyd'] >= 4500, lambda s: s['pyd'], 'Name a quarterback with a 4,500-yard passing season', 'x45p'),
+    (lambda s: s['pyd'] >= 5000, lambda s: s['pyd'], 'Name a quarterback with a 5,000-yard passing season', 'x50p'),
+    (lambda s: s['ptd'] >= 35, lambda s: s['ptd'], 'Name a quarterback who threw 35+ touchdowns in a season', 'x35p'),
+    (lambda s: s['ptd'] >= 40, lambda s: s['ptd'], 'Name a quarterback who threw 40+ touchdowns in a season', 'x40p'),
+    (lambda s: s['sk'] >= 12, lambda s: s['sk'], 'Name a player with 12+ sacks in a season', 'x12s'),
+    (lambda s: s['sk'] >= 15, lambda s: s['sk'], 'Name a player with 15+ sacks in a season', 'x15s'),
+    (lambda s: s['di'] >= 8, lambda s: s['di'], 'Name a player with 8+ interceptions in a season', 'x8i'),
+    (lambda s: s['rtd'] >= 15, lambda s: s['rtd'], 'Name a player with 15+ rushing touchdowns in a season', 'x15rt'),
+    (lambda s: s['rectd'] >= 12, lambda s: s['rectd'], 'Name a player with 12+ touchdown catches in a season', 'x12wt'),
+    (lambda s: s['rec'] >= 110, lambda s: s['rec'], 'Name a player with 110+ catches in a season', 'x110c'),
+    (lambda s: s['rec'] >= 120, lambda s: s['rec'], 'Name a player with 120+ catches in a season', 'x120c'),
+    (lambda s: scrim(s) >= 2000, scrim, 'Name a player with 2,000 scrimmage yards in a season', 'x2ks'),
+    (lambda s: scrim(s) >= 1800, scrim, 'Name a player with 1,800 scrimmage yards in a season', 'x18s'),
+    (lambda s: s['ryd'] >= 1000 and s['recyd'] >= 500, scrim, 'Name a player with 1,000 rushing and 500 receiving yards in one season', 'x1k5'),
+    (lambda s: s['pos'] in RBP and s['rec'] >= 80, lambda s: s['rec'], 'Name a running back with 80+ catches in a season', 'xrb80'),
+    (lambda s: s['pos'] in RBP and s['recyd'] >= 700, lambda s: s['recyd'], 'Name a running back with 700+ receiving yards in a season', 'xrb7w'),
+    (lambda s: s['pos'] == 'WR' and s['rectd'] >= 14, lambda s: s['rectd'], 'Name a wide receiver with 14+ touchdown catches in a season', 'xwr14'),
+    (lambda s: s['pos'] == 'TE' and s['recyd'] >= 900, lambda s: s['recyd'], 'Name a tight end with a 900-yard receiving season', 'xte9h'),
+    (lambda s: s['pos'] == 'TE' and s['rectd'] >= 10, lambda s: s['rectd'], 'Name a tight end with 10+ touchdown catches in a season', 'xte10'),
+    (lambda s: s['pos'] == 'TE' and s['rec'] >= 85, lambda s: s['rec'], 'Name a tight end with 85+ catches in a season', 'xte85'),
+    (lambda s: s['pg'] == 'QB' and s['ryd'] >= 700, lambda s: s['ryd'], 'Name a quarterback who ran for 700+ yards in a season', 'xqb7r'),
+    (lambda s: s['pg'] == 'QB' and s['rtd'] >= 6, lambda s: s['rtd'], 'Name a quarterback who ran for 6+ touchdowns in a season', 'xqb6t'),
+    (lambda s: s['pg'] == 'QB' and s['att'] >= 300 and s['comp'] / max(s['att'], 1) >= 0.68, lambda s: s['comp'] / max(s['att'], 1), 'Name a quarterback who completed 68% of his passes in a season (300+ attempts)', 'xqbpct'),
+    (lambda s: s['pg'] == 'QB' and s['pyd'] >= 4000 and s['pint'] <= 10, lambda s: s['pyd'], 'Name a quarterback with 4,000 passing yards and 10 or fewer interceptions in a season', 'xqb4k10'),
+    (lambda s: s['pint'] >= 25, lambda s: s['pint'], 'Name a quarterback who threw 25+ interceptions in a season', 'xqb25i'),
+    (lambda s: s['tk'] >= 140, lambda s: s['tk'], 'Name a player with 140+ tackles in a season', 'x140t'),
+    (lambda s: s['tfl'] >= 17, lambda s: s['tfl'], 'Name a player with 17+ tackles for loss in a season', 'x17tfl'),
+    (lambda s: s['pd'] >= 20, lambda s: s['pd'], 'Name a player with 20+ passes defended in a season', 'x20pd'),
+    (lambda s: s['qbh'] >= 30, lambda s: s['qbh'], 'Name a player with 30+ quarterback hits in a season', 'x30qh'),
+    (lambda s: s['ff'] >= 5, lambda s: s['ff'], 'Name a player who forced 5+ fumbles in a season', 'x5ff'),
+    (lambda s: s['dtd'] >= 2, lambda s: s['dtd'], 'Name a defender who scored 2+ touchdowns in a season', 'x2dtd'),
+    (lambda s: s['pg'] == 'DB' and s['dtd'] >= 1, lambda s: s['dtd'], 'Name a defensive back who scored a touchdown', 'xdbtd'),
+    (lambda s: s['pg'] == 'DL' and s['sk'] >= 10, lambda s: s['sk'], 'Name a defensive lineman with 10+ sacks in a season', 'xdl10'),
+    (lambda s: s['pg'] == 'LB' and s['sk'] >= 10, lambda s: s['sk'], 'Name a linebacker with 10+ sacks in a season', 'xlb10'),
+    (lambda s: s['pg'] == 'DB' and s['sk'] >= 3, lambda s: s['sk'], 'Name a defensive back with 3+ sacks in a season', 'xdb3s'),
+    (lambda s: s['pg'] == 'LB' and s['di'] >= 3, lambda s: s['di'], 'Name a linebacker with 3+ interceptions in a season', 'xlb3i'),
+    (lambda s: s['fgm'] >= 35, lambda s: s['fgm'], 'Name a kicker who made 35+ field goals in a season', 'x35fg'),
+    (lambda s: s['fglong'] >= 55, lambda s: s['fglong'], 'Name a kicker who made a 55+ yard field goal', 'x55fg'),
+    (lambda s: s['fg60'] >= 1, lambda s: s['fg60'], 'Name a kicker who made a 60+ yard field goal', 'x60fg'),
+    (lambda s: s['gwfg'] >= 1, lambda s: s['gwfg'], 'Name a kicker who made a game-winning field goal', 'xgwfg'),
+    (lambda s: s['gwfg'] >= 3, lambda s: s['gwfg'], 'Name a kicker with 3+ game-winning field goals in a season', 'xgw3'),
+    (lambda s: s['fg50'] >= 6, lambda s: s['fg50'], 'Name a kicker who made 6+ field goals of 50+ yards in a season', 'x6fg50'),
+    (lambda s: s['fgm'] * 3 + s['pat'] >= 140, lambda s: s['fgm'] * 3 + s['pat'], 'Name a kicker who scored 140+ points in a season', 'xk140'),
+    (lambda s: s['ptlong'] >= 70, lambda s: s['ptlong'], 'Name a punter with a 70+ yard punt', 'xp70'),
+    (lambda s: s['pta'] >= 40 and s['pty'] / max(s['pta'], 1) >= 48, lambda s: s['pty'] / max(s['pta'], 1), 'Name a punter who averaged 48+ yards a punt in a season', 'xp48'),
+    (lambda s: s['kry'] >= 1000, lambda s: s['kry'], 'Name a player with 1,000 kickoff return yards in a season', 'xkr1k'),
+    (lambda s: s['pry'] >= 500, lambda s: s['pry'], 'Name a player with 500 punt return yards in a season', 'xpr5'),
+    (lambda s: s['r40'] >= 5, lambda s: s['r40'], 'Name a player with 5+ runs of 40 yards in a season', 'xr40'),
+    (lambda s: s['w40'] >= 5, lambda s: s['w40'], 'Name a player with 5+ catches of 40 yards in a season', 'xw40'),
+    (lambda s: s['p40'] >= 12, lambda s: s['p40'], 'Name a quarterback with 12+ completions of 40 yards in a season', 'xp40'),
+    (lambda s: s['tgt'] >= 150, lambda s: s['tgt'], 'Name a player who was targeted 150+ times in a season', 'x150tg'),
+    (lambda s: s['car'] >= 300, lambda s: s['car'], 'Name a player with 300+ carries in a season', 'x300c'),
+    (lambda s: s['car'] >= 350, lambda s: s['car'], 'Name a player with 350+ carries in a season', 'x350c'),
+    (lambda s: s['comp'] >= 400, lambda s: s['comp'], 'Name a quarterback with 400+ completions in a season', 'x400cp'),
+    (lambda s: s['att'] >= 600, lambda s: s['att'], 'Name a quarterback who threw 600+ passes in a season', 'x600a'),
+    (lambda s: s['sksuf'] >= 50, lambda s: s['sksuf'], 'Name a quarterback who was sacked 50+ times in a season', 'x50sk'),
+    (lambda s: s['fum'] >= 10, lambda s: s['fum'], 'Name a player who fumbled 10+ times in a season', 'x10fum'),
+    (lambda s: s['rtd'] + s['rectd'] >= 18, lambda s: s['rtd'] + s['rectd'], 'Name a player who scored 18+ touchdowns in a season', 'x18td'),
+    (lambda s: s['ptd'] >= 30 and s['pint'] <= 10, lambda s: s['ptd'], 'Name a quarterback with 30+ touchdown passes and 10 or fewer interceptions in a season', 'xqb3010'),
+    (lambda s: s['rec'] >= 100 and s['rectd'] >= 10, lambda s: s['rec'], 'Name a player with 100 catches and 10 touchdown catches in one season', 'x100c10'),
+    (lambda s: s['recyd'] >= 1000 and s['rectd'] >= 10, lambda s: s['recyd'], 'Name a player with 1,000 receiving yards and 10 touchdown catches in one season', 'x1kw10'),
+    (lambda s: s['ryd'] >= 1000 and s['rtd'] >= 10, lambda s: s['ryd'], 'Name a running back with 1,000 rushing yards and 10 rushing touchdowns in one season', 'x1kr10'),
+    (lambda s: s['pos'] in RBP and s['rtd'] + s['rectd'] >= 15, lambda s: s['rtd'] + s['rectd'], 'Name a running back who scored 15+ touchdowns in a season', 'xrb15'),
+    (lambda s: s['pg'] == 'QB' and s['ryd'] >= 400 and s['ptd'] >= 25, lambda s: s['ryd'], 'Name a quarterback with 400 rushing yards and 25 touchdown passes in one season', 'xqbdual'),
+    (lambda s: s['pos'] == 'WR' and s['rec'] >= 100, lambda s: s['rec'], 'Name a wide receiver with 100+ catches in a season', 'xwr100'),
+    (lambda s: s['di'] >= 6 and s['dtd'] >= 1, lambda s: s['di'], 'Name a player with 6+ interceptions and a defensive touchdown in one season', 'x6idt'),
+]
+for c_, v_, t_, k_ in LQ: leagueq(c_, v_, t_, k_)
+# careers since 1999 (season stats start in 1999, so "since 1999" says what counts)
+def careerq(total, need, text, kind, cond=lambda pid, ss: True, minn=12):
+    m = {}
+    for pid, ss in seasons.items():
+        if ss and cond(pid, ss):
+            v = total(ss)
+            if v >= need: m[pid] = v
+    add(text, kind, m, minn=minn, cat='lg')
+S_ = lambda k: (lambda ss: sum(s[k] for s in ss))
+cnt = lambda pred: (lambda ss: sum(1 for s in ss if pred(s)))
+careerq(S_('ryd'), 10000, 'Name a player with 10,000 rushing yards since 1999', 'k10kr')
+careerq(S_('recyd'), 10000, 'Name a player with 10,000 receiving yards since 1999', 'k10kw')
+careerq(S_('pyd'), 40000, 'Name a quarterback with 40,000 passing yards since 1999', 'k40kp')
+careerq(S_('sk'), 100, 'Name a player with 100 sacks since 1999', 'k100s')
+careerq(S_('di'), 35, 'Name a player with 35 interceptions since 1999', 'k35i', minn=10)
+careerq(S_('ptd'), 250, 'Name a quarterback with 250 touchdown passes since 1999', 'k250p', minn=10)
+careerq(S_('rtd'), 75, 'Name a player with 75 rushing touchdowns since 1999', 'k75rt')
+careerq(S_('rectd'), 75, 'Name a player with 75 touchdown catches since 1999', 'k75wt')
+careerq(S_('rec'), 800, 'Name a player with 800 catches since 1999', 'k800c')
+careerq(S_('tk'), 900, 'Name a player with 900 tackles since 1999', 'k900t')
+careerq(S_('fgm'), 300, 'Name a kicker with 300 field goals since 1999', 'k300fg')
+careerq(lambda ss: sum(s['ryd'] + s['recyd'] for s in ss), 13000, 'Name a player with 13,000 scrimmage yards since 1999', 'k13ks', minn=10)
+careerq(S_('g'), 200, 'Name a player who played 200+ games since 1999', 'k200g')
+careerq(S_('ff'), 25, 'Name a player who forced 25+ fumbles since 1999', 'k25ff')
+careerq(S_('ryd'), 3000, 'Name a quarterback with 3,000 rushing yards since 1999', 'kqb3kr', cond=lambda pid, ss: ss[0]['pg'] == 'QB', minn=10)
+careerq(S_('rectd'), 50, 'Name a tight end with 50 touchdown catches since 1999', 'kte50', cond=lambda pid, ss: 'TE' in pgroups(pid))
+careerq(S_('recyd'), 6000, 'Name a tight end with 6,000 receiving yards since 1999', 'kte6k', cond=lambda pid, ss: 'TE' in pgroups(pid))
+careerq(S_('rec'), 400, 'Name a running back with 400 catches since 1999', 'krb400', cond=lambda pid, ss: 'RB' in pgroups(pid))
+careerq(S_('dtd'), 6, 'Name a player with 6+ defensive touchdowns since 1999', 'k6dtd')
+careerq(S_('sk'), 50, 'Name a linebacker with 50 sacks since 1999', 'klb50', cond=lambda pid, ss: 'LB' in pgroups(pid))
+careerq(cnt(lambda s: s['recyd'] >= 1000), 5, 'Name a player with five or more 1,000-yard receiving seasons since 1999', 'k5x1kw')
+careerq(cnt(lambda s: s['ryd'] >= 1000), 5, 'Name a player with five or more 1,000-yard rushing seasons since 1999', 'k5x1kr', minn=10)
+careerq(cnt(lambda s: s['pyd'] >= 4000), 4, 'Name a quarterback with four or more 4,000-yard seasons since 1999', 'k4x4kp')
+careerq(cnt(lambda s: s['sk'] >= 10), 3, 'Name a player with three or more 10-sack seasons since 1999', 'k3x10s')
+careerq(lambda ss: len({s['team'] for s in ss if s['recyd'] >= 1000 or s['ryd'] >= 1000}), 2, 'Name a player with a 1,000-yard season for two different teams since 1999', 'k1k2t')
 
 # ---- draft ----
 dval = lambda s: s['av'] + 8*s['pb'] + max(0, 40 - s['pk'])*0.5 + (20 if s['y'] >= CUR - 2 else 0) + 1
@@ -275,7 +411,7 @@ dsrc = {pid: [dict(team=fr(r['team'], int(r['season'])), y=int(r['season']), rd=
 dsrc = {k: v for k, v in dsrc.items() if v}
 teamq(lambda s: s['rd'] == 1, dval, 'Name a player the {t} drafted in the first round (1980 on)', 'tdr1', minn=15, cat='more', src=dsrc)
 teamq(lambda s: s['rd'] in (2, 3), dval, 'Name a player the {t} drafted in the 2nd or 3rd round (1980 on)', 'tdr23', cat='more', src=dsrc)
-leagueq(lambda s: s['pk'] == 1 and s['rd'] == 1, dval, 'Name a #1 overall draft pick (1980 on)', 'ld1', cat='more', src=dsrc)
+leagueq(lambda s: s['pk'] == 1 and s['rd'] == 1, dval, 'Name a #1 overall draft pick (1980 on)', 'ld1', cat='more', src=dsrc)  # supplemental picks have pick 0
 leagueq(lambda s: s['rd'] == 1 and s['pos'] == 'QB', dval, 'Name a quarterback drafted in the first round (1980 on)', 'ldqb', cat='more', src=dsrc)
 leagueq(lambda s: s['rd'] == 1 and s['pos'] == 'WR', dval, 'Name a wide receiver drafted in the first round (1980 on)', 'ldwr', cat='more', src=dsrc)
 leagueq(lambda s: s['rd'] == 1 and s['pos'] == 'RB', dval, 'Name a running back drafted in the first round (1980 on)', 'ldrb', cat='more', src=dsrc)
@@ -320,7 +456,9 @@ for y, t in sb_win: wins[t].add(y)
 rookies = {pid for pid, r in dp.items() if r['season'] == str(CUR)} | {g for g, r in players.items() if r.get('rookie_season') == str(CUR)}
 now = {pid: [s for s in ss if s['y'] == CUR] for pid, ss in seasons.items()}
 now = {k: v for k, v in now.items() if v}
-teamq(lambda s: s['rtd'] + s['rectd'] + s['dtd'] + s['sttd'] >= 1, lambda s: s['rtd'] + s['rectd'] + s['dtd'] + s['sttd'], 'Name a player who scored a touchdown for the {t} this season', 'nttd', minn=10, cat='now', src=now)
+nowt = {pid: [s for s in ss if s['y'] == CUR] for pid, ss in tsplit.items()}  # by team: a traded player's touchdowns go to the team he scored them for
+nowt = {k: v for k, v in nowt.items() if v}
+teamq(lambda s: s['rtd'] + s['rectd'] + s['dtd'] + s['sttd'] >= 1, lambda s: s['rtd'] + s['rectd'] + s['dtd'] + s['sttd'], 'Name a player who scored a touchdown for the {t} this season', 'nttd', minn=10, cat='now', src=nowt)
 leagueq(lambda s: s['recyd'] >= 700, lambda s: s['recyd'], 'Name a player with 700+ receiving yards this season', 'nrec', cat='now', src=now)
 leagueq(lambda s: s['ryd'] >= 600, lambda s: s['ryd'], 'Name a player with 600+ rushing yards this season', 'nrush', cat='now', src=now)
 leagueq(lambda s: s['ptd'] >= 1, lambda s: s['ptd'], 'Name a quarterback who threw a touchdown pass this season', 'nqb', cat='now', src=now)
@@ -393,6 +531,8 @@ for y in range(1999, CUR + 1):
         pid = g if seasons.get(g) else person(g, r['pfr_id'], r['full_name'])
         if pid not in tseason[(t, y)]: nostat += 1; tseason[(t, y)].add(pid)
 print('rostered players with no stats added to team seasons:', nostat)
+for (t_, y_), ps_ in tseason.items():
+    for pid in ps_: onteam[pid].add(t_)
 for t, ys in wins.items():
     m = {}
     for y in ys:
@@ -451,7 +591,7 @@ yrs = lambda ss: len({s['y'] for s in ss})
 career(lambda pid, ss: yrs(ss) >= 15, 'Name a player who played in 15+ seasons since 1999', 'c15')
 def age_at(pid, y):
     b = players.get(pid, {}).get('birth_date') or ''
-    return (y - int(b[:4]) - (1 if b[5:7] > '09' else 0)) if len(b) >= 7 and b[:4].isdigit() else None
+    return (y - int(b[:4])) if len(b) >= 7 and b[:4].isdigit() else None  # the age reached during that season's year (Whitworth turned 40 in Dec 2021)
 career(lambda pid, ss: any((age_at(pid, s['y']) or 0) >= 40 for s in ss), 'Name a player who played in a game at age 40 or older', 'c40')
 hgt = lambda pid: f(players.get(pid, {}).get('height', ''))
 wgt = lambda pid: f(players.get(pid, {}).get('weight', ''))
@@ -568,6 +708,7 @@ for r in players.values():
 def old_pid(r, nm):
     g = r['gsis_id']
     if g and g in seasons and seasons[g]: return g
+    if g and g in players: return person(g, players[g].get('pfr_id', ''), nm)  # Phil Simms' 1987 row has an odd birth date, but its id is right
     hit = bdidx.get((norm(nm), r.get('birth_date', '')), [])
     if len(hit) == 1: return person(hit[0]['gsis_id'], hit[0]['pfr_id'], nm)
     if len(oname.get(norm(nm), [])) == 1: return oname[norm(nm)][0]
@@ -747,9 +888,9 @@ CP = {'QB': 'quarterback', 'RB': 'running back', 'WR': 'wide receiver', 'TE': 't
 cpos = defaultdict(dict)
 for pid, ss in seasons.items():
     if not ss: continue
-    pr = players.get(pid, {}); g = pr.get('position_group') or ss[0]['pg']
-    if g in CP:
-        for c in colleges(pid): cpos[(c, g)][pid] = gval(pid)
+    for g in pgroups(pid):  # every position he played, not only today's label (Myles Garrett is a defensive lineman)
+        if g in CP:
+            for c in colleges(pid): cpos[(c, g)][pid] = gval(pid)
 for (c, g), m in sorted(cpos.items()):
     add(f'Name {an(CP[g])} {CP[g]} who went to college at {c} (1999 on)', 'cpos', m, local=c in ('Michigan', 'Michigan State'), minn=15, cat='col')
 # --- team x college (1999 on) ---
@@ -813,8 +954,9 @@ for (c, t), ys in sorted(cten.items()):
 fn = defaultdict(dict)
 for pid, ss in seasons.items():
     if not ss: continue
-    pr = players.get(pid, {}); nm = (names.get(pid, '').split(' ')[0] or pr.get('first_name') or '').strip(); g = pr.get('position_group') or ss[0]['pg']
-    if nm and g in ('QB', 'RB', 'WR', 'TE', 'LB', 'DB', 'DL'): fn[(nm, g)][pid] = gval(pid)
+    pr = players.get(pid, {}); nm = (names.get(pid, '').split(' ')[0] or pr.get('first_name') or '').strip()
+    for g in pgroups(pid):
+        if nm and g in ('QB', 'RB', 'WR', 'TE', 'LB', 'DB', 'DL'): fn[(nm, g)][pid] = gval(pid)
 for (nm, g), m in sorted(fn.items()):
     add(f'Name {an(CP[g])} {CP[g]} whose first name is {nm} (1999 on)', 'fn', m, minn=15, cat='feat')
 
@@ -864,6 +1006,8 @@ FROM_K = {'cfo': '(2000 on)', 'cbe': '(2000 on)', 'cve': '(2000 on)', 'ttr': '(2
 ALL_K = {'riv', 'riv2', 'hof', 'm100', 'mqb40', 'mwr20', 'md20', 'mrbte', 'mkp', 'mol', 'tm10'}  # these already reach back to 1980, or are contracts
 labeled = 0
 for i_, (text, kind, team, local, cat, members, subj) in enumerate(pending):
+    rk_ = (players.get(subj or '', {}).get('rookie_season') or '0')
+    if subj and rk_.isdigit() and int(rk_) >= 1999: continue  # Trevor Lawrence's passes all come after 1999
     if kind not in ALL_K and not ERA_RX.search(text):
         pending[i_] = (text + ' ' + FROM_K.get(kind, '(1999 on)'), kind, team, local, cat, members, subj); labeled += 1
 print('year labels added:', labeled)
@@ -918,6 +1062,10 @@ for k, v in old.items():
         if len(grown) == 1: alias[i] = grown[0]; v[j] = alias[i]
         elif len(bycanon.get(canon(i), [])) == 1:
             alias[i] = bycanon[canon(i)][0]; v[j] = alias[i]
+lost = [(k, i) for k, v in old.items() if today_n <= int(k) <= today_n + 2 for i in v if i not in ids]
+if lost and not os.environ.get('BREAKAWAY_ALLOW_PATCH'):
+    # a question on today's or the next two days' drive vanished: something went wrong upstream, so stop and keep yesterday's site
+    print('STOP: locked questions missing:', lost[:5]); sys.exit(3)
 for k, v in old.items():  # locked days: keep every question that still exists; patch any that vanished from the same pool
     if int(k) > today_n + 2: continue
     keep = [i for i in v if i in ids]
@@ -1015,13 +1163,15 @@ if SITE:
     os.makedirs(f'{SITE}/days', exist_ok=True)
     dump = lambda obj, fp: json.dump(obj, open(fp, 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)
     dump(out['names'], f'{SITE}/names.json')
+    import hashlib
+    BID = hashlib.sha1('\n'.join(out['names']).encode()).hexdigest()[:10]  # answers are positions in names.json, so every file says which names list it goes with
     qm = {q['id']: q for q in qs}
     for k, ids_ in sched.items():
-        dump({'n': int(k), 'qs': [qm[i] for i in ids_ if i in qm]}, f'{SITE}/days/{k}.json')
+        dump({'n': int(k), 'b': BID, 'qs': [qm[i] for i in ids_ if i in qm]}, f'{SITE}/days/{k}.json')
     rnd = random.Random(TODAY.toordinal())
     on_sched = {i for v in sched.values() for i in v}
     pack = [q for q in qs if q['c'] != 'now' and q['id'] not in on_sched and q['k'] not in RETIRED]; rnd.shuffle(pack)
-    dump({'qs': pack[:300]}, f'{SITE}/practice.json')
+    dump({'b': BID, 'qs': pack[:300]}, f'{SITE}/practice.json')
     # themed practice packs (40 questions each), leaving out anything on the schedule so practice never spoils a daily drive
     os.makedirs(f'{SITE}/packs', exist_ok=True)
     on_sched = {i for v in sched.values() for i in v}
@@ -1037,8 +1187,8 @@ if SITE:
     for k, name, fit in PACKS:
         pool = [q for q in qs if fit(q) and q['id'] not in on_sched and q['k'] not in RETIRED]; rnd.shuffle(pool)
         if len(pool) >= 13:
-            dump({'k': k, 'name': name, 'qs': pool[:40]}, f'{SITE}/packs/{k}.json'); packs.append({'k': k, 'name': name, 'n': min(40, len(pool))})
-    dump({'v': 3, 'built': TODAY.isoformat(), 'season': CUR, 'src': out['src'], 'alias': alias, 'questions': len(qs), 'names': len(out['names']),
+            dump({'k': k, 'b': BID, 'name': name, 'qs': pool[:40]}, f'{SITE}/packs/{k}.json'); packs.append({'k': k, 'name': name, 'n': min(40, len(pool))})
+    dump({'v': 3, 'b': BID, 'built': TODAY.isoformat(), 'season': CUR, 'src': out['src'], 'alias': alias, 'questions': len(qs), 'names': len(out['names']),
           'days': sorted(int(k) for k in sched), 'packs': packs}, f'{SITE}/meta.json')
     print('site files:', len(sched) + 3 + len(packs), 'packs:', [p_['k'] for p_ in packs])
 from collections import Counter
