@@ -798,22 +798,54 @@ qtext = {q['id']: q['t'] for q in qs}
 DEF = re.compile(r'sack|intercept|defens|linebacker|forced|lineman', re.I)
 isdef = lambda i: bool(DEF.search(qtext[i])) and 'offensive lineman' not in qtext[i]
 MAXDEF = 2
+# eras (Andrew, Dec 22): many players are younger, so each drive leans recent.
+# old = before 1999: at most 2 a drive, never back to back, never in the first 2 plays.
+# mid = only 1999 to 2015: about a third of a drive (3 or 4 of 12). Everything else is the last 10 seasons or open to any era.
+YR = re.compile(r'\b(19[89]\d|20[0-2]\d)\b')
+def era_of(i):
+    t = qtext[i]
+    if 'this season' in t: return 'new'
+    if '(1980 on)' in t or '(1999 on)' in t or 'since' in t: return 'open'
+    y = [int(x) for x in YR.findall(t)]
+    if re.search(r"\b19[89]0s\b|Oilers", t) and not [x for x in y if x >= 1999]: return 'old'
+    if not y: return 'open'
+    if max(y) <= 1998: return 'old'
+    if max(y) <= 2015: return 'mid'
+    return 'new'
+isold = lambda i: era_of(i) == 'old'
+MAXOLD, MIDLO, MIDHI = 2, 3, 4
 def plan_day(n):
-    pick, nd = [], 0
+    pick, nd, no, nm = [], 0, 0, 0
     for c, k in MIX + [('lg', 1)]:
         cand = sorted((i for i in bycat[c] if i not in pick), key=lambda i: (last.get(i, -999), H(i, n)))
         for i in cand:
             if k == 0: break
+            e = era_of(i)
             if isdef(i) and nd >= MAXDEF: continue
-            pick.append(i); k -= 1; nd += isdef(i)
+            if e == 'old' and no >= MAXOLD: continue
+            if e == 'mid' and nm >= MIDHI: continue
+            pick.append(i); k -= 1; nd += isdef(i); no += e == 'old'; nm += e == 'mid'
     plays, reserve = pick[:-1], pick[-1]
-    plays.sort(key=lambda i: H('order', i, n))
-    for _ in range(len(plays)):  # move a defense question away from another one
-        j = next((j for j in range(1, len(plays)) if isdef(plays[j]) and isdef(plays[j - 1])), None)
-        if j is None: break
-        k_ = next((k_ for k_ in range(len(plays)) if not isdef(plays[k_]) and (k_ == 0 or not isdef(plays[k_ - 1])) and (k_ == len(plays) - 1 or not isdef(plays[k_ + 1]))), None)
-        if k_ is None: break
-        plays[j], plays[k_] = plays[k_], plays[j]
+    # too few 2000s to mid-2010s questions: swap in mid ones from the same category
+    cat = {q['id']: ('loc' if q['l'] else q['c']) for q in qs if q['id'] in set(plays)}
+    for j in sorted(range(len(plays)), key=lambda j: H('mid', plays[j], n)):
+        if nm >= MIDLO: break
+        if era_of(plays[j]) not in ('new', 'open'): continue
+        c = cat[plays[j]]
+        if c == 'loc': continue  # the one Lions question stays as picked
+        alt = next((i for i in sorted(bycat[c], key=lambda i: (last.get(i, -999), H(i, n, 'm')))
+                    if i not in plays and i != reserve and era_of(i) == 'mid' and (not isdef(i) or isdef(plays[j]))), None)
+        if alt: plays[j] = alt; nm += 1
+    def faults(o):
+        return sum((j < 2 and isold(o[j])) + (j > 0 and isold(o[j]) and isold(o[j - 1])) + (j > 0 and isdef(o[j]) and isdef(o[j - 1])) for j in range(len(o)))
+    # no two defense questions or two old ones back to back, and no old one in the first 2 plays: try orders until one fits
+    best = None
+    for t_ in range(400):
+        o = sorted(plays, key=lambda i: H('order', i, n, t_))
+        f_ = faults(o)
+        if best is None or f_ < best[0]: best = (f_, o)
+        if f_ == 0: break
+    plays = best[1]
     return plays + [reserve]
 for n in range(max(1, today_n - 1), today_n + 61):
     if str(n) in sched: continue
@@ -822,6 +854,9 @@ for n in range(max(1, today_n - 1), today_n + 61):
 REPLAN = int(os.environ.get('BREAKAWAY_REPLAN_FROM') or 0)  # one-off: re-plan days from this number on (only days nobody has started)
 if REPLAN:
     for k in [k for k in sched if int(k) >= max(REPLAN, today_n + 1)]: del sched[k]
+    last = {}
+    for k in sorted(sched, key=int):
+        for i in sched[k]: last[i] = int(k)
     for n in range(max(REPLAN, today_n + 1), today_n + 61):
         sched[str(n)] = plan_day(n)
         for i in sched[str(n)]: last[i] = n
