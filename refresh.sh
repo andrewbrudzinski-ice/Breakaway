@@ -93,6 +93,8 @@ for y in $(seq 1999 "$CUR"); do
   fi
 done
 
+# correct known gaps in the nflverse files first (fumble-return TDs, three 1999-2000 games); see verify/RESULTS.md
+python3 -I "$HERE/verify/fix_inputs.py" "$W" "$CUR"
 cp "$HERE/schedule.json" "$W/schedule.json" 2>/dev/null || true
 rm -rf /tmp/breakaway-site
 mkdir -p /tmp/breakaway-site

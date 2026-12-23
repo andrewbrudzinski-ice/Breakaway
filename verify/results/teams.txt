@@ -1,0 +1,2 @@
+answer-team pairs checked 195893 pre-1999 unverifiable 16944 flagged 2694
+[('tsn', 1675), ('hcp', 766), ('tcol', 198), ('sb', 39), ('jl', 8), ('trb', 3), ('erb1999', 3), ('tte', 1), ('ete1999', 1)]

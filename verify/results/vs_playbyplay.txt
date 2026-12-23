@@ -1,0 +1,87 @@
+ids only in game 1 only in other 1
+42 questions differ
+[('vs100w', 8), ('esk1999', 2), ('tllsk', 2), ('tsk', 2), ('vs2sk', 2), ('ete1999', 1), ('g3wtd', 1), ('gte150', 1), ('l10r', 1), ('l14w', 1), ('l4kp', 1), ('l6i', 1), ('ldtd', 1), ('llrectd', 1), ('t8s', 1), ('tg150w', 1), ('tllrec', 1), ('tte', 1), ('vs300p', 1), ('x12wt', 1), ('x13w', 1), ('x15s', 1), ('x1kw10', 1), ('x600a', 1), ('x6idt', 1), ('xdbtd', 1), ('xqbpct', 1), ('xwr14', 1), ('y1kw', 1), ('y8s', 1), ('ypo', 1)]
+esk1999 | Name a player who recorded a sack for the Chargers from 1999 to 2009
+   game only: Rogers Beckett
+esk1999 | Name a player who recorded a sack for the Ravens from 1999 to 2009
+   game only: DeRon Jenkins
+ete1999 | Name a tight end who caught a pass for the Rams from 1999 to 2009
+   game only: Chad Lewis
+g3wtd | Name a player who caught 3+ touchdowns in one game (1999 on)
+   game only: Cris Carter, Willie Jackson
+gte150 | Name a tight end with a 150-yard receiving game (1999 on)
+   pbp only: Richard Rodgers
+l10r | Name a player with 10+ receiving touchdowns in a season (1999 on)
+   game only: Derrick Alexander
+l14w | Name a player with a 1,400-yard receiving season (1999 on)
+   game only: JuJu Smith-Schuster, Deebo Samuel Sr.
+l4kp | Name a quarterback with a 4,000-yard passing season (1999 on)
+   game only: Elvis Grbac
+l6i | Name a player with 6+ interceptions in a season (1999 on)
+   game only: Todd Lyght
+ldtd | Name a defender who scored a touchdown (1999 on)
+   game only: Mike Dumas, James Allen
+llrectd | Name a player who led the league in touchdown catches for a season (1999 on)
+   pbp only: Patrick Jeffers, Wesley Walls, Eric Decker
+t8s | Name a player with an 8-sack season for the Bills (1999 on)
+   game only: Keith Newman
+tg150w | Name a player with a 150-yard receiving game for the Packers (1999 on)
+   pbp only: Richard Rodgers
+tllrec | Name a player who led the Cowboys in receiving yards in a season (1999 on)
+   game only: Keyshawn Johnson
+tllsk | Name a player who led the Chargers in sacks in a season (1999 on)
+   pbp only: Rodney Harrison, Darren Mickell
+tllsk | Name a player who led the Dolphins in sacks in a season (1999 on)
+   game only: Trace Armstrong
+tsk | Name a player who recorded a sack for the Chargers (1999 on)
+   game only: Rogers Beckett
+tsk | Name a player who recorded a sack for the Ravens (1999 on)
+   game only: DeRon Jenkins
+tte | Name a tight end who caught a pass for the Rams (1999 on)
+   game only: Chad Lewis
+vs100w | Name a player with a 100-yard receiving game against the Cardinals (1999 on)
+   game only: Chris Chambers
+vs100w | Name a player with a 100-yard receiving game against the Chargers (1999 on)
+   game only: Sylvester Morris
+vs100w | Name a player with a 100-yard receiving game against the Dolphins (1999 on)
+   game only: Javorius Allen
+vs100w | Name a player with a 100-yard receiving game against the Jets (1999 on)
+   game only: Marquise Goodwin
+vs100w | Name a player with a 100-yard receiving game against the Raiders (1999 on)
+   game only: JuJu Smith-Schuster
+vs100w | Name a player with a 100-yard receiving game against the Texans (1999 on)
+   game only: Khalil Shakir
+vs100w | Name a player with a 100-yard receiving game against the Vikings (1999 on)
+   game only: Larry Foster
+vs100w | Name a player with a 100-yard receiving game against Washington (1999 on)
+   game only: LeSean McCoy
+vs2sk | Name a player with a 2-sack game against the Chargers (1999 on)
+   game only: Dan Williams
+vs2sk | Name a player with a 2-sack game against the Ravens (1999 on)
+   game only: Kevin Carter
+vs300p | Name a quarterback who threw for 300+ yards against the Ravens (1999 on)
+   game only: Kurt Warner
+x12wt | Name a player with 12+ touchdown catches in a season (1999 on)
+   game only: Isaac Bruce
+x13w | Name a player with a 1,300-yard receiving season (1999 on)
+   game only: Eric Moulds
+x15s | Name a player with 15+ sacks in a season (1999 on)
+   game only: Trace Armstrong
+x1kw10 | Name a player with 1,000 receiving yards and 10 touchdown catches in one season (1999 on)
+   game only: Derrick Alexander
+x600a | Name a quarterback who threw 600+ passes in a season (1999 on)
+   pbp only: Kurt Warner, Carson Palmer
+x6idt | Name a player with 6+ interceptions and a defensive touchdown in one season (1999 on)
+   game only: Todd Lyght
+xdbtd | Name a defensive back who scored a touchdown (1999 on)
+   game only: Mike Dumas
+xqbpct | Name a quarterback who completed 68% of his passes in a season (300+ attempts) (1999 on)
+   game only: Ben Roethlisberger
+xwr14 | Name a wide receiver with 14+ touchdown catches in a season (1999 on)
+   game only: James Jones
+y1kw | Name a player with 1,000+ receiving yards in 2024
+   game only: Jameson Williams
+y8s | Name a player with 8+ sacks in 2000
+   game only: Keith Newman
+ypo | Name a player who scored a touchdown in the 2000 playoffs
+   game only: Marshall Faulk

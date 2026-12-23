@@ -61,14 +61,14 @@ for y in range(1999, CUR + 1):
 def valof(d): return max(d['ppr'],0) + d['sk']*8 + d['di']*10 + d['tk']*0.6 + d['ff']*5 + d['dtd']*15 + d['fgm']*3 + d['pat']*0.5 + d['g']*1.5
 # positions by season (1999 on): rosters list what a player was that year (Jordan Matthews a receiver, Taysom Hill a quarterback some years).
 # Only QB, RB, WR and TE are taken from rosters; a roster's fullback or returner keeps the stats position (Chris Cooley, Devin Hester).
-rpos = {}; rgrp = defaultdict(set)  # rgrp: every position group a player was listed at, any season
+rpos = {}; rgrp = defaultdict(set); rgy = defaultdict(set)  # rgrp: every position group a player was listed at, any season; rgy: by season
 GRP = {'QB': 'QB', 'RB': 'RB', 'FB': 'RB', 'HB': 'RB', 'WR': 'WR', 'TE': 'TE', 'LB': 'LB', 'OLB': 'LB', 'ILB': 'LB', 'MLB': 'LB', 'DL': 'DL', 'DE': 'DL', 'DT': 'DL', 'NT': 'DL',
        'DB': 'DB', 'CB': 'DB', 'S': 'DB', 'SS': 'DB', 'FS': 'DB', 'OL': 'OL', 'T': 'OL', 'G': 'OL', 'C': 'OL', 'OT': 'OL', 'OG': 'OL', 'K': 'SPEC', 'P': 'SPEC', 'LS': 'SPEC', 'SPEC': 'SPEC'}
 for y in range(1999, CUR + 1):
     fp = f'{DL}/roster_{y}.csv'
     if not os.path.exists(fp): continue
     for r in csv.DictReader(open(fp, encoding='utf-8')):
-        if r['gsis_id'] and r['status'] in ('ACT', 'INA', 'RES') and GRP.get(r['position']): rgrp[r['gsis_id']].add(GRP[r['position']])
+        if r['gsis_id'] and r['status'] in ('ACT', 'INA', 'RES') and GRP.get(r['position']): rgrp[r['gsis_id']].add(GRP[r['position']]); rgy[(r['gsis_id'], y)].add(GRP[r['position']])
         if r['gsis_id'] and r['position'] in ('QB', 'RB', 'WR', 'TE') and ((r['gsis_id'], y) not in rpos or r['status'] == 'ACT'): rpos[(r['gsis_id'], y)] = r['position']
 def pgroups(pid):
     gs = {GRP.get(s_['pg'], s_['pg']) for s_ in seasons.get(pid, [])} | rgrp.get(pid, set())
@@ -82,6 +82,11 @@ for pid, ss in seasons.items():
         if p_ and p_ != d['pos'] and not (p_ == 'RB' and d['pos'] in ('FB', 'HB')):
             d['pos'] = p_; d['pg'] = p_; pos_fixed += 1
 print('positions taken from rosters:', pos_fixed)
+# defenders: the stats file repeats one career position every season (Myles Garrett and Cameron Jordan show as linebackers),
+# so a defender season counts in every group his stats or that season's roster list him at
+for pid, ss in seasons.items():
+    for d in ss:
+        d['pgs'] = {GRP.get(d['pg'], d['pg'])} | {g for g in rgy.get((pid, d['y']), ()) if g in ('DL', 'LB', 'DB')}
 # official season totals where the play-by-play source differs (three 1999-2000 games are missing from it, and a few plays are scored differently)
 OFFICIAL = {('Marshall Faulk', 1999, 'Rams'): dict(recyd=1048), ('Kurt Warner', 1999, 'Rams'): dict(pyd=4353, ptd=41), ('Isaac Bruce', 1999, 'Rams'): dict(recyd=1165),
             ('Kevin Carter', 1999, 'Rams'): dict(sk=17), ('Mike Anderson', 2000, 'Broncos'): dict(ryd=1487), ('Jamal Lewis', 2003, 'Ravens'): dict(ryd=2066)}
@@ -326,21 +331,18 @@ LQ = [
     (lambda s: s['pg'] == 'QB' and s['pyd'] >= 4000 and s['pint'] <= 10, lambda s: s['pyd'], 'Name a quarterback with 4,000 passing yards and 10 or fewer interceptions in a season', 'xqb4k10'),
     (lambda s: s['pint'] >= 25, lambda s: s['pint'], 'Name a quarterback who threw 25+ interceptions in a season', 'xqb25i'),
     (lambda s: s['tk'] >= 140, lambda s: s['tk'], 'Name a player with 140+ tackles in a season', 'x140t'),
-    (lambda s: s['tfl'] >= 17, lambda s: s['tfl'], 'Name a player with 17+ tackles for loss in a season', 'x17tfl'),
     (lambda s: s['pd'] >= 20, lambda s: s['pd'], 'Name a player with 20+ passes defended in a season', 'x20pd'),
     (lambda s: s['qbh'] >= 30, lambda s: s['qbh'], 'Name a player with 30+ quarterback hits in a season', 'x30qh'),
     (lambda s: s['ff'] >= 5, lambda s: s['ff'], 'Name a player who forced 5+ fumbles in a season', 'x5ff'),
     (lambda s: s['dtd'] >= 2, lambda s: s['dtd'], 'Name a defender who scored 2+ touchdowns in a season', 'x2dtd'),
-    (lambda s: s['pg'] == 'DB' and s['dtd'] >= 1, lambda s: s['dtd'], 'Name a defensive back who scored a touchdown', 'xdbtd'),
-    (lambda s: s['pg'] == 'DL' and s['sk'] >= 10, lambda s: s['sk'], 'Name a defensive lineman with 10+ sacks in a season', 'xdl10'),
-    (lambda s: s['pg'] == 'LB' and s['sk'] >= 10, lambda s: s['sk'], 'Name a linebacker with 10+ sacks in a season', 'xlb10'),
-    (lambda s: s['pg'] == 'DB' and s['sk'] >= 3, lambda s: s['sk'], 'Name a defensive back with 3+ sacks in a season', 'xdb3s'),
-    (lambda s: s['pg'] == 'LB' and s['di'] >= 3, lambda s: s['di'], 'Name a linebacker with 3+ interceptions in a season', 'xlb3i'),
+    (lambda s: 'DB' in s['pgs'] and s['dtd'] >= 1, lambda s: s['dtd'], 'Name a defensive back who scored a touchdown', 'xdbtd'),
+    (lambda s: 'DL' in s['pgs'] and s['sk'] >= 10, lambda s: s['sk'], 'Name a defensive lineman with 10+ sacks in a season', 'xdl10'),
+    (lambda s: 'LB' in s['pgs'] and s['sk'] >= 10, lambda s: s['sk'], 'Name a linebacker with 10+ sacks in a season', 'xlb10'),
+    (lambda s: 'DB' in s['pgs'] and s['sk'] >= 3, lambda s: s['sk'], 'Name a defensive back with 3+ sacks in a season', 'xdb3s'),
+    (lambda s: 'LB' in s['pgs'] and s['di'] >= 3, lambda s: s['di'], 'Name a linebacker with 3+ interceptions in a season', 'xlb3i'),
     (lambda s: s['fgm'] >= 35, lambda s: s['fgm'], 'Name a kicker who made 35+ field goals in a season', 'x35fg'),
     (lambda s: s['fglong'] >= 55, lambda s: s['fglong'], 'Name a kicker who made a 55+ yard field goal', 'x55fg'),
     (lambda s: s['fg60'] >= 1, lambda s: s['fg60'], 'Name a kicker who made a 60+ yard field goal', 'x60fg'),
-    (lambda s: s['gwfg'] >= 1, lambda s: s['gwfg'], 'Name a kicker who made a game-winning field goal', 'xgwfg'),
-    (lambda s: s['gwfg'] >= 3, lambda s: s['gwfg'], 'Name a kicker with 3+ game-winning field goals in a season', 'xgw3'),
     (lambda s: s['fg50'] >= 6, lambda s: s['fg50'], 'Name a kicker who made 6+ field goals of 50+ yards in a season', 'x6fg50'),
     (lambda s: s['fgm'] * 3 + s['pat'] >= 140, lambda s: s['fgm'] * 3 + s['pat'], 'Name a kicker who scored 140+ points in a season', 'xk140'),
     (lambda s: s['ptlong'] >= 70, lambda s: s['ptlong'], 'Name a punter with a 70+ yard punt', 'xp70'),
@@ -542,7 +544,10 @@ for t, ys in wins.items():
 COLFIX = {'Miami (Fla.)': 'Miami', 'Miami (FL)': 'Miami', 'Miami, O.': 'Miami (Ohio)', 'Miami (OH)': 'Miami (Ohio)', 'Central Florida': 'UCF', 'Brigham Young': 'BYU',
           'Texas Christian': 'TCU', 'Southern Methodist': 'SMU', 'Nevada-Las Vegas': 'UNLV', 'Alabama-Birmingham': 'UAB', 'Southern California': 'USC',
           'Louisiana State': 'LSU', 'North Carolina State': 'N.C. State', 'Louisiana': 'Louisiana-Lafayette', 'Ohio U.': 'Ohio', 'Middle Tennessee': 'Middle Tennessee State'}
+PCOL = {'00-0030629': ['Louisiana College'],  # Jeremy Vujnovich: the player file says Louisiana (Lafayette)
+        '00-0034735': ['Oklahoma State', 'Southeastern Oklahoma State']}  # Codey McElroy: basketball at Oklahoma State, football at Southeastern Oklahoma
 def colleges(pid):
+    if pid in PCOL: return list(PCOL[pid])
     out = []
     for c in (players.get(pid, {}).get('college_name') or '').replace('&amp;', '&').split(';'):  # "Texas A&amp;M" was splitting at the ;
         c = c.strip()
@@ -552,6 +557,7 @@ def colleges(pid):
 # the source is missing the Chiefs-Chargers game of Sept 17, 2000: Elvis Grbac threw 5 touchdowns and Sylvester Morris caught 3
 for nm_, extra in (('Elvis Grbac', dict(ptd=5, pg='QB', pos='QB')), ('Sylvester Morris', dict(wtd=3, pg='WR', pos='WR'))):
     for pid in [p_ for p_, ss in seasons.items() if names.get(p_) == nm_ and any(s['y'] == 2000 and s['team'] == 'Chiefs' for s in ss)]:
+        if any(g_['y'] == 2000 and g_['opp'] == 'Chargers' and not g_['post'] for g_ in gfeat[pid]): continue  # fix_inputs.py restored the game
         gfeat[pid].append(dict(dict(y=2000, team='Chiefs', opp='Chargers', post=False, pyd=0, ptd=0, ryd=0, rtd=0, rec=0, wyd=0, wtd=0, sk=0, di=0, fg=0), **extra))
 G = lambda cond, text, kind, val=lambda s: 1, cat='feat': leagueq(cond, val, text, kind, cat=cat, src=gfeat)
 G(lambda s: s['wyd'] >= 200, 'Name a player with a 200-yard receiving game', 'g200w', lambda s: s['wyd'])
