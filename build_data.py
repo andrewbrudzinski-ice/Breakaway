@@ -1269,6 +1269,9 @@ FIXQ = {
     'Name a player who played in 15+ seasons since 1999': (['Don Muhlbach|00-0022455', 'John Abraham|00-0019546', 'James Harrison|00-0020712', 'Jon Weeks|00-0027224', 'Morgan Cox|00-0027557', 'Josh Harris|00-0028845'], []),
     'Name a Packers player who went to college at Michigan': (['Ben Braden|00-0033490'], []),
     'Name a player who scored a touchdown for the Commanders this season': (['Jordan Magee|00-0039368'], []),
+    # a whole season on injured reserve or PUP counts (Andrew's roster rule); nflverse has no roster row for these seasons
+    'Name a player on the 2014 49ers': (['NaVorro Bowman|00-0027894'], []), 'Name a player on the 2014 Cowboys': (['Sean Lee|00-0027663'], []),
+    'Name a player on the 2008 Steelers': (['Charlie Batch|00-0000865'], []),
 }
 for adds_, _r in FIXQ.values():  # make sure every typed addition has an id before fame and the names list are set
     for x_ in adds_:
