@@ -99,7 +99,7 @@ cp "$HERE/schedule.json" "$W/schedule.json" 2>/dev/null || true
 rm -rf /tmp/breakaway-site
 mkdir -p /tmp/breakaway-site
 export BREAKAWAY_SITE=/tmp/breakaway-site
-python3 -I "$HERE/build_data.py" "$W" "$W/data.json" "$W/schedule.json" | grep -E "^(players|era balance|contracts|site files)" | cut -c1-200
+python3 -I "$HERE/build_data.py" "$W" "$W/data.json" "$W/schedule.json" | grep -E "^(players|era balance|contracts|site files|STOP|typed answer|other-name|FIXQ|fix_inputs|traded)" | cut -c1-200
 python3 -I - "$W/data.json" <<'PY'
 import json,sys
 d=json.load(open(sys.argv[1]))

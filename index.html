@@ -198,15 +198,15 @@ const TEAMALIAS={'redskins':'Washington Commanders','washington redskins':'Washi
   'pats':'New England Patriots','hawks':'Seattle Seahawks','birds':'Philadelphia Eagles','ny giants':'New York Giants','g men':'New York Giants','kc':'Kansas City Chiefs','gb':'Green Bay Packers',
   'baltimore colts':'Indianapolis Colts','phoenix cardinals':'Arizona Cardinals','st louis cardinals':'Arizona Cardinals','houston oilers':'Tennessee Titans','oilers':'Tennessee Titans',
   'san diego':'Los Angeles Chargers','san diego chargers':'Los Angeles Chargers','la chargers':'Los Angeles Chargers','ny jets':'New York Jets','boston patriots':'New England Patriots','nola':'New Orleans Saints'};
-const ALIAS={'jimbo covert':'Jim Covert','megatron':'Calvin Johnson','beast mode':'Marshawn Lynch','cmc':'Christian McCaffrey','gronk':'Rob Gronkowski',
+const ALIAS={'jim covert':'Jimbo Covert','will peterson':'William James','william peterson':'William James','karim abdul jabbar':'Abdul-Karim al-Jabbar','ed hartwell':'Edgerton Hartwell','juqua thomas':'Juqua Parker','oj atogwe':'Oshiomogho Atogwe','marvin minnis':'Snoop Minnis','demarcus tyler':'Tank Tyler','zach tom':'Zach Bako-Bewele','jamal perry':'Jomal Wiltz','adarius glanton':'Adarius Taylor','deonte harris':'Deonte Harty','boogie basham':'Carlos Basham','zonovan knight':'Bam Knight','bill croskey merritt':'Jacory Croskey-Merritt','jt tuimoloau':'Jaylahn Tuimoloau','tj slaton':'Tedarrell Slaton','vega ioane':'Olaivavega Ioane','andres borregales':'Andy Borregales','rocket ismail':'Raghib Ismail','rocket':'Raghib Ismail','bubba baker':'Al Baker','al bubba baker':'Al Baker','bill bentley':'Dwight Bentley','nedu ndukwe':'Chinedum Ndukwe','al fontenot':'Albert Fontenot','al pupunu':'Alfred Pupunu','tj graham':'Trevor Graham','evander hood':'Ziggy Hood','zeke turner':'Ezekiel Turner','ironhead heyward':'Craig Heyward','ironhead':'Craig Heyward','the fridge':'William Perry','fridge':'William Perry','refrigerator perry':'William Perry','fridge perry':'William Perry','mean joe greene':'Joe Greene','hacksaw reynolds':'Jack Reynolds','hacksaw':'Jack Reynolds','sweetness':'Walter Payton','mongo':'Steve McMichael','johnny lam jones':'Lam Jones','norman esiason':'Boomer Esiason','too tall':'Too Tall Jones','jimmy g':'Jimmy Garoppolo','to':'Terrell Owens','nuk':'DeAndre Hopkins','nuk hopkins':'DeAndre Hopkins','ab':'Antonio Brown','the bus':'Jerome Bettis','bus':'Jerome Bettis','samurai mike':'Mike Singletary','danimal':'Dan Hampton','honey badger':'Tyrann Mathieu','pop douglas':'Demario Douglas','puka':'Puka Nacua','saquon':'Saquon Barkley','jahmyr':'Jahmyr Gibbs','ndamukong':'Ndamukong Suh','minkah':'Minkah Fitzpatrick','juju':'JuJu Smith-Schuster','jsn':'Jaxon Smith-Njigba','ceh':'Clyde Edwards-Helaire','jok':'Jeremiah Owusu-Koramoah','btj':'Brian Thomas Jr.','hutch':'Aidan Hutchinson','jamo':'Jameson Williams','jamo williams':'Jameson Williams','cj2k':'Chris Johnson','pocket hercules':'Maurice Jones-Drew','seabass':'Sebastian Janikowski','fitzmagic':'Ryan Fitzpatrick','playoff lenny':'Leonard Fournette','snake stabler':'Ken Stabler','kenny stabler':'Ken Stabler','the snake':'Ken Stabler','nigerian nightmare':'Christian Okoye','neon deion':'Deion Sanders','boz':'Brian Bosworth','the boz':'Brian Bosworth','iron mike webster':'Mike Webster','megatron':'Calvin Johnson','beast mode':'Marshawn Lynch','cmc':'Christian McCaffrey','gronk':'Rob Gronkowski',
   'ochocinco':'Chad Johnson','chad ochocinco':'Chad Johnson','tb12':'Tom Brady','lt':'LaDainian Tomlinson','big ben':'Ben Roethlisberger',
   'matty ice':'Matt Ryan','hollywood brown':'Marquise Brown','ahmad gardner':'Sauce Gardner','michael vick':'Mike Vick','mjd':'Maurice Jones-Drew',
-  'arsb':'Amon-Ra St. Brown','sun god':'Amon-Ra St. Brown','obj':'Odell Beckham Jr.','tj watt':'T.J. Watt','jj watt':'J.J. Watt',
-  'joe cool':'Joe Montana','ed reed':'Ed Reed','hines':'Hines Ward','djax':'DeSean Jackson','larry fitz':'Larry Fitzgerald','fitz':'Larry Fitzgerald',
+  'arsb':'Amon-Ra St. Brown','sun god':'Amon-Ra St. Brown','obj':'Odell Beckham Jr.',
+  'joe cool':'Joe Montana','hines':'Hines Ward','djax':'DeSean Jackson','larry fitz':'Larry Fitzgerald','fitz':'Larry Fitzgerald',
   'tyreek':'Tyreek Hill','cheetah':'Tyreek Hill','kamara':'Alvin Kamara','prime time':'Deion Sanders','primetime':'Deion Sanders','shady mccoy':'LeSean McCoy','shady':'LeSean McCoy',
-  'rg3':'Robert Griffin III','rgiii':'Robert Griffin III','rg 3':'Robert Griffin III','brax berrios':'Braxton Berrios','cd lamb':'CeeDee Lamb','ceedee':'CeeDee Lamb','kamren curl':'Kam Curl','beanie wells':'Chris Wells','pacman jones':'Adam Jones','peanut tillman':'Charles Tillman','carnell williams':'Cadillac Williams','cadillac':'Cadillac Williams','rjay soward':'R.Jay Soward','r jay soward':'R.Jay Soward',
+  'rg3':'Robert Griffin III','rgiii':'Robert Griffin III','rg 3':'Robert Griffin III','brax berrios':'Braxton Berrios','cd lamb':'CeeDee Lamb','ceedee':'CeeDee Lamb','kamren curl':'Kam Curl','beanie wells':'Chris Wells','pacman jones':'Adam Jones','peanut tillman':'Charles Tillman','carnell williams':'Cadillac Williams','cadillac':'Cadillac Williams','r jay soward':'R.Jay Soward',
   'robby anderson':'Robbie Chosen','darius leonard':'Shaquille Leonard','domanick davis':'Domanick Williams','tariq woolen':'Riq Woolen','ziggy ansah':'Ezekiel Ansah','moose johnston':'Daryl Johnston','tua':'Tua Tagovailoa','ajb':'A.J. Brown',
-  'sauce':'Sauce Gardner','deebo':'Deebo Samuel','zeke':'Ezekiel Elliott'};
+  'sauce':'Sauce Gardner','deebo':'Deebo Samuel Sr.','zeke':'Ezekiel Elliott'};
 /* short and long first names count as the same player: "Pat Mahomes", "Matt Stafford", "Robert Gronkowski" */
 const NICK=[['pat','patrick'],['matt','matthew','mat'],['mike','michael','mikey'],['rob','robert','bob','bobby','robbie'],['chris','christopher'],
   ['nick','nicholas','nic'],['tom','thomas','tommy'],['will','william','bill','billy','willie'],['jim','james','jimmy','jamie'],['joe','joseph','joey'],
@@ -257,6 +257,7 @@ let D,byName=new Map(),lastIdx=new Map(),NN=[];
 const CATS=['loc','team','lg','col','more','now','feat','era','season','conn'];
 const MIX=[['loc',1],['team',2],['col',1],['lg',1],['more',1],['feat',1],['now',1],['era',2],['season',1],['conn',1]]; // same mix as the build
 function prep(d){ // names + meta; questions arrive per day (or all at once from an older single data file)
+  if(d.al)for(const k in d.al)if(!ALIAS[k])ALIAS[k]=d.al[k];  // other names a player goes by (roster or football name), written by the nightly build
   D=d;D.qs=[];D.byId=new Map();D.idx=new Map();D.days=new Map();D.cat={};CATS.forEach(k=>D.cat[k]=[]);
   NN=d.names.map(norm);
   NN.forEach((n,i)=>{(byName.get(n)||byName.set(n,[]).get(n)).push(i);
@@ -316,16 +317,19 @@ function judge(input,q){
     return{msg:"That isn't an NFL team we know. Check the spelling.",bad:1}}
   if(ALIAS[n])n=norm(ALIAS[n]);
   const suf=(String(input).trim().match(SUFRE)||[])[1];
-  let known=false;
-  for(const t of [n,...nickTries(n)]){let e=byName.get(t);if(!e)continue;known=true;
-    if(suf&&e.length>1){const f=e.filter(i=>new RegExp('\\b'+suf+'\\b','i').test(D.names[i]));if(f.length)e=f}  // "Joey Porter Jr." means the son
-    const b=bestIn(q,e);if(b)return{ok:b}}
+  let known=false;const own=byName.get(n),ownTop=own?Math.min(...own):Infinity;  // the typed text is itself a player in the book
+  const sufOK=i=>new RegExp('\\b'+suf+'\\b','i').test(D.names[i]);
+  let ex=own?[...own]:[];const nk=[];for(const t of nickTries(n)){const e=byName.get(t);if(e)nk.push(...e)}
+  if(ex.length||nk.length)known=true;
+  if(suf){const f=[...ex,...nk].filter(sufOK);if(f.length){ex=ex.filter(sufOK);for(let j=nk.length-1;j>=0;j--)if(!sufOK(nk[j]))nk.splice(j,1)}}  // "Pat Surtain II" never scores his father
+  {const b=bestIn(q,ex);if(b)return{ok:b}}
+  {const b=bestIn(q,nk);if(b)return b.i<=ownTop?{ok:b}:{msg:'No gain. Try another.',bad:1,sug:b}}  // a namesake who is better known than the answer gets asked about
   const toks=n.split(' ');
   if(toks.length>=2){  // a namesake or a variant of someone who is in this question
     let hits=[...q.rank.keys()].filter(i=>couldBe(toks,NN[i].split(' ')));
     if(suf)hits=hits.filter(i=>new RegExp('\\b'+suf+'\\b','i').test(D.names[i]));  // "Marvin Harrison Jr." never scores the father
     const names=new Set(hits.map(i=>NN[i]));
-    if(names.size===1)return{ok:bestIn(q,hits)};
+    if(names.size===1){const b=bestIn(q,hits);return own&&b.i>ownTop?{msg:'No gain. Try another.',bad:1,sug:b}:{ok:b}}
     if(names.size>1)return{msg:'More than one fits. Check the full name.'}}
   if(known)return{msg:'No gain. Try another.',bad:1};
   const ln=lastIdx.get(n);
@@ -343,13 +347,16 @@ function judge(input,q){
   return{msg:"That name isn't in our book (1980 to now). Check the spelling.",bad:1}}
 
 /* "Did you mean …?": a typed first and last name that no player has, close to one answer in this question (a typo or two) */
+function swap1(a,b){if(a.length!==b.length)return false;const d=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i])d.push(i);return d.length===2&&d[1]===d[0]+1&&a[d[0]]===b[d[1]]&&a[d[1]]===b[d[0]]}
+function lastNear(a,b){const l=lev(a,b,2);return l<=1||swap1(a,b)||(l===2&&b.length>=7&&a[0]===b[0])}
 function suggest(input,q){
   let n=norm(input);if(!n||ALIAS[n]||byName.has(n))return null;  // an exact name in the book means the player typed someone real
   const t=n.split(' ');if(t.length<2||t[0].length<3)return null;   // a last name alone, or an initial, never gets a suggestion
   const max=n.length>=12?3:2;let best=max+1,hits=[];
   for(const i of q.rank.keys()){const a=NN[i].split(' ');if(a.length<2)continue;
+    const tl=t[t.length-1],al=a[a.length-1];if(!lastNear(tl,al))continue;  // the last name has to be a real near-miss: "Antonio Blorf" isn't Antonio Brown
     let d=lev(n,NN[i],max);
-    if(t[0][0]===a[0][0]){const dl=lev(t[t.length-1],a[a.length-1],2)+(firstClose(t[0],a[0])?0:1);if(dl<d)d=dl}
+    if(t[0][0]===a[0][0]){const ll=lev(tl,al,2);if(ll<=2){const dl=ll+(firstClose(t[0],a[0])?0:1);if(dl<d)d=dl}}
     if(d<best){best=d;hits=[i]}else if(d===best)hits.push(i)}
   if(best>max||new Set(hits.map(i=>NN[i])).size!==1)return null;
   return bestIn(q,hits)}
@@ -588,7 +595,7 @@ function scrPlay(){
   const inp=$('ans');setTimeout(()=>inp.focus(),50);inp.addEventListener('focus',kbFit);
   $('f').onsubmit=e=>{e.preventDefault();if(!timer)return;const r=judge(inp.value,q);
     if(r.ok){stopClock();answered(r.ok);return}
-    const fb=$('fb'),sg=r.bad&&q.k!=='sbteam'?suggest(inp.value,q):null;
+    const fb=$('fb'),sg=r.sug||(r.bad&&q.k!=='sbteam'?suggest(inp.value,q):null);
     if(sg){fb.className='fb dym';fb.innerHTML=`Did you mean <b>${esc(D.names[sg.i])}</b>? <button type="button" class="btn sm" id="dymYes">Yes</button>`;
       $('dymYes').onclick=()=>{if(!timer)return;stopClock();answered(sg)};inp.select();return}  // the clock keeps running while the question is up
     fb.textContent=r.msg;fb.className='fb'+(r.bad?' bad':'');inp.select()};
