@@ -194,18 +194,20 @@ const ALIAS={'megatron':'Calvin Johnson','beast mode':'Marshawn Lynch','cmc':'Ch
   'arsb':'Amon-Ra St. Brown','sun god':'Amon-Ra St. Brown','obj':'Odell Beckham Jr.','tj watt':'T.J. Watt','jj watt':'J.J. Watt',
   'joe cool':'Joe Montana','ed reed':'Ed Reed','hines':'Hines Ward','djax':'DeSean Jackson','larry fitz':'Larry Fitzgerald','fitz':'Larry Fitzgerald',
   'tyreek':'Tyreek Hill','cheetah':'Tyreek Hill','kamara':'Alvin Kamara','prime time':'Deion Sanders','primetime':'Deion Sanders','shady mccoy':'LeSean McCoy','shady':'LeSean McCoy',
-  'rg3':'Robert Griffin III','rgiii':'Robert Griffin III','rg 3':'Robert Griffin III','brax berrios':'Braxton Berrios','tua':'Tua Tagovailoa','ajb':'A.J. Brown',
+  'rg3':'Robert Griffin III','rgiii':'Robert Griffin III','rg 3':'Robert Griffin III','brax berrios':'Braxton Berrios',
+  'robby anderson':'Robbie Chosen','darius leonard':'Shaquille Leonard','domanick davis':'Domanick Williams','tariq woolen':'Riq Woolen','ziggy ansah':'Ezekiel Ansah','moose johnston':'Daryl Johnston','tua':'Tua Tagovailoa','ajb':'A.J. Brown',
   'sauce':'Sauce Gardner','deebo':'Deebo Samuel','zeke':'Ezekiel Elliott'};
 /* short and long first names count as the same player: "Pat Mahomes", "Matt Stafford", "Robert Gronkowski" */
 const NICK=[['pat','patrick'],['matt','matthew','mat'],['mike','michael','mikey'],['rob','robert','bob','bobby','robbie'],['chris','christopher'],
   ['nick','nicholas','nic'],['tom','thomas','tommy'],['will','william','bill','billy','willie'],['jim','james','jimmy','jamie'],['joe','joseph','joey'],
-  ['dan','daniel','danny'],['dave','david'],['tony','anthony'],['ben','benjamin','benny'],['steve','steven','stephen','stevie'],['jon','jonathan','johnny','john'],
+  ['dan','daniel','danny'],['dave','david'],['tony','anthony'],['ben','benjamin','benny'],['steve','steven','stephen','stevie'],['jon','jonathan'],
   ['ken','kenneth','kenny'],['zach','zachary','zack','zak'],['alex','alexander'],['josh','joshua'],['sam','samuel','sammy'],['nate','nathan','nathaniel'],
   ['andy','andrew','drew'],['tim','timothy','timmy'],['ed','edward','eddie','eddy'],['greg','gregory'],['jake','jacob'],['cam','cameron'],['gabe','gabriel'],
-  ['max','maxwell'],['fred','frederick','freddie'],['ron','ronald','ronnie'],['don','donald','donnie'],['rick','richard','rich','ricky','dick'],
+  ['max','maxwell'],['mitch','mitchell'],['stevie','steve'],['robby','robbie'],['johnny','john'],['kenny','ken'],['danny','dan'],['tommy','tom'],['jimmy','jim'],['bobby','bob'],['fred','frederick','freddie'],['ron','ronald','ronnie'],['don','donald','donnie'],['rick','richard','rich','ricky','dick'],
   ['charlie','charles','chuck'],['larry','lawrence'],['jeff','jeffrey','jeffery'],['ray','raymond'],['vince','vincent'],['jerry','gerald'],['terry','terrence','terrance'],
-  ['kris','kristopher'],['brax','braxton'],['mo','maurice'],['marv','marvin'],['al','albert','alan','allen']];
-const NICKOF=new Map();for(const g of NICK)for(const a of g)NICKOF.set(a,[...(NICKOF.get(a)||[]),...g.filter(b=>b!==a)]);
+  ['kris','kristopher'],['brax','braxton'],['mo','maurice'],['marv','marvin']];
+/* the second name in each group is the full name: a short form matches the full name and the full name matches each short form, but two short forms don't match each other (Will Shields isn't Billy Shields) */
+const NICKOF=new Map();const addN=(a,b)=>NICKOF.set(a,[...(NICKOF.get(a)||[]),b]);for(const g of NICK)g.forEach((a,j)=>{if(j!==1){addN(a,g[1]);addN(g[1],a)}});
 function nickTries(n){const t=n.split(' ');if(t.length<2)return[];return(NICKOF.get(t[0])||[]).map(a=>[a,...t.slice(1)].join(' '))}
 
 /* ---------- helpers ---------- */
@@ -274,18 +276,36 @@ function pickDay(n){ // practice drives and any day missing from the schedule: s
 
 /* ---------- answer matching ---------- */
 function bestIn(q,ids){let b=null;for(const i of ids){const r=q.rank.get(i);if(r!==undefined&&(b===null||r<b.r))b={i,r}}return b}
+/* first name close enough to count: the same, or a short form (Pat/Patrick, Mitch/Mitchell, Stevie/Steve) */
+function firstClose(a,b){return a===b||(NICKOF.get(a)||[]).includes(b)}
+/* typed name could mean this answer: last names match and first names are close, or every typed word is in the answer's name in order (Josh Allen -> Josh Hines-Allen) */
+function couldBe(t,a){
+  if(t.length<2||a.length<2)return false;
+  if(t[t.length-1]===a[a.length-1]&&firstClose(t[0],a[0]))return true;
+  let k=0;for(const w of a)if(w===t[k])k++;return k===t.length}
+const SUFRE=/\b(jr|sr|ii|iii|iv)\b\.?$/i;
 function judge(input,q){
   let n=norm(input);if(!n)return{msg:'Type a player name.'};
   if(ALIAS[n])n=norm(ALIAS[n]);
-  let ex=byName.get(n);
-  if(!ex)for(const n2 of nickTries(n)){const e2=byName.get(n2);if(e2){const b=bestIn(q,e2);if(b)return{ok:b};ex=ex||e2}}
-  if(ex){const b=bestIn(q,ex);return b?{ok:b}:{msg:'No gain. Try another.',bad:1}}
+  const suf=(String(input).trim().match(SUFRE)||[])[1];
+  let known=false;
+  for(const t of [n,...nickTries(n)]){let e=byName.get(t);if(!e)continue;known=true;
+    if(suf&&e.length>1){const f=e.filter(i=>new RegExp('\\b'+suf+'\\b','i').test(D.names[i]));if(f.length)e=f}  // "Joey Porter Jr." means the son
+    const b=bestIn(q,e);if(b)return{ok:b}}
+  const toks=n.split(' ');
+  if(toks.length>=2){  // a namesake or a variant of someone who is in this question
+    const hits=[...q.rank.keys()].filter(i=>couldBe(toks,NN[i].split(' ')));
+    const names=new Set(hits.map(i=>NN[i]));
+    if(names.size===1)return{ok:bestIn(q,hits)};
+    if(names.size>1)return{msg:'More than one fits. Check the full name.'}}
+  if(known)return{msg:'No gain. Try another.',bad:1};
   const ln=lastIdx.get(n);
   if(ln){const inQ=ln.filter(i=>q.rank.has(i));
     const names=new Set(inQ.map(i=>NN[i]));
+    if(!names.size)return{msg:'No gain. Try another.',bad:1};
+    if(new Set(ln.map(i=>NN[i])).size>4)return{msg:'Add a first name. Lots of players share that last name.'};  // "Smith" alone can't score
     if(names.size===1)return{ok:bestIn(q,inQ)};
-    if(names.size>1)return{msg:'More than one fits. Add a first name.'};
-    return{msg:'No gain. Try another.',bad:1}}
+    return{msg:'More than one fits. Add a first name.'}}
   const tol=n.length<=10?1:2;let best=tol+1,hits=[];
   for(const i of q.rank.keys()){const d=lev(n,NN[i],tol);if(d<best){best=d;hits=[i]}else if(d===best)hits.push(i)}
   if(best<=tol){const names=new Set(hits.map(i=>NN[i]));

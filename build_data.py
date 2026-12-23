@@ -7,7 +7,8 @@ DL = sys.argv[1]; OUT = sys.argv[2]
 SCHED = sys.argv[3] if len(sys.argv) > 3 else None  # persistent schedule file (keeps past days' questions fixed)
 TODAY = datetime.now(ZoneInfo('America/Detroit')).date()
 CUR = int(os.environ.get('BREAKAWAY_SEASON') or (TODAY.year if TODAY.month >= 9 else TODAY.year - 1))  # current season
-TEAM = {'ARI':'Cardinals','ATL':'Falcons','BAL':'Ravens','BUF':'Bills','CAR':'Panthers','CHI':'Bears','CIN':'Bengals','CLE':'Browns','DAL':'Cowboys','DEN':'Broncos','DET':'Lions','GB':'Packers','HOU':'Texans','IND':'Colts','JAX':'Jaguars','KC':'Chiefs','LV':'Raiders','OAK':'Raiders','LAC':'Chargers','SD':'Chargers','LA':'Rams','LAR':'Rams','STL':'Rams','MIA':'Dolphins','MIN':'Vikings','NE':'Patriots','NO':'Saints','NYG':'Giants','NYJ':'Jets','PHI':'Eagles','PIT':'Steelers','SEA':'Seahawks','SF':'49ers','TB':'Buccaneers','TEN':'Titans','WAS':'Washington'}
+TEAM = {'ARI':'Cardinals','ATL':'Falcons','BAL':'Ravens','BUF':'Bills','CAR':'Panthers','CHI':'Bears','CIN':'Bengals','CLE':'Browns','DAL':'Cowboys','DEN':'Broncos','DET':'Lions','GB':'Packers','HOU':'Texans','IND':'Colts','JAX':'Jaguars','KC':'Chiefs','LV':'Raiders','OAK':'Raiders','LAC':'Chargers','SD':'Chargers','LA':'Rams','LAR':'Rams','STL':'Rams','MIA':'Dolphins','MIN':'Vikings','NE':'Patriots','NO':'Saints','NYG':'Giants','NYJ':'Jets','PHI':'Eagles','PIT':'Steelers','SEA':'Seahawks','SF':'49ers','TB':'Buccaneers','TEN':'Titans','WAS':'Washington',
+        'ARZ':'Cardinals','BLT':'Ravens','CLV':'Browns','HST':'Texans','SL':'Rams'}  # older roster files use these codes
 PFR = {'NWE':'Patriots','GNB':'Packers','TAM':'Buccaneers','NOR':'Saints','KAN':'Chiefs','SDG':'Chargers','SFO':'49ers','RAM':'Rams','RAI':'Raiders',
        'PHO':'Cardinals','LVR':'Raiders','CRD':'Cardinals','CLT':'Colts','HTX':'Texans','OTI':'Titans','RAV':'Ravens'}
 def norm(s):
@@ -266,9 +267,9 @@ teamset = defaultdict(set); gfeat = defaultdict(list); tseason = defaultdict(set
 gday = {}
 for r in csv.DictReader(open(f'{DL}/sched.csv', encoding='utf-8')):
     for side in ('home', 'away'):
-        gday[(r['season'], r['week'], r[side + '_team'])] = (r['gameday'], r['weekday'], r['game_type'])
+        gday[(r['season'], r['week'], TEAM.get(r[side + '_team']))] = (r['gameday'], r['weekday'], r['game_type'])  # by franchise, so STL/SD/OAK games match LA/LAC/LV stats
 def special(season, week, team):
-    g = gday.get((season, week, team))
+    g = gday.get((season, week, TEAM.get(team)))
     if not g: return None
     d, wd, gt = g
     if gt == 'SB': return 'sb'
@@ -487,12 +488,14 @@ for (t, dcd), m in sorted(ros.items()):
 # ================= more all-era questions =================
 # jersey numbers (season rosters 1999 on, players who appeared in a game)
 jer = defaultdict(set)
+JPOS = {'CB': 'DB', 'S': 'DB', 'SS': 'DB', 'FS': 'DB', 'DE': 'DL', 'DT': 'DL', 'NT': 'DL', 'OLB': 'LB', 'ILB': 'LB', 'MLB': 'LB', 'PK': 'K'}
 for y in range(1999, CUR + 1):
     fp = f'{DL}/roster_{y}.csv'
     if not os.path.exists(fp): continue
     for r in csv.DictReader(open(fp, encoding='utf-8')):
         g = r['gsis_id']; num = (r['jersey_number'] or '').replace('.0', '')
-        if g in seasons and seasons[g] and num.isdigit(): jer[g].add((int(num), r['position'], fr(r['team'], y)))
+        pos_ = JPOS.get(r['position'], r['position'])  # 2002-2015 rosters list CB, SS, DE, OLB and so on
+        if g in seasons and seasons[g] and num.isdigit(): jer[g].add((int(num), pos_, fr(r['team'], y)))
 POSN = {'QB': 'quarterback', 'RB': 'running back', 'WR': 'wide receiver', 'TE': 'tight end', 'LB': 'linebacker', 'DL': 'defensive lineman', 'DB': 'defensive back', 'K': 'kicker'}
 NUMQ = [('QB', 12), ('QB', 7), ('QB', 9), ('QB', 10), ('QB', 1), ('QB', 4), ('QB', 3), ('RB', 28), ('RB', 22), ('RB', 26), ('RB', 32), ('RB', 21), ('WR', 81), ('WR', 80), ('WR', 84), ('WR', 11), ('WR', 13), ('WR', 17), ('WR', 88),
         ('TE', 87), ('TE', 88), ('TE', 85), ('TE', 89), ('LB', 52), ('LB', 54), ('LB', 55), ('LB', 56), ('LB', 50), ('DL', 99), ('DL', 91), ('DL', 94), ('DL', 92), ('DL', 93), ('DL', 90), ('DB', 21), ('DB', 24), ('DB', 23), ('DB', 20), ('DB', 43), ('DB', 31), ('K', 3), ('K', 4)]
