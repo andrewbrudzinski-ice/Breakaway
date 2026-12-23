@@ -571,7 +571,7 @@ function scrDecide(){stopClock();
   const req=kickReq(S.pos),inR=req>=0;
   card().innerHTML=`<div class="kicker">4th & ${S.marker>=100?'Goal':S.marker-S.pos} · ball on ${esc(ballText(S.pos))}</div>
   <h2 class="q">Go for it or kick?</h2>${tip('decide')}<div class="choices">
-  <button class="btn big" id="cGo">Go for it<small>Make the line and keep the drive alive. Fall short and the drive is over.</small></button>
+  <button class="btn big" id="cGo">Go for it<small>Make the line and keep the drive alive. ${inR?'Fall short and you still get a field goal try, one play later.':'Fall short and a new drive starts from your 25.'}</small></button>
   <button class="btn big alt" id="cKick" ${inR?'':'disabled'}>${inR?`Kick a ${kickDist(S.pos)}-yard field goal<small>One more question. Needs ${req?TIERS[req].n+' or better':'any answer that fits'}.</small>`:'Out of field goal range<small>Get to the opponent 45 to try a kick.</small>'}</button></div>`;
   $('cGo').onclick=()=>{S.st='play';save();render()};
   if(inR)$('cKick').onclick=()=>{S.st='kick';save();render()}}
@@ -598,7 +598,10 @@ function advance(sacked){
   if(S.pos>=100)return driveOver('td','Touchdown!');
   let sub='';
   if(!sacked&&S.pos>=S.marker){S.down=1;S.marker=Math.min(S.pos+10,100);sub='First down!'}
-  else{S.down++;if(S.down>4)return driveOver('zero','Turnover on downs.')}
+  else{S.down++;if(S.down>4){
+    // stopped on 4th down inside field goal range: the drive still gets a kick (same rules as any field goal), then a new drive
+    if(kickReq(S.pos)>=0&&S.qi<Q.length){S.st='kick';return `Stopped on 4th down, but you're in range. Field goal try for 3 points.`}
+    return driveOver('zero','Turnover on downs.')}}
   if(S.qi>=POOL){const req=kickReq(S.pos);
     if(req>=0){S.st='kick';return 'Out of plays. One last field goal try.'}
     finish('zero','Out of plays and out of field goal range.');return 'Out of plays.'}
@@ -700,6 +703,7 @@ function help(){
   <li>The rarer your answer, the more yards: ${TIERS.map(t=>`${t.n} ${t.y}`).join(', ')}.</li>
   <li>Gain 10 yards in 4 downs for a first down. If the clock runs out you're sacked for a loss of ${SACK}. The clock keeps running if you open this screen, leave or reload.</li>
   <li>On 4th down, go for it or kick a field goal. The kick is one more question: inside the opponent 20 any answer is good, from the 20 to the 35 you need Solid or better, from the 35 to the 45 you need a Deep cut or better.</li>
+  <li>Stopped on 4th down inside the opponent 45? You still get a field goal try before the new drive.</li>
   <li>You get ${POOL} plays. Score, or turn it over, with plays left and a new drive starts from your own 25, so every question gets played. Points add up: 7 a touchdown, 3 a field goal. Run out of plays and you get one last kick if you're in range.</li></ul>
   <p class="note">Questions cover players from 1999 to this season, plus team rosters and the draft back to 1980, single-game performances, jersey numbers, team and league leaders, the combine, trades, contracts, head coaches, who caught or sacked which quarterback, the playoffs and Super Bowl winners. Each day mixes eras, with one question about this season. Last names work when only one answer fits. Small typos are fine. A real player who doesn't fit gets "No gain".</p>`);
 }
