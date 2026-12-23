@@ -131,6 +131,7 @@ details.ans p{margin:0 12px 10px;font-size:15px}details.ans mark{background:var(
 .rar{color:var(--muted);font-size:13px}
 @media (max-width:380px){.q{font-size:19px}.cell b{font-size:17px}h1{font-size:27px}.board{grid-template-columns:repeat(3,minmax(0,1fr)) 56px}}
 @media (prefers-reduced-motion:reduce){#mBall,#mFd{transition:none}.reveal,.reveal.big{animation:none}.burst{display:none}}
+.qn{margin:-4px 0 10px;font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -575,7 +576,7 @@ function render(){if(S&&S.next&&S.st!=='over')newDrive();placeField();
   ({pre:scrPre,play:scrPlay,kick:scrPlay,decide:scrDecide,over:scrOver})[S.st]();renderRate()}
 function scrPre(){stopClock();tick();
   card().innerHTML=`<div class="kicker">${mode==='daily'?"Today's drive":mode==='archive'?`Past drive #${S.n} · ${esc(dayDate(S.n))}`:S.pack?`Practice: ${esc(S.pack)}`:'Practice drive'}</div>
-  <h2 class="q">One drive. Ball on your own 25. Name rare players to gain big yards.</h2>
+  <h2 class="q">12 plays. Ball on your own 25. Score as often as you can, and name rare players to gain big yards.</h2>
   ${DB.tips.play?'':'<div class="tip"><b>First time?</b> Just kick off. Short tips will show you the rest as you play.</div>'}
   <p class="note">Each question is a play with a ${CLOCK}-second clock. Guess as many times as you like; the first answer that fits is the play. Common names gain ${TIERS[0].y} yards, the deepest cuts gain ${TIERS[4].y}.</p>
   ${ladder()}<p></p><button class="btn big" id="go">Kick off</button>`;
@@ -589,7 +590,7 @@ function scrPlay(){
   const head=kick?`Field goal try · ${kickDist(S.pos)} yards · needs ${req?TIERS[req].n+' or better':'any answer that fits'}`
     :`${ord(S.down)} & ${S.marker>=100?'Goal':S.marker-S.pos} · Play ${S.qi+1} of ${POOL}${S.pts?` · ${S.pts} pts`:''}`;
   const tp=kick?tip('kick'):S.qi===0?tip('play'):tip('downs');
-  card().innerHTML=`<div class="kicker">${esc(head)}</div>${tp}<h2 class="q">${esc(q.t)}</h2>
+  card().innerHTML=`<div class="kicker">${esc(head)}</div>${tp}<h2 class="q">${esc(q.t)}</h2>${q.n?`<p class="qn">${esc(q.n)}</p>`:''}
   <form class="row" id="f" autocomplete="off"><input id="ans" aria-label="${q.k==='sbteam'?'Team name':'Player name'}" placeholder="${q.k==='sbteam'?'Team name':'Player name'}" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><button class="btn">Snap</button></form>
   <div class="fb" id="fb" aria-live="polite"></div>${kick?'':ladder()}`;
   const inp=$('ans');setTimeout(()=>inp.focus(),50);inp.addEventListener('focus',kbFit);
@@ -737,12 +738,13 @@ function modal(html){const ov=$('ov');ov.innerHTML=`<div class="modal">${html}<p
   $('mClose').onclick=close;ov.onclick=e=>{if(e.target===ov)close()}}
 function help(){
   modal(`<h2>How to play</h2><ul>
-  <li>One drive a day. Ball on your own 25, 1st and 10.</li>
+  <li>One game a day: 12 plays, starting on your own 25, 1st and 10.</li>
   <li>Each question is a play. Name a pro player who fits. Guess as many times as you like in ${CLOCK} seconds; the first answer that fits is the play.</li>
   <li>The rarer your answer, the more yards: ${TIERS.map(t=>`${t.n} ${t.y}`).join(', ')}.</li>
   <li>Gain 10 yards in 4 downs for a first down. If the clock runs out you're sacked for a loss of ${SACK}. The clock keeps running if you open this screen, leave or reload.</li>
   <li>On 4th down, go for it or kick a field goal. The kick is one more question: inside the opponent 20 any answer is good, from the 20 to the 35 you need Solid or better, from the 35 to the 45 you need a Deep cut or better.</li>
   <li>Stopped on 4th down inside the opponent 45? You still get a field goal try before the new drive.</li>
+  <li>What counts: anyone on a team's season roster counts for roster questions, injured reserve included. "Played for both" and jersey questions need a real game. The line under a question says when only the regular season counts, or when playoff games count too.</li>
   <li>You get ${POOL} plays. Score, or turn it over, with plays left and a new drive starts from your own 25, so every question gets played. Points add up: 7 a touchdown, 3 a field goal. Run out of plays and you get one last kick if you're in range.</li></ul>
   <p class="note">Questions cover players from 1999 to this season, plus team rosters and the draft back to 1980, single-game performances, jersey numbers, team and league leaders, the combine, trades, contracts, head coaches, who caught or sacked which quarterback, the playoffs and Super Bowl winners. Each day mixes eras, with one question about this season. Last names work when only one answer fits. Small typos are fine. A real player who doesn't fit gets "No gain".</p>`);
 }

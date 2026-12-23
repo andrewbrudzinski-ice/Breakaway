@@ -21,7 +21,22 @@ mkdir -p /tmp/breakaway-refresh "$CACHE"
 W=/tmp/breakaway-refresh
 B=https://github.com/nflverse/nflverse-data/releases/download
 get(){ curl -sSLf --retry 3 --retry-delay 5 -o "$2" "$B/$1"; }
-CUR=$(python3 -I -c "from datetime import datetime;from zoneinfo import ZoneInfo;d=datetime.now(ZoneInfo('America/Detroit'));print(d.year if d.month>=9 else d.year-1)")
+get schedules/games.csv "$W/sched.csv"
+# the season turns over at its first regular-season game, not on Sept 1 (no stats exist before kickoff)
+CUR=$(python3 -I - "$W/sched.csv" <<'PY'
+import csv, sys
+from datetime import datetime
+from zoneinfo import ZoneInfo
+d = datetime.now(ZoneInfo('America/Detroit')).date()
+y = d.year if d.month >= 9 else d.year - 1
+try:
+    first = min(r['gameday'] for r in csv.DictReader(open(sys.argv[1])) if r['season'] == str(y) and r['game_type'] == 'REG')
+    if d.isoformat() < first: y -= 1
+except Exception: pass
+print(y)
+PY
+)
+export BREAKAWAY_SEASON=$CUR
 echo "Season $CUR"
 
 # files that change during the year
@@ -29,7 +44,6 @@ get players/players.csv "$W/players.csv"
 get draft_picks/draft_picks.csv "$W/draft_picks.csv"
 get combine/combine.csv "$W/combine.csv"
 get trades/trades.csv "$W/trades_r.csv"
-get schedules/games.csv "$W/sched.csv"
 
 # season stats: past seasons from the cache, the current season fresh
 for y in $(seq 1999 "$CUR"); do
@@ -89,13 +103,26 @@ for y in $(seq 1999 "$CUR"); do
   if python3 -I "$HERE/fetch_pbp.py" "$W/pbp/$f" "$y"; then
     if [ "$y" -lt "$CUR" ]; then cp "$W/pbp/$f" "$CACHE/pbp/$f"; fi
   else
+    MO=$(TZ=America/Detroit date +%-m)
+    if [ "$y" -eq "$CUR" ] && { [ "$MO" -ge 9 ] || [ "$MO" -le 2 ]; }; then echo "STOP: this season's play-by-play didn't download. Keeping yesterday's site."; exit 1; fi
     echo "no play-by-play for $y"; rm -f "$W/pbp/$f"
   fi
 done
 
 # correct known gaps in the nflverse files first (fumble-return TDs, three 1999-2000 games); see verify/RESULTS.md
 python3 -I "$HERE/verify/fix_inputs.py" "$W" "$CUR"
+# who was with which team this season: weekly game rosters and snap counts (past seasons are in verify/team_seasons.csv)
+mkdir -p "$W/ts"
+if get "weekly_rosters/roster_weekly_${CUR}.csv" "$W/ts/roster_weekly_${CUR}.csv" && { get "snap_counts/snap_counts_${CUR}.csv" "$W/ts/snap_counts_${CUR}.csv" || true; }; then
+  python3 -I "$HERE/verify/team_seasons.py" "$W/team_seasons_cur.csv" "$W/ts" "$CUR" "$CUR"
+else
+  MO=$(TZ=America/Detroit date +%-m)
+  if [ "$MO" -ge 9 ] || [ "$MO" -le 2 ]; then echo "STOP: this season's weekly rosters didn't download. Keeping yesterday's site."; exit 1; fi
+fi
+# this season's touchdowns by kind (returns, blocked kicks, kick-coverage recoveries); past seasons are in verify/td_kinds.csv
+python3 -I "$HERE/verify/tds_pbp.py" "$CUR" "$W/td_kinds_cur.csv" || { echo "no touchdown kinds for $CUR, using the season file's special-teams TDs"; rm -f "$W/td_kinds_cur.csv"; }
 cp "$HERE/schedule.json" "$W/schedule.json" 2>/dev/null || true
+cp "$HERE/state.json" "$W/state.json" 2>/dev/null || true   # ids already shown in practice, and every renamed question id
 rm -rf /tmp/breakaway-site
 mkdir -p /tmp/breakaway-site
 export BREAKAWAY_SITE=/tmp/breakaway-site
@@ -108,6 +135,7 @@ print('checked:', len(d['qs']), 'questions,', len(d['names']), 'names, built', d
 PY
 cp "$W/data.json" "$HERE/data.json"
 cp "$W/schedule.json" "$HERE/schedule.json"
+cp "$W/state.json" "$HERE/state.json" 2>/dev/null || true
 
 # the page's files: today's questions, names, a practice pack, plus the page itself
 mkdir -p "$HERE/site/days"
