@@ -52,6 +52,56 @@ for y in range(1999, CUR + 1):
         d['val'] = max(d['ppr'],0) + d['sk']*8 + d['di']*10 + d['tk']*0.6 + d['ff']*5 + d['dtd']*15 + d['fgm']*3 + d['pat']*0.5 + d['g']*1.5
         seasons[pid].append(d)
 
+def valof(d): return max(d['ppr'],0) + d['sk']*8 + d['di']*10 + d['tk']*0.6 + d['ff']*5 + d['dtd']*15 + d['fgm']*3 + d['pat']*0.5 + d['g']*1.5
+# positions by season (1999 on): rosters list what a player was that year (Jordan Matthews a receiver, Taysom Hill a quarterback some years).
+# Only QB, RB, WR and TE are taken from rosters; a roster's fullback or returner keeps the stats position (Chris Cooley, Devin Hester).
+rpos = {}
+for y in range(1999, CUR + 1):
+    fp = f'{DL}/roster_{y}.csv'
+    if not os.path.exists(fp): continue
+    for r in csv.DictReader(open(fp, encoding='utf-8')):
+        if r['gsis_id'] and r['position'] in ('QB', 'RB', 'WR', 'TE') and ((r['gsis_id'], y) not in rpos or r['status'] == 'ACT'): rpos[(r['gsis_id'], y)] = r['position']
+pos_fixed = 0
+for pid, ss in seasons.items():
+    for d in ss:
+        p_ = rpos.get((pid, d['y']))
+        if p_ and p_ != d['pos'] and not (p_ == 'RB' and d['pos'] in ('FB', 'HB')):
+            d['pos'] = p_; d['pg'] = p_; pos_fixed += 1
+print('positions taken from rosters:', pos_fixed)
+# official season totals where the play-by-play source differs (three 1999-2000 games are missing from it, and a few plays are scored differently)
+OFFICIAL = {('Marshall Faulk', 1999, 'Rams'): dict(recyd=1048), ('Kurt Warner', 1999, 'Rams'): dict(pyd=4353, ptd=41), ('Isaac Bruce', 1999, 'Rams'): dict(recyd=1165),
+            ('Kevin Carter', 1999, 'Rams'): dict(sk=17), ('Mike Anderson', 2000, 'Broncos'): dict(ryd=1487), ('Jamal Lewis', 2003, 'Ravens'): dict(ryd=2066)}
+for pid, ss in seasons.items():
+    for d in ss:
+        o = OFFICIAL.get((names.get(pid), d['y'], d['team']))
+        if o: d.update(o); d['val'] = valof(d)
+# mid-season trades: the season file credits a whole season to the last team, so team questions use each team's own games from the weekly file
+WK = ('pyd', 'ptd', 'ryd', 'rtd', 'rec', 'recyd', 'rectd', 'sk', 'di', 'fgm', 'sttd', 'dtd')
+WKC = dict(pyd='passing_yards', ptd='passing_tds', ryd='rushing_yards', rtd='rushing_tds', rec='receptions', recyd='receiving_yards', rectd='receiving_tds',
+           sk='def_sacks', di='def_interceptions', fgm='fg_made', sttd='special_teams_tds', dtd='def_tds')
+wk = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))
+for r in csv.DictReader(open(f'{DL}/weekly_all.csv', encoding='utf-8')):
+    if r['season_type'] != 'REG': continue
+    t = TEAM.get(r['team'] or r['recent_team'])
+    if not t: continue
+    a = wk[(r['player_id'], int(r['season']))][t]; a['g'] += 1
+    for k_, c_ in WKC.items(): a[k_] += f(r[c_])
+tsplit = {}; n_split = 0
+for pid, ss in seasons.items():
+    rows = []
+    for d in ss:
+        w_ = wk.get((pid, d['y']))
+        if not w_ or len(w_) < 2: rows.append(d); continue
+        gsum = sum(a['g'] for a in w_.values()); n_split += 1
+        for t, a in w_.items():
+            sh = a['g'] / gsum; nd = dict(d, team=t)
+            for k_ in ('g', 'att', 'car', 'tk', 'ff', 'pat', 'fg50', 'ppr', 'pint'): nd[k_] = d[k_] * sh
+            for k_ in WK: nd[k_] = a[k_]
+            if a['pyd'] or a['ptd']: nd['att'] = max(nd['att'], 1)
+            if a['ryd'] or a['rtd']: nd['car'] = max(nd['car'], 1)
+            nd['val'] = valof(nd); rows.append(nd)
+    tsplit[pid] = rows
+print('traded seasons split by team:', n_split)
 # ---- draft picks, combine, trades, playoffs (all nflverse release files, CC BY 4.0) ----
 pfr2g = {r['pfr_id']: g for g, r in players.items() if r.get('pfr_id')}
 draft = [r for r in csv.DictReader(open(f'{DL}/draft_picks.csv', encoding='utf-8'))]
@@ -63,10 +113,11 @@ def person(gsis, pfr, name):
     key = 'X:' + (pfr or gsis or name)
     if key not in names: names[key] = name; seasons.setdefault(key, [])
     return key
-dp = {}
+dp = {}; dps = defaultdict(list)
 for r in draft:
+    r['car_av'] = r['car_av'] or r['w_av']  # the draft file's car_av column is empty; w_av is the career value
     pid = person(r['gsis_id'], r['pfr_player_id'], r['pfr_player_name'])
-    r['pid'] = pid; dp[pid] = r
+    r['pid'] = pid; dp[pid] = r; dps[pid].append(r)  # a player drafted twice (Bo Jackson) keeps both drafts
     yr = int(r['season']); pk = int(r['pick']) if r['pick'].isdigit() else 300
     if yr >= CUR - 2: extra_fame[pid] += max(0, 260 - pk) * 1.5
     extra_fame[pid] += f(r['probowls'])*150 + f(r['allpro'])*300 + (2000 if r['hof'] == 'TRUE' else 0) + f(r['car_av'])*4
@@ -121,6 +172,15 @@ def cav(pid):
     if v: return v
     r = prow(pid); n = pre_years(pid)
     return n * 5 * POSW.get((r or {}).get('position', ''), 0.8) / 1.3 * draftw(r) / 1.3 if n else 0
+def qyr(pid):
+    # value of one season with a team: career value spread over the career, so a star's one season counts more than a backup's ten
+    r_ = dp.get(pid)
+    v = f((r_ or {}).get('car_av', ''))
+    if v:
+        n = (int(r_['to']) - int(r_['season']) + 1) if (r_.get('to') or '').isdigit() else 1
+        return v / max(1, n)
+    r = prow(pid)
+    return 5 * POSW.get((r or {}).get('position', ''), 0.8) / 1.3 * draftw(r) / 1.3 if r else 1
 # Hall of Famers who played after 1980 but aren't in the draft file's honors (drafted before 1980, or undrafted).
 # Typed from general football knowledge; it only lifts their fame so they count as common answers.
 OLD_HOF = {'Joe Montana', 'Bob Griese', 'Dan Fouts', 'Terry Bradshaw', 'Ken Stabler', 'Warren Moon', 'Walter Payton', 'Tony Dorsett', 'Earl Campbell',
@@ -150,12 +210,13 @@ pending = []
 an = lambda w: 'an' if w[:1].lower() in 'aeiou' else 'a'
 def add(text, kind, members, team=None, local=False, minn=20, cat='lg', subj=None):
     # members: dict pid -> question-specific value. Fewer than 10 answers makes the rarity tiers meaningless, so 10 is the floor.
+    members = {p_: v_ for p_, v_ in members.items() if (names.get(p_) or '').strip()}  # an unidentified player row has no name to type
     if len(members) < max(minn, 10): return
     pending.append((text, kind, team, local, cat, dict(members), subj))
 def teamq(cond, valf, text, kind, minn=20, cat='team', src=None):
     for t in sorted(set(TEAM.values())):
         m = {}
-        for pid, ss in (seasons if src is None else src).items():
+        for pid, ss in (tsplit if src is None else src).items():
             v = sum(valf(s) for s in ss if s['team'] == t and cond(s))
             if any(s['team'] == t and cond(s) for s in ss): m[pid] = max(v, 0.1)
         add(text.format(t=t), kind, m, team=t, local=(t == 'Lions'), minn=minn, cat=cat)
@@ -200,7 +261,8 @@ leagueq(lambda s: s['recyd'] >= 1400, lambda s: s['recyd'], 'Name a player with 
 # ---- draft ----
 dval = lambda s: s['av'] + 8*s['pb'] + max(0, 40 - s['pk'])*0.5 + (20 if s['y'] >= CUR - 2 else 0) + 1
 dsrc = {pid: [dict(team=fr(r['team'], int(r['season'])), y=int(r['season']), rd=int(r['round']), pk=int(r['pick']), pos=r['position'], col=r['college'],
-        av=f(r['car_av']), pb=f(r['probowls']), ap=f(r['allpro']))] for pid, r in dp.items() if r['round'].isdigit()}
+        av=f(r['car_av']), pb=f(r['probowls']), ap=f(r['allpro'])) for r in sorted(rows, key=lambda r: int(r['season'])) if r['round'].isdigit()] for pid, rows in dps.items()}
+dsrc = {k: v for k, v in dsrc.items() if v}
 teamq(lambda s: s['rd'] == 1, dval, 'Name a player the {t} drafted in the first round (1980 on)', 'tdr1', minn=15, cat='more', src=dsrc)
 teamq(lambda s: s['rd'] in (2, 3), dval, 'Name a player the {t} drafted in the 2nd or 3rd round (1980 on)', 'tdr23', cat='more', src=dsrc)
 leagueq(lambda s: s['pk'] == 1 and s['rd'] == 1, dval, 'Name a #1 overall draft pick (1980 on)', 'ld1', cat='more', src=dsrc)
@@ -243,9 +305,7 @@ teamq(lambda s: s['td'] >= 1, lambda s: s['td'], 'Name a player who scored a pla
 # ---- Super Bowl winners (regular-season roster of the winning team) ----
 wins = defaultdict(set)
 for y, t in sb_win: wins[t].add(y)
-for t, ys in wins.items():
-    m = {pid: sum(s['val'] for s in ss if s['team'] == t and s['y'] in ys) for pid, ss in seasons.items() if any(s['team'] == t and s['y'] in ys for s in ss)}
-    if len(ys) >= 2: add(f'Name a player who won a Super Bowl with the {t} (1999 on)', 'sb', m, team=t, local=False, cat='more')
+# (built after the rosters are read, so injured-reserve players like Braxton Berrios count)
 # ---- this season ----
 rookies = {pid for pid, r in dp.items() if r['season'] == str(CUR)} | {g for g, r in players.items() if r.get('rookie_season') == str(CUR)}
 now = {pid: [s for s in ss if s['y'] == CUR] for pid, ss in seasons.items()}
@@ -305,6 +365,22 @@ for y in range(1999, CUR + 1):
         if t not in onteam[g] or g not in tseason[(t, y)]: ir_added += 1
         onteam[g].add(t); tseason[(t, y)].add(g)
 print('injured reserve seasons added:', ir_added)
+# players on a season's active roster who never show up in the stats (offensive linemen, backup quarterbacks): they count as on that team that season
+nostat = 0
+for y in range(1999, CUR + 1):
+    fp = f'{DL}/roster_{y}.csv'
+    if not os.path.exists(fp): continue
+    for r in csv.DictReader(open(fp, encoding='utf-8')):
+        g = r['gsis_id']; t = TEAM.get(r['team'])
+        if r['status'] not in ('ACT', 'INA', 'RES') or not t or not g or not r['full_name']: continue
+        pid = g if seasons.get(g) else person(g, r['pfr_id'], r['full_name'])
+        if pid not in tseason[(t, y)]: nostat += 1; tseason[(t, y)].add(pid)
+print('rostered players with no stats added to team seasons:', nostat)
+for t, ys in wins.items():
+    m = {}
+    for y in ys:
+        for pid in tseason.get((t, y), ()): m[pid] = sum(s['val'] for s in tsplit.get(pid, []) if s['team'] == t and s['y'] in ys) + 1
+    if len(ys) >= 2: add(f'Name a player who won a Super Bowl with the {t} (1999 on)', 'sb', m, team=t, local=False, cat='more')
 # colleges: every school a player went to counts, under one name
 def colleges(pid):
     out = []
@@ -313,6 +389,10 @@ def colleges(pid):
         c = {'Miami (Fla.)': 'Miami', 'Miami (FL)': 'Miami', 'Miami, O.': 'Miami (Ohio)', 'Miami (OH)': 'Miami (Ohio)'}.get(c, c)
         if c and c not in out: out.append(c)
     return out
+# the source is missing the Chiefs-Chargers game of Sept 17, 2000: Elvis Grbac threw 5 touchdowns and Sylvester Morris caught 3
+for nm_, extra in (('Elvis Grbac', dict(ptd=5, pg='QB', pos='QB')), ('Sylvester Morris', dict(wtd=3, pg='WR', pos='WR'))):
+    for pid in [p_ for p_, ss in seasons.items() if names.get(p_) == nm_ and any(s['y'] == 2000 and s['team'] == 'Chiefs' for s in ss)]:
+        gfeat[pid].append(dict(dict(y=2000, team='Chiefs', opp='Chargers', post=False, pyd=0, ptd=0, ryd=0, rtd=0, rec=0, wyd=0, wtd=0, sk=0, di=0, fg=0), **extra))
 G = lambda cond, text, kind, val=lambda s: 1, cat='feat': leagueq(cond, val, text, kind, cat=cat, src=gfeat)
 G(lambda s: s['wyd'] >= 200, 'Name a player with a 200-yard receiving game', 'g200w', lambda s: s['wyd'])
 G(lambda s: s['ryd'] >= 200, 'Name a player with a 200-yard rushing game', 'g200r', lambda s: s['ryd'])
@@ -340,12 +420,6 @@ teamq(lambda s: s['sk'] >= 2, lambda s: s['sk'], 'Name a player with a 2-sack ga
 DIV = [['Lions','Packers','Bears','Vikings'],['Cowboys','Eagles','Giants','Washington'],['Saints','Falcons','Panthers','Buccaneers'],['49ers','Seahawks','Rams','Cardinals'],
        ['Steelers','Ravens','Browns','Bengals'],['Patriots','Jets','Bills','Dolphins'],['Colts','Titans','Jaguars','Texans'],['Chiefs','Raiders','Broncos','Chargers']]
 gval = lambda pid: sum(s['val'] for s in seasons.get(pid, [])) + 1
-for div in DIV:
-    for i in range(4):
-        for j in range(i + 1, 4):
-            a_, b_ = div[i], div[j]
-            m = {pid: gval(pid) for pid, ts in onteam.items() if a_ in ts and b_ in ts}
-            add(f'Name a player who played for both the {a_} and the {b_}', 'riv', m, local=('Lions' in (a_, b_)), minn=15, cat='more')
 add('Name a player who played for 6 or more teams', 'tm6', {pid: gval(pid) for pid, ts in teamset.items() if len(ts) >= 6}, cat='feat')
 # ---- careers and size ----
 def career(cond, text, kind):
@@ -369,14 +443,18 @@ career(lambda pid, ss: wgt(pid) >= 340, 'Name a player listed at 340 pounds or m
 # ---- more draft ----
 teamq(lambda s: s['pb'] >= 1, lambda s: s['pb'], 'Name a player the {t} drafted who made a Pro Bowl (1980 on)', 'tdpb', minn=12, cat='more', src=dsrc)
 # ---- head coaches (from the game schedules) ----
+def cfix(c, code):
+    if c == 'Jay Rosburg': return 'Jerry Rosburg'                  # the schedule file's spelling of the 2022 Broncos interim coach
+    if c == 'Jim Mora': return 'Jim Mora Sr.' if TEAM.get(code) in ('Colts', 'Saints') else 'Jim Mora Jr.'  # father (Colts) and son (Falcons, Seahawks)
+    return c
 cg = defaultdict(lambda: defaultdict(int)); sbc = set()
 for r in csv.DictReader(open(f'{DL}/sched.csv', encoding='utf-8')):
     if int(r['season']) < 1999 or r['home_score'] in ('', 'NA'): continue
     for side in ('home', 'away'):
-        t = TEAM.get(r[side + '_team']); c = r[side + '_coach']
+        t = TEAM.get(r[side + '_team']); c = cfix(r[side + '_coach'], r[side + '_team'])
         if t and c: cg[c][t] += 1
     if r['game_type'] == 'SB':
-        w = 'home' if f(r['home_score']) > f(r['away_score']) else 'away'; sbc.add(r[w + '_coach'])
+        w = 'home' if f(r['home_score']) > f(r['away_score']) else 'away'; sbc.add(cfix(r[w + '_coach'], r[w + '_team']))
 cid = {}
 for c, tg in cg.items():
     key = 'C:' + c; names[key] = c; seasons.setdefault(key, []); extra_fame[key] += sum(tg.values()) * 12; cid[c] = key
@@ -395,10 +473,19 @@ if os.path.exists(f'{DL}/contracts.csv'):
 else:
     print('contracts skipped: no contracts.csv')
 TN = {'Commanders': 'Washington', 'Redskins': 'Washington', 'Football Team': 'Washington'}
+byname_ = defaultdict(set)
+for g_, r_ in players.items():
+    if r_.get('display_name'): byname_[norm(r_['display_name'])].add(g_)
+def cperson(r):
+    if r['gsis_id']: return person(r['gsis_id'], '', r['player'])
+    hit = byname_.get(norm(r['player']), set())
+    if len(hit) == 1:
+        g_ = next(iter(hit)); return person(g_, players[g_].get('pfr_id', ''), r['player'])
+    return person('', '', r['player'])
 csrc2 = defaultdict(list)
 for r in CT:
     if not r['player'] or not r['year_signed']: continue
-    pid = person(r['gsis_id'] or '', '', r['player'])
+    pid = cperson(r)
     t = TN.get(r['team'], r['team'])
     csrc2[pid].append(dict(pos=r['position'], team=t if t in set(TEAM.values()) else '', y=int(r['year_signed']), v=f(r['value']), apy=f(r['apy'])))
     extra_fame[pid] += min(f(r['apy']), 60) * 3
@@ -451,9 +538,9 @@ for y0, y1, lab in [(1980, 1989, 'in the 1980s'), (1990, 1998, 'from 1990 to 199
 O(lambda r, d: d['pk'] == 1 and d['rd'] == 1, lambda r: f(r['car_av']), 'Name a #1 overall pick from 1980 to 1998', 'o1')
 for t in sorted(set(TEAM.values())):
     lab = 'Oilers' if t == 'Titans' else t
-    m = {pid: f(oldr[pid]['car_av']) + 1 for pid in old if old[pid][0]['team'] == t and old[pid][0]['rd'] == 1}
+    m = {pid: f(oldr[pid]['car_av']) + 1 for pid in old if any(d['team'] == t and d['rd'] == 1 and d['y'] <= 1998 for d in old[pid])}
     add(f'Name a player the {lab} drafted in the first round from 1980 to 1998', 'otr1', m, team=t, local=(t == 'Lions'), minn=12, cat='era')
-    m = {pid: f(oldr[pid]['probowls']) * 5 + f(oldr[pid]['car_av']) + 1 for pid in old if old[pid][0]['team'] == t and f(oldr[pid]['probowls']) >= 1}
+    m = {pid: f(oldr[pid]['probowls']) * 5 + f(oldr[pid]['car_av']) + 1 for pid in old if any(d['team'] == t and d['y'] <= 1998 for d in old[pid]) and f(oldr[pid]['probowls']) >= 1}
     add(f'Name a player the {lab} drafted from 1980 to 1998 who made a Pro Bowl', 'otpb', m, team=t, local=(t == 'Lions'), minn=10, cat='era')
 # pre-1999 team rosters (nflverse rosters run back much further; 1980s and 1990s here)
 oname = defaultdict(list)
@@ -480,10 +567,21 @@ for y in range(1980, 1999):
         if not t or not nm: continue
         pid = old_pid(r, nm)
         ros[(t, 1980 if y <= 1989 else 1990)][pid].add(y)
+# played for both rivals, 1980 on: 1980-98 rosters plus 1999-on games and injured reserve
+allteam = defaultdict(set, {k: set(v) for k, v in onteam.items()})
+for (t, dcd), m in ros.items():
+    for pid in m: allteam[pid].add(t)
+rval = lambda pid: gval(pid) + 10 * cav(pid)
+for div in DIV:
+    for i in range(4):
+        for j in range(i + 1, 4):
+            a_, b_ = div[i], div[j]
+            m = {pid: rval(pid) for pid, ts in allteam.items() if a_ in ts and b_ in ts}
+            add(f'Name a player who played for both the {a_} and the {b_}', 'riv', m, local=('Lions' in (a_, b_)), minn=15, cat='more')
 for (t, dcd), m in sorted(ros.items()):
     lab = 'Oilers' if t == 'Titans' else t
     when = 'in the 1980s' if dcd == 1980 else 'from 1990 to 1998'
-    add(f'Name {an(lab)} {lab} player {when}', 'oros', {pid: len(ys) + cav(pid) for pid, ys in m.items()}, team=t, local=(t == 'Lions'), minn=40, cat='era')
+    add(f'Name {an(lab)} {lab} player {when}', 'oros', {pid: len(ys) * qyr(pid) + 1 for pid, ys in m.items()}, team=t, local=(t == 'Lions'), minn=40, cat='era')
 
 # ================= more all-era questions =================
 # jersey numbers (season rosters 1999 on, players who appeared in a game)
@@ -506,7 +604,7 @@ for lo, lab in [(80, '80s'), (90, '90s'), (20, '20s'), (50, '50s'), (10, 'teens'
 # team season leaders (1999 on)
 lead = defaultdict(lambda: defaultdict(float))  # (team, stat) -> pid -> times led
 by = defaultdict(list)
-for pid, ss in seasons.items():
+for pid, ss in tsplit.items():
     for x in ss: by[(x['team'], x['y'])].append((pid, x))
 for (t, y), rows in by.items():
     if y == CUR: continue  # the season isn't over
@@ -573,7 +671,7 @@ TL = lambda t, y: 'Oilers' if t == 'Titans' and y <= 1998 else t   # team name a
 # --- every team's season, 1980 on: "Name a player on the 1986 Bears" ---
 for (t, y), pids_ in sorted(tseason.items()):
     if y >= CUR: continue
-    add(f'Name a player on the {y} {TL(t, y)}', 'tsn', {pid: gval(pid) for pid in pids_}, team=t, local=(t == 'Lions'), minn=25, cat='season')
+    add(f'Name a player on the {y} {TL(t, y)}', 'tsn', {pid: gval(pid) + 10 * cav(pid) for pid in pids_}, team=t, local=(t == 'Lions'), minn=25, cat='season')
 ros_y = defaultdict(set)
 for y in range(1980, 1999):
     fp = f'{DL}/roster_{y}.csv'
@@ -584,7 +682,7 @@ for y in range(1980, 1999):
         pid = old_pid(r, nm)
         ros_y[(t, y)].add((pid, r['position']))
 for (t, y), mem in sorted(ros_y.items()):
-    add(f'Name a player on the {y} {TL(t, y)}', 'tsn', {pid: cav(pid) + 1 for pid, _ in mem}, team=t, local=(t == 'Lions'), minn=25, cat='season')
+    add(f'Name a player on the {y} {TL(t, y)}', 'tsn', {pid: qyr(pid) + 1 for pid, _ in mem}, team=t, local=(t == 'Lions'), minn=25, cat='season')
 # --- pre-1999 team x position ---
 OP = {'QB': 'quarterback', 'RB': 'running back', 'WR': 'wide receiver', 'TE': 'tight end', 'LB': 'linebacker', 'DL': 'defensive lineman', 'DB': 'defensive back'}
 OPMAP = {'QB': 'QB', 'RB': 'RB', 'FB': 'RB', 'HB': 'RB', 'WR': 'WR', 'TE': 'TE', 'LB': 'LB', 'OLB': 'LB', 'ILB': 'LB', 'MLB': 'LB', 'DL': 'DL', 'DE': 'DL', 'DT': 'DL', 'NT': 'DL', 'DB': 'DB', 'CB': 'DB', 'S': 'DB', 'SS': 'DB', 'FS': 'DB'}
@@ -593,7 +691,7 @@ for (t, y), mem in ros_y.items():
     dcd = 1980 if y <= 1989 else 1990
     for pid, pos in mem:
         g = OPMAP.get(pos)
-        if g: tpos[(t, dcd, g)][pid] = cav(pid) + 1
+        if g: tpos[(t, dcd, g)][pid] = tpos[(t, dcd, g)].get(pid, 1) + qyr(pid)
 for (t, dcd, g), m in sorted(tpos.items()):
     when = 'in the 1980s' if dcd == 1980 else 'from 1990 to 1998'
     lab = 'Oilers' if t == 'Titans' else t
@@ -649,7 +747,7 @@ for i in range(len(TEAMS)):
     for j in range(i + 1, len(TEAMS)):
         a_, b_ = TEAMS[i], TEAMS[j]
         if frozenset((a_, b_)) in divs: continue
-        m = {pid: gval(pid) for pid, ts in onteam.items() if a_ in ts and b_ in ts}
+        m = {pid: rval(pid) for pid, ts in allteam.items() if a_ in ts and b_ in ts}
         add(f'Name a player who played for both the {a_} and the {b_}', 'riv2', m, local=('Lions' in (a_, b_)), minn=35, cat='more')
 # --- big games against each team: rushing and sacks ---
 for t in TEAMS:
@@ -680,7 +778,7 @@ for r in csv.DictReader(open(f'{DL}/sched.csv', encoding='utf-8')):
     if y < 1999 or y >= CUR + 1: continue
     for side in ('home', 'away'):
         t = TEAM.get(r[side + '_team'])
-        if t and r[side + '_coach']: cten[(r[side + '_coach'], t)].add(y)
+        if t and r[side + '_coach']: cten[(cfix(r[side + '_coach'], r[side + '_team']), t)].add(y)
 for (c, t), ys in sorted(cten.items()):
     if len(ys) < 3: continue
     m = {}
@@ -737,10 +835,18 @@ if SCHED and os.path.exists(SCHED):
 qs = []
 SUBJ_TOP = {'ctdto': 700}  # a connection question is only fair when the player it names is well known
 dropped = Counter()
+ERA_RX = re.compile(r'\b(19|20)\d\d\b|this season|since|\((19|20)\d\d on\)|19[89]0s')
+FROM_K = {'cfo': '(2000 on)', 'cbe': '(2000 on)', 'cve': '(2000 on)', 'ttr': '(2002 on)', 'ldlate': '(1980 on)', 'ldapo': '(1980 on)', 'ldapd': '(1980 on)', 'tdpb': '(1980 on)'}
+ALL_K = {'riv', 'riv2', 'hof', 'm100', 'mqb40', 'mwr20', 'md20', 'mrbte', 'mkp', 'mol', 'tm10'}  # these already reach back to 1980, or are contracts
+labeled = 0
+for i_, (text, kind, team, local, cat, members, subj) in enumerate(pending):
+    if kind not in ALL_K and not ERA_RX.search(text):
+        pending[i_] = (text + ' ' + FROM_K.get(kind, '(1999 on)'), kind, team, local, cat, members, subj); labeled += 1
+print('year labels added:', labeled)
 for text, kind, team, local, cat, members, subj in pending:
     qid = kind + ':' + re.sub('[^a-z0-9]+', '-', text.replace('the Washington', 'Washington').lower()).strip('-')[:70]
     if subj and idx[subj] >= SUBJ_TOP.get(kind, 1200) and qid not in keep_ids: dropped['obscure subject'] += 1; continue
-    sc = {p: 0.65*math.log1p(v) + 0.35*math.log1p(fame[p]) for p, v in members.items()}
+    sc = {p: 0.65*math.log1p(max(v, 0)) + 0.35*math.log1p(max(fame[p], 0)) for p, v in members.items()}
     order = sorted(members, key=lambda p: -sc[p])
     text = text.replace('the Washington', 'Washington')
     qid = kind + ':' + re.sub('[^a-z0-9]+', '-', text.lower()).strip('-')[:70]
@@ -775,14 +881,17 @@ if SCHED and os.path.exists(SCHED):
 H = lambda *a: int(hashlib.md5('|'.join(map(str, a)).encode()).hexdigest()[:8], 16)
 sched = {}
 # a question whose wording changed keeps its place on locked days (e.g. "(1999 on)" became "(1980 on)")
-canon = lambda i: re.sub(r'-?(1980|1999)-on|-?since-(1980|1999)|-?in-(1980|1999)-or-later', '', i.replace('-went-to-college-at-', '-went-to-').replace(':name-an-', ':name-a-'))[:60]
+canon = lambda i: re.sub(r'-?(19|20)\d\d-on|-?since-(1980|1999)|-?in-(1980|1999)-or-later', '', i.replace('-went-to-college-at-', '-went-to-').replace(':name-an-', ':name-a-'))[:60]
 bycanon = defaultdict(list)
 for i in ids: bycanon[canon(i)].append(i)
 alias = {}
 for k, v in old.items():
     if int(k) > today_n + 2: continue
     for j, i in enumerate(v):
-        if i not in ids and len(bycanon.get(canon(i), [])) == 1:
+        if i in ids: continue
+        grown = [x for x in ids if x.startswith(i)]  # a year label added to the end of the text
+        if len(grown) == 1: alias[i] = grown[0]; v[j] = alias[i]
+        elif len(bycanon.get(canon(i), [])) == 1:
             alias[i] = bycanon[canon(i)][0]; v[j] = alias[i]
 for k, v in old.items():  # locked days: keep every question that still exists; patch any that vanished from the same pool
     if int(k) > today_n + 2: continue
@@ -808,7 +917,7 @@ YR = re.compile(r'\b(19[89]\d|20[0-2]\d)\b')
 def era_of(i):
     t = qtext[i]
     if 'this season' in t: return 'new'
-    if '(1980 on)' in t or '(1999 on)' in t or 'since' in t: return 'open'
+    if re.search(r'\((19|20)\d\d on\)', t) or 'since' in t: return 'open'
     y = [int(x) for x in YR.findall(t)]
     if re.search(r"\b19[89]0s\b|Oilers", t) and not [x for x in y if x >= 1999]: return 'old'
     if not y: return 'open'
@@ -885,7 +994,8 @@ if SITE:
     for k, ids_ in sched.items():
         dump({'n': int(k), 'qs': [qm[i] for i in ids_ if i in qm]}, f'{SITE}/days/{k}.json')
     rnd = random.Random(TODAY.toordinal())
-    pack = [q for q in qs if q['c'] != 'now']; rnd.shuffle(pack)
+    on_sched = {i for v in sched.values() for i in v}
+    pack = [q for q in qs if q['c'] != 'now' and q['id'] not in on_sched]; rnd.shuffle(pack)
     dump({'qs': pack[:300]}, f'{SITE}/practice.json')
     # themed practice packs (40 questions each), leaving out anything on the schedule so practice never spoils a daily drive
     os.makedirs(f'{SITE}/packs', exist_ok=True)
