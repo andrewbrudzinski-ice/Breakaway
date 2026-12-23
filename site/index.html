@@ -57,6 +57,7 @@ input{flex:1;font:500 17px Barlow,sans-serif;padding:11px 12px;border:3px solid 
 .btn:disabled{opacity:.45;cursor:default}
 .fb{min-height:24px;margin-top:8px;font-weight:600;color:var(--muted)}
 .fb.bad{color:var(--sack)}
+.fb.dym{color:var(--ink,#fff)}.fb.dym b{color:var(--ink)}.btn.sm{padding:4px 12px;font-size:14px;margin-left:6px;min-height:0}
 .ladder{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .chip{display:inline-flex;align-items:center;gap:6px;font:600 12px Barlow,sans-serif;padding:3px 8px 3px 5px;border:2px solid #000;background:color-mix(in srgb,var(--c) 28%,var(--panel))}
 .chip i{width:10px;height:10px;background:var(--c);border:1px solid #000}
@@ -315,6 +316,17 @@ function judge(input,q){
   for(let i=0;i<NN.length;i++)if(lev(n,NN[i],tol)<=tol)return{msg:'No gain. Try another.',bad:1};
   return{msg:"That name isn't in our book (1980 to now). Check the spelling.",bad:1}}
 
+/* "Did you mean …?": a typed first and last name that no player has, close to one answer in this question (a typo or two) */
+function suggest(input,q){
+  let n=norm(input);if(!n||ALIAS[n]||byName.has(n))return null;  // an exact name in the book means the player typed someone real
+  const t=n.split(' ');if(t.length<2)return null;                  // a last name alone never gets a suggestion
+  const max=n.length>=12?3:2;let best=max+1,hits=[];
+  for(const i of q.rank.keys()){const a=NN[i].split(' ');if(a.length<2)continue;
+    let d=lev(n,NN[i],max);
+    if(t[0][0]===a[0][0]){const dl=lev(t[t.length-1],a[a.length-1],2)+(firstClose(t[0],a[0])?0:1);if(dl<d)d=dl}
+    if(d<best){best=d;hits=[i]}else if(d===best)hits.push(i)}
+  if(best>max||new Set(hits.map(i=>NN[i])).size!==1)return null;
+  return bestIn(q,hits)}
 /* ---------- state ---------- */
 let DB=store();DB.games=DB.games||{};DB.arch=DB.arch||{};DB.rate=DB.rate||{};DB.tips=DB.tips||{};DB.stats=DB.stats||{played:0,td:0,fg:0,zero:0,streak:0,best:0,last:0};
 let S=null,Q=[],mode='daily',timer=null,tLeft=CLOCK;
@@ -540,7 +552,11 @@ function scrPlay(){
   <div class="fb" id="fb" aria-live="polite"></div>${kick?'':ladder()}`;
   const inp=$('ans');setTimeout(()=>inp.focus(),50);inp.addEventListener('focus',kbFit);
   $('f').onsubmit=e=>{e.preventDefault();if(!timer)return;const r=judge(inp.value,q);
-    if(r.ok){stopClock();answered(r.ok)}else{const fb=$('fb');fb.textContent=r.msg;fb.className='fb'+(r.bad?' bad':'');inp.select()}};
+    if(r.ok){stopClock();answered(r.ok);return}
+    const fb=$('fb'),sg=r.bad?suggest(inp.value,q):null;
+    if(sg){fb.className='fb dym';fb.innerHTML=`Did you mean <b>${esc(D.names[sg.i])}</b>? <button type="button" class="btn sm" id="dymYes">Yes</button>`;
+      $('dymYes').onclick=()=>{if(!timer)return;stopClock();answered(sg)};inp.select();return}  // the clock keeps running while the question is up
+    fb.textContent=r.msg;fb.className='fb'+(r.bad?' bad':'');inp.select()};
   startClock(timeout)}
 function scrDecide(){stopClock();
   const req=kickReq(S.pos),inR=req>=0;
