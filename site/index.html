@@ -191,7 +191,14 @@ const EPOCH=Date.UTC(2026,11,21); // puzzle #1 = Dec 21, 2026 (Eastern)
 // Daily leaderboard backend (Supabase). Empty means the leaderboard is off. See LEADERBOARD.md.
 const LB={url:'',key:''};
 const KEY='breakaway:v1'; // storage keys keep the old name so saved drives and stats carry over
-const ALIAS={'megatron':'Calvin Johnson','beast mode':'Marshawn Lynch','cmc':'Christian McCaffrey','gronk':'Rob Gronkowski',
+const TEAMS=new Set(['Arizona Cardinals','Atlanta Falcons','Baltimore Ravens','Buffalo Bills','Carolina Panthers','Chicago Bears','Cincinnati Bengals','Cleveland Browns','Dallas Cowboys','Denver Broncos','Detroit Lions','Green Bay Packers','Houston Texans','Indianapolis Colts','Jacksonville Jaguars','Kansas City Chiefs','Las Vegas Raiders','Los Angeles Chargers','Los Angeles Rams','Miami Dolphins','Minnesota Vikings','New England Patriots','New Orleans Saints','New York Giants','New York Jets','Philadelphia Eagles','Pittsburgh Steelers','San Francisco 49ers','Seattle Seahawks','Tampa Bay Buccaneers','Tennessee Titans','Washington Commanders']);
+const TEAMALIAS={'redskins':'Washington Commanders','washington redskins':'Washington Commanders','football team':'Washington Commanders','washington football team':'Washington Commanders',
+  'oakland':'Las Vegas Raiders','oakland raiders':'Las Vegas Raiders','la raiders':'Las Vegas Raiders','los angeles raiders':'Las Vegas Raiders','vegas':'Las Vegas Raiders',
+  'st louis':'Los Angeles Rams','st louis rams':'Los Angeles Rams','la rams':'Los Angeles Rams','niners':'San Francisco 49ers','sf':'San Francisco 49ers','bucs':'Tampa Bay Buccaneers',
+  'pats':'New England Patriots','hawks':'Seattle Seahawks','birds':'Philadelphia Eagles','ny giants':'New York Giants','g men':'New York Giants','kc':'Kansas City Chiefs','gb':'Green Bay Packers',
+  'baltimore colts':'Indianapolis Colts','phoenix cardinals':'Arizona Cardinals','st louis cardinals':'Arizona Cardinals','houston oilers':'Tennessee Titans','oilers':'Tennessee Titans',
+  'san diego':'Los Angeles Chargers','san diego chargers':'Los Angeles Chargers','la chargers':'Los Angeles Chargers','ny jets':'New York Jets','boston patriots':'New England Patriots','nola':'New Orleans Saints'};
+const ALIAS={'jimbo covert':'Jim Covert','megatron':'Calvin Johnson','beast mode':'Marshawn Lynch','cmc':'Christian McCaffrey','gronk':'Rob Gronkowski',
   'ochocinco':'Chad Johnson','chad ochocinco':'Chad Johnson','tb12':'Tom Brady','lt':'LaDainian Tomlinson','big ben':'Ben Roethlisberger',
   'matty ice':'Matt Ryan','hollywood brown':'Marquise Brown','ahmad gardner':'Sauce Gardner','michael vick':'Mike Vick','mjd':'Maurice Jones-Drew',
   'arsb':'Amon-Ra St. Brown','sun god':'Amon-Ra St. Brown','obj':'Odell Beckham Jr.','tj watt':'T.J. Watt','jj watt':'J.J. Watt',
@@ -296,7 +303,17 @@ function couldBe(t,a){
   let k=0;for(const w of a)if(w===t[k])k++;return k===t.length}
 const SUFRE=/\b(jr|sr|ii|iii|iv)\b\.?$/i;
 function judge(input,q){
-  let n=norm(input);if(!n)return{msg:'Type a player name.'};
+  let n=norm(input);if(!n)return{msg:q&&q.k==='sbteam'?'Type a team name.':'Type a player name.'};
+  if(q&&q.k==='sbteam'){  // team answers: the city, the nickname or both ("Pittsburgh", "Steelers", "Green Bay Packers"), and old names
+    n=TEAMALIAS[n]?norm(TEAMALIAS[n]):n;const toks=n.split(' ');
+    const fits=i=>{const w=NN[i].split(' ');return toks.every(t=>w.includes(t))};
+    const hits=[...q.rank.keys()].filter(fits),nm=new Set(hits.map(i=>NN[i]));
+    if(nm.size===1)return{ok:bestIn(q,hits)};
+    if(nm.size>1)return{msg:'More than one team fits. Add the nickname.'};
+    if(NN.some((x,i)=>TEAMS.has(D.names[i])&&fits(i)))return{msg:'No gain. Try another.',bad:1};
+    const tol=n.length<=10?1:2;const near=[...q.rank.keys()].filter(i=>lev(n,NN[i],tol)<=tol||NN[i].split(' ').some(w=>w.length>4&&lev(n,w,1)<=1));
+    if(new Set(near.map(i=>NN[i])).size===1)return{ok:bestIn(q,near)};
+    return{msg:"That isn't an NFL team we know. Check the spelling.",bad:1}}
   if(ALIAS[n])n=norm(ALIAS[n]);
   const suf=(String(input).trim().match(SUFRE)||[])[1];
   let known=false;
@@ -566,12 +583,12 @@ function scrPlay(){
     :`${ord(S.down)} & ${S.marker>=100?'Goal':S.marker-S.pos} · Play ${S.qi+1} of ${POOL}${S.pts?` · ${S.pts} pts`:''}`;
   const tp=kick?tip('kick'):S.qi===0?tip('play'):tip('downs');
   card().innerHTML=`<div class="kicker">${esc(head)}</div>${tp}<h2 class="q">${esc(q.t)}</h2>
-  <form class="row" id="f" autocomplete="off"><input id="ans" aria-label="Player name" placeholder="Player name" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><button class="btn">Snap</button></form>
+  <form class="row" id="f" autocomplete="off"><input id="ans" aria-label="${q.k==='sbteam'?'Team name':'Player name'}" placeholder="${q.k==='sbteam'?'Team name':'Player name'}" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><button class="btn">Snap</button></form>
   <div class="fb" id="fb" aria-live="polite"></div>${kick?'':ladder()}`;
   const inp=$('ans');setTimeout(()=>inp.focus(),50);inp.addEventListener('focus',kbFit);
   $('f').onsubmit=e=>{e.preventDefault();if(!timer)return;const r=judge(inp.value,q);
     if(r.ok){stopClock();answered(r.ok);return}
-    const fb=$('fb'),sg=r.bad?suggest(inp.value,q):null;
+    const fb=$('fb'),sg=r.bad&&q.k!=='sbteam'?suggest(inp.value,q):null;
     if(sg){fb.className='fb dym';fb.innerHTML=`Did you mean <b>${esc(D.names[sg.i])}</b>? <button type="button" class="btn sm" id="dymYes">Yes</button>`;
       $('dymYes').onclick=()=>{if(!timer)return;stopClock();answered(sg)};inp.select();return}  // the clock keeps running while the question is up
     fb.textContent=r.msg;fb.className='fb'+(r.bad?' bad':'');inp.select()};

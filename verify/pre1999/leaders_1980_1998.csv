@@ -1,0 +1,79 @@
+season,stat,player,team,value,source_1,source_2,roster_team,roster_name,birth_date,gsis_id,name_in_game_list
+1980,rushing_yards,Earl Campbell,Houston Oilers,1934,Wikipedia,statscrew,HOU,Earl Campbell,1955-03-29,,yes
+1981,rushing_yards,George Rogers,New Orleans Saints,1674,Wikipedia,statscrew,NO,George Rogers,1958-12-08,,yes
+1982,rushing_yards,Freeman McNeil,New York Jets,786,Wikipedia,statscrew,NYJ,Freeman McNeil,1959-04-22,00-0011035,yes
+1983,rushing_yards,Eric Dickerson,Los Angeles Rams,1808,Wikipedia,statscrew,RAM,Eric Dickerson,1960-09-02,00-0004266,yes
+1984,rushing_yards,Eric Dickerson,Los Angeles Rams,2105,Wikipedia,statscrew,RAM,Eric Dickerson,1960-09-02,00-0004266,yes
+1985,rushing_yards,Marcus Allen,Los Angeles Raiders,1759,Wikipedia,statscrew,RAI,Marcus Allen,1960-03-26,00-0000220,yes
+1986,rushing_yards,Eric Dickerson,Los Angeles Rams,1821,Wikipedia,statscrew,RAM,Eric Dickerson,1960-09-02,00-0004266,yes
+1987,rushing_yards,Charles White,Los Angeles Rams,1374,Wikipedia,statscrew,RAM,Charles White,1958-01-22,,yes
+1988,rushing_yards,Eric Dickerson,Indianapolis Colts,1659,Wikipedia,statscrew,IND,Eric Dickerson,1960-09-02,00-0004266,yes
+1989,rushing_yards,Christian Okoye,Kansas City Chiefs,1480,Wikipedia,statscrew,KC,Christian Okoye,1961-08-16,00-0012335,yes
+1990,rushing_yards,Barry Sanders,Detroit Lions,1304,Wikipedia,statscrew,DET,Barry Sanders,1968-07-16,00-0014313,yes
+1991,rushing_yards,Emmitt Smith,Dallas Cowboys,1563,Wikipedia,statscrew,DAL,Emmitt Smith,1969-05-15,00-0015165,yes
+1992,rushing_yards,Emmitt Smith,Dallas Cowboys,1713,Wikipedia,statscrew,DAL,Emmitt Smith,1969-05-15,00-0015165,yes
+1993,rushing_yards,Emmitt Smith,Dallas Cowboys,1486,Wikipedia,statscrew,DAL,Emmitt Smith,1969-05-15,00-0015165,yes
+1994,rushing_yards,Barry Sanders,Detroit Lions,1883,Wikipedia,statscrew,DET,Barry Sanders,1968-07-16,00-0014313,yes
+1995,rushing_yards,Emmitt Smith,Dallas Cowboys,1773,Wikipedia,statscrew,DAL,Emmitt Smith,1969-05-15,00-0015165,yes
+1996,rushing_yards,Barry Sanders,Detroit Lions,1553,Wikipedia,statscrew,DET,Barry Sanders,1968-07-16,00-0014313,yes
+1997,rushing_yards,Barry Sanders,Detroit Lions,2053,Wikipedia,statscrew,DET,Barry Sanders,1968-07-16,00-0014313,yes
+1998,rushing_yards,Terrell Davis,Denver Broncos,2008,Wikipedia,statscrew,DEN,Terrell Davis,1972-10-28,00-0004054,yes
+1980,receiving_yards,John Jefferson,San Diego Chargers,1340,Wikipedia,statscrew,SD,John Jefferson,1956-02-03,,yes
+1981,receiving_yards,Alfred Jenkins,Atlanta Falcons,1358,Wikipedia,statscrew,ATL,Alfred Jenkins,1952-01-25,,yes
+1982,receiving_yards,Wes Chandler,San Diego Chargers,1032,Wikipedia,statscrew,SD,Wes Chandler,1956-08-22,,yes
+1983,receiving_yards,Mike Quick,Philadelphia Eagles,1409,Wikipedia,statscrew,PHI,Mike Quick,1959-05-14,,yes
+1984,receiving_yards,Roy Green,St. Louis Cardinals,1555,Wikipedia,statscrew,STL,Roy Green,1957-06-30,00-0006349,yes
+1985,receiving_yards,Steve Largent,Seattle Seahawks,1287,Wikipedia,statscrew,SEA,Steve Largent,1954-09-28,,yes
+1986,receiving_yards,Jerry Rice,San Francisco 49ers,1570,Wikipedia,statscrew,SF,Jerry Rice,1962-10-13,00-0013639,yes
+1987,receiving_yards,J. T. Smith,St. Louis Cardinals,1117,Wikipedia,statscrew,STL,J.T. Smith,1955-10-29,,yes
+1988,receiving_yards,Henry Ellard,Los Angeles Rams,1414,Wikipedia,statscrew,RAM,Henry Ellard,1961-07-21,00-0004830,yes
+1989,receiving_yards,Jerry Rice,San Francisco 49ers,1483,Wikipedia,statscrew,SF,Jerry Rice,1962-10-13,00-0013639,yes
+1990,receiving_yards,Jerry Rice,San Francisco 49ers,1502,Wikipedia,statscrew,SF,Jerry Rice,1962-10-13,00-0013639,yes
+1991,receiving_yards,Michael Irvin,Dallas Cowboys,1523,Wikipedia,statscrew,DAL,Michael Irvin,1966-03-05,00-0008044,yes
+1992,receiving_yards,Sterling Sharpe,Green Bay Packers,1461,Wikipedia,statscrew,GB,Sterling Sharpe,1965-04-06,00-0014723,yes
+1993,receiving_yards,Jerry Rice,San Francisco 49ers,1503,Wikipedia,statscrew,SF,Jerry Rice,1962-10-13,00-0013639,yes
+1994,receiving_yards,Jerry Rice,San Francisco 49ers,1499,Wikipedia,statscrew,SF,Jerry Rice,1962-10-13,00-0013639,yes
+1995,receiving_yards,Jerry Rice,San Francisco 49ers,1848,Wikipedia,statscrew,SF,Jerry Rice,1962-10-13,00-0013639,yes
+1996,receiving_yards,Isaac Bruce,St. Louis Rams,1338,Wikipedia,statscrew,STL,Isaac Bruce,1972-11-10,00-0002099,yes
+1997,receiving_yards,Rob Moore,Arizona Cardinals,1584,Wikipedia,statscrew,ARI,Rob Moore,1968-09-27,00-0011601,yes
+1998,receiving_yards,Antonio Freeman,Green Bay Packers,1424,Wikipedia,statscrew,GB,Antonio Freeman,1972-05-27,00-0005562,yes
+1980,interceptions,Lester Hayes,Oakland Raiders,13,Wikipedia,statscrew,OAK,Lester Hayes,1955-01-22,,yes
+1981,interceptions,Everson Walls,Dallas Cowboys,11,Wikipedia,statscrew,DAL,Everson Walls,1959-12-28,00-0017104,yes
+1982,interceptions,Everson Walls,Dallas Cowboys,7,Wikipedia,statscrew,DAL,Everson Walls,1959-12-28,00-0017104,yes
+1983,interceptions,Mark Murphy,Washington Redskins,9,Wikipedia,statscrew,WAS,Mark Murphy,1955-07-13,,yes
+1984,interceptions,Kenny Easley,Seattle Seahawks,10,Wikipedia,statscrew,SEA,Kenny Easley,1959-01-15,,yes
+1985,interceptions,Everson Walls,Dallas Cowboys,9,Wikipedia,statscrew,DAL,Everson Walls,1959-12-28,00-0017104,yes
+1986,interceptions,Ronnie Lott,San Francisco 49ers,10,Wikipedia,statscrew,SF,Ronnie Lott,1959-05-08,00-0010088,yes
+1987,interceptions,Barry Wilburn,Washington Redskins,9,Wikipedia,statscrew,WAS,Barry Wilburn,1963-12-09,00-0017652,yes
+1988,interceptions,Scott Case,Atlanta Falcons,10,Wikipedia,statscrew,ATL,Scott Case,1962-05-17,00-0002786,yes
+1989,interceptions,Felix Wright,Cleveland Browns,9,Wikipedia,statscrew,CLE,Felix Wright,1959-06-22,00-0018296,yes
+1990,interceptions,Mark Carrier,Chicago Bears,10,Wikipedia,statscrew,CHI,Mark Carrier,1968-04-28,00-0002688,yes
+1991,interceptions,Ronnie Lott,Los Angeles Raiders,8,Wikipedia,statscrew,RAI,Ronnie Lott,1959-05-08,00-0010088,yes
+1992,interceptions,Henry Jones,Buffalo Bills,8,Wikipedia,statscrew,BUF,Henry Jones,1967-12-29,00-0008761,yes
+1992,interceptions,Audray McMillian,Minnesota Vikings,8,Wikipedia,statscrew,MIN,Audray McMillian,1962-08-13,00-0011011,yes
+1993,interceptions,Nate Odomes,Buffalo Bills,9,Wikipedia,statscrew,BUF,Nate Odomes,1965-08-25,00-0012311,yes
+1993,interceptions,Eugene Robinson,Seattle Seahawks,9,Wikipedia,statscrew,SEA,Eugene Robinson,1963-05-28,00-0013860,yes
+1994,interceptions,Eric Turner,Cleveland Browns,9,Wikipedia,statscrew,CLE,Eric Turner,1968-09-20,00-0016710,yes
+1994,interceptions,Aeneas Williams,Arizona Cardinals,9,Wikipedia,statscrew,ARI,Aeneas Williams,1968-01-29,00-0017710,yes
+1995,interceptions,Orlando Thomas,Minnesota Vikings,9,Wikipedia,statscrew,MIN,Orlando Thomas,1972-10-21,00-0016307,yes
+1996,interceptions,Tyrone Braxton,Denver Broncos,9,Wikipedia,statscrew,DEN,Tyrone Braxton,1964-12-17,00-0001713,yes
+1996,interceptions,Keith Lyle,St. Louis Rams,9,Wikipedia,statscrew,STL,Keith Lyle,1972-04-17,00-0010174,yes
+1997,interceptions,Ryan McNeil,St. Louis Rams,9,Wikipedia,statscrew,STL,Ryan McNeil,1970-10-04,00-0011038,yes
+1998,interceptions,Ty Law,New England Patriots,9,Wikipedia,statscrew,NE,Ty Law,1974-02-10,00-0009687,yes
+1982,sacks,Doug Martin,Minnesota Vikings,11.5,Wikipedia,statscrew,MIN,Doug Martin,1957-05-22,,yes
+1983,sacks,Mark Gastineau,New York Jets,19,Wikipedia,statscrew,NYJ,Mark Gastineau,1956-11-20,,yes
+1984,sacks,Mark Gastineau,New York Jets,22,Wikipedia,statscrew,NYJ,Mark Gastineau,1956-11-20,,yes
+1985,sacks,Richard Dent,Chicago Bears,17,Wikipedia,statscrew,CHI,Richard Dent,1960-12-13,00-0004205,yes
+1986,sacks,Lawrence Taylor,New York Giants,20.5,Wikipedia,statscrew,NYG,Lawrence Taylor,1959-02-04,00-0016128,yes
+1987,sacks,Reggie White,Philadelphia Eagles,21,Wikipedia,statscrew,PHI,Reggie White,1961-12-19,00-0017567,yes
+1988,sacks,Reggie White,Philadelphia Eagles,18,Wikipedia,statscrew,PHI,Reggie White,1961-12-19,00-0017567,yes
+1989,sacks,Chris Doleman,Minnesota Vikings,21,Wikipedia,statscrew,MIN,Chris Doleman,1961-10-16,00-0004396,yes
+1990,sacks,Derrick Thomas,Kansas City Chiefs,20,Wikipedia,statscrew,KC,Derrick Thomas,1967-01-01,00-0016248,yes
+1991,sacks,Pat Swilling,New Orleans Saints,17,Wikipedia,statscrew,NO,Pat Swilling,1964-10-25,00-0015974,yes
+1992,sacks,Clyde Simmons,Philadelphia Eagles,19,Wikipedia,statscrew,PHI,Clyde Simmons,1964-08-04,00-0014894,yes
+1993,sacks,Neil Smith,Kansas City Chiefs,15,Wikipedia,statscrew,KC,Neil Smith,1966-04-10,00-0015267,yes
+1994,sacks,Kevin Greene,Pittsburgh Steelers,14,Wikipedia,statscrew,PIT,Kevin Greene,1962-07-31,00-0006373,yes
+1995,sacks,Bryce Paup,Buffalo Bills,17.5,Wikipedia,statscrew,BUF,Bryce Paup,1968-02-29,00-0012679,yes
+1996,sacks,Kevin Greene,Carolina Panthers,14.5,Wikipedia,statscrew,CAR,Kevin Greene,1962-07-31,00-0006373,yes
+1997,sacks,John Randle,Minnesota Vikings,15.5,Wikipedia,statscrew,MIN,John Randle,1967-12-12,00-0013405,yes
+1998,sacks,Michael Sinclair,Seattle Seahawks,16.5,Wikipedia,statscrew,SEA,Michael Sinclair,1968-01-31,00-0014980,yes

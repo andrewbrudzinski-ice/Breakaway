@@ -745,6 +745,42 @@ for (t, dcd), m in sorted(ros.items()):
     lab = 'Oilers' if t == 'Titans' else t
     when = 'in the 1980s' if dcd == 1980 else 'from 1990 to 1998'
     add(f'Name {an(lab)} {lab} player {when}', 'oros', {pid: len(ys) * qyr(pid) + 1 for pid, ys in m.items()}, team=t, local=(t == 'Lions'), minn=40, cat='era')
+# ---- checked 1980-1998 lists (verify/pre1999: each fact agrees across two free sources) ----
+PRE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'verify', 'pre1999')
+if os.path.isdir(PRE):
+    rd_ = lambda fn: list(csv.DictReader(open(os.path.join(PRE, fn), encoding='utf-8')))
+    opid = lambda g, bd, nm: old_pid({'gsis_id': g or '', 'birth_date': bd or ''}, nm)
+    # Super Bowl winners: anyone who played a game for the winner that season, plus season-roster and injured-reserve players (same rule as 1999 on)
+    sbw = defaultdict(lambda: defaultdict(float)); sball = defaultdict(float)
+    for r in rd_('super_bowl_winning_rosters_1980_1998.csv'):
+        pid = opid(r['gsis_id'], r['birth_date'], r['player'])
+        v = rval(pid) + 1 + f(r['games_statscrew'])
+        sbw[r['super_bowl_team']][pid] += v; sball[pid] += v
+    for t, m in sorted(sbw.items()):
+        add(f'Name a player who won a Super Bowl with the {t} from 1980 to 1998', 'osb', dict(m), team=t, local=False, minn=30, cat='era')
+    add('Name a player on a Super Bowl-winning team from 1980 to 1998', 'osball', dict(sball), cat='era')
+    sbq = defaultdict(float); mvp = defaultdict(float); sbc_ = defaultdict(float)
+    for r in rd_('super_bowls_1980_1998.csv'):
+        for side, w in (('winning', 2), ('losing', 1)):
+            pid = opid(r[side + '_qb_gsis_id'], r[side + '_qb_birth_date'], r[side + '_qb_roster_name']); sbq[pid] += rval(pid) + w
+        pid = opid(r['mvp_gsis_id'], r['mvp_birth_date'], r['mvp_roster_name']); mvp[pid] += rval(pid) + 1
+        c = r['winning_coach']
+        if c not in cid:
+            key = 'C:' + c; names[key] = c; seasons.setdefault(key, []); extra_fame[key] += 150; cid[c] = key
+        sbc_[cid[c]] += 1
+    add('Name a quarterback who started a Super Bowl from 1980 to 1998', 'osbqb', dict(sbq), minn=15, cat='era')
+    add('Name a Super Bowl MVP from 1980 to 1998', 'osbmvp', dict(mvp), minn=12, cat='era')
+    add('Name a head coach who won a Super Bowl from 1980 to 1998', 'osbhc', dict(sbc_), minn=10, cat='era')
+    led = defaultdict(lambda: defaultdict(float))
+    for r in rd_('leaders_1980_1998.csv'):
+        pid = opid(r['gsis_id'], r['birth_date'], r['roster_name']); led[r['stat']][pid] += f(r['value']) + rval(pid)
+    for st, lab in (('rushing_yards', 'rushing yards'), ('receiving_yards', 'receiving yards'), ('interceptions', 'interceptions')):
+        add(f'Name a player who led the NFL in {lab} in a season from 1980 to 1998', 'olead', dict(led[st]), minn=10, cat='era')
+    add('Name a player who led the NFL in sacks in a season from 1982 to 1998', 'olead', dict(led['sacks']), minn=10, cat='era')
+    p4 = defaultdict(float)
+    for r in rd_('passing_4000_1980_1998.csv'):
+        pid = opid(r['gsis_id'], r['birth_date'], r['roster_name']); p4[pid] += f(r['passing_yards'])
+    add('Name a quarterback with a 4,000-yard passing season from 1980 to 1998', 'op4k', dict(p4), minn=15, cat='era')
 
 # ================= more all-era questions =================
 # jersey numbers (season rosters 1999 on, players who appeared in a game)
@@ -997,12 +1033,35 @@ for pid in seasons:
 for c, m in sorted(col.items()):
     if len(m) >= 45:
         add(f'Name a pro player who went to college at {c}', 'col', m, local=c in ('Michigan', 'Michigan State'), cat='col')
+# teams that won a Super Bowl, 1980 through last season (1980-98 from verify/pre1999, checked twice; 1999 on from the schedule file,
+# checked against ESPN's list on Dec 23). All 32 teams go in the names list, so a team that never won reads "No gain", not a typo.
+FULL = {'Cardinals': 'Arizona Cardinals', 'Falcons': 'Atlanta Falcons', 'Ravens': 'Baltimore Ravens', 'Bills': 'Buffalo Bills', 'Panthers': 'Carolina Panthers',
+        'Bears': 'Chicago Bears', 'Bengals': 'Cincinnati Bengals', 'Browns': 'Cleveland Browns', 'Cowboys': 'Dallas Cowboys', 'Broncos': 'Denver Broncos',
+        'Lions': 'Detroit Lions', 'Packers': 'Green Bay Packers', 'Texans': 'Houston Texans', 'Colts': 'Indianapolis Colts', 'Jaguars': 'Jacksonville Jaguars',
+        'Chiefs': 'Kansas City Chiefs', 'Raiders': 'Las Vegas Raiders', 'Chargers': 'Los Angeles Chargers', 'Rams': 'Los Angeles Rams', 'Dolphins': 'Miami Dolphins',
+        'Vikings': 'Minnesota Vikings', 'Patriots': 'New England Patriots', 'Saints': 'New Orleans Saints', 'Giants': 'New York Giants', 'Jets': 'New York Jets',
+        'Eagles': 'Philadelphia Eagles', 'Steelers': 'Pittsburgh Steelers', '49ers': 'San Francisco 49ers', 'Seahawks': 'Seattle Seahawks',
+        'Buccaneers': 'Tampa Bay Buccaneers', 'Titans': 'Tennessee Titans', 'Washington': 'Washington Commanders'}
+sbwins = Counter()
+PRE_SB = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'verify', 'pre1999', 'super_bowls_1980_1998.csv')
+if os.path.exists(PRE_SB):
+    for r in csv.DictReader(open(PRE_SB, encoding='utf-8')):
+        nick = r['winner'].split()[-1]; nick = 'Washington' if nick in ('Redskins', 'Washington') else nick
+        if nick in FULL: sbwins[nick] += 1
+    for r in csv.DictReader(open(f'{DL}/sched.csv', encoding='utf-8')):
+        if r['game_type'] == 'SB' and r['home_score'] not in ('', 'NA') and int(r['season']) >= 1999:
+            w = r['home_team'] if int(r['home_score']) > int(r['away_score']) else r['away_team']
+            if TEAM.get(w): sbwins[TEAM[w]] += 1
+    tkey = {}
+    for nick, full in FULL.items():
+        k = 'T:' + nick; names[k] = full; seasons.setdefault(k, []); extra_fame[k] += 3000 + 1500 * sbwins[nick]; tkey[nick] = k
+    add('Name a team that won a Super Bowl (1980 on)', 'sbteam', {tkey[n]: w for n, w in sbwins.items()}, minn=12, cat='more')
 compute_fame()
 pids = sorted(seasons, key=lambda p: -fame[p])
 idx = {p: i for i, p in enumerate(pids)}
 keep_ids = set()
 if SCHED and os.path.exists(SCHED):
-    try: keep_ids = {i for k, v in json.load(open(SCHED)).items() if int(k) <= (TODAY - date(2026, 12, 21)).days + 1 for i in v}  # days already played keep theirs
+    try: keep_ids = {i for k, v in json.load(open(SCHED)).items() if int(k) <= (TODAY - date(2026, 12, 21)).days + 3 for i in v}  # days already played, today and the next two keep theirs
     except Exception: pass
 qs = []
 SUBJ_TOP = {'ctdto': 700}  # a connection question is only fair when the player it names is well known
