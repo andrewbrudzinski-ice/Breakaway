@@ -193,14 +193,27 @@ const ALIAS={'megatron':'Calvin Johnson','beast mode':'Marshawn Lynch','cmc':'Ch
   'matty ice':'Matt Ryan','hollywood brown':'Marquise Brown','ahmad gardner':'Sauce Gardner','michael vick':'Mike Vick','mjd':'Maurice Jones-Drew',
   'arsb':'Amon-Ra St. Brown','sun god':'Amon-Ra St. Brown','obj':'Odell Beckham Jr.','tj watt':'T.J. Watt','jj watt':'J.J. Watt',
   'joe cool':'Joe Montana','ed reed':'Ed Reed','hines':'Hines Ward','djax':'DeSean Jackson','larry fitz':'Larry Fitzgerald','fitz':'Larry Fitzgerald',
-  'tyreek':'Tyreek Hill','cheetah':'Tyreek Hill','kamara':'Alvin Kamara','prime time':'Deion Sanders','primetime':'Deion Sanders','shady mccoy':'LeSean McCoy','shady':'LeSean McCoy'};
+  'tyreek':'Tyreek Hill','cheetah':'Tyreek Hill','kamara':'Alvin Kamara','prime time':'Deion Sanders','primetime':'Deion Sanders','shady mccoy':'LeSean McCoy','shady':'LeSean McCoy',
+  'rg3':'Robert Griffin III','rgiii':'Robert Griffin III','rg 3':'Robert Griffin III','brax berrios':'Braxton Berrios','tua':'Tua Tagovailoa','ajb':'A.J. Brown',
+  'sauce':'Sauce Gardner','deebo':'Deebo Samuel','zeke':'Ezekiel Elliott'};
+/* short and long first names count as the same player: "Pat Mahomes", "Matt Stafford", "Robert Gronkowski" */
+const NICK=[['pat','patrick'],['matt','matthew','mat'],['mike','michael','mikey'],['rob','robert','bob','bobby','robbie'],['chris','christopher'],
+  ['nick','nicholas','nic'],['tom','thomas','tommy'],['will','william','bill','billy','willie'],['jim','james','jimmy','jamie'],['joe','joseph','joey'],
+  ['dan','daniel','danny'],['dave','david'],['tony','anthony'],['ben','benjamin','benny'],['steve','steven','stephen','stevie'],['jon','jonathan','johnny','john'],
+  ['ken','kenneth','kenny'],['zach','zachary','zack','zak'],['alex','alexander'],['josh','joshua'],['sam','samuel','sammy'],['nate','nathan','nathaniel'],
+  ['andy','andrew','drew'],['tim','timothy','timmy'],['ed','edward','eddie','eddy'],['greg','gregory'],['jake','jacob'],['cam','cameron'],['gabe','gabriel'],
+  ['max','maxwell'],['fred','frederick','freddie'],['ron','ronald','ronnie'],['don','donald','donnie'],['rick','richard','rich','ricky','dick'],
+  ['charlie','charles','chuck'],['larry','lawrence'],['jeff','jeffrey','jeffery'],['ray','raymond'],['vince','vincent'],['jerry','gerald'],['terry','terrence','terrance'],
+  ['kris','kristopher'],['brax','braxton'],['mo','maurice'],['marv','marvin'],['al','albert','alan','allen']];
+const NICKOF=new Map();for(const g of NICK)for(const a of g)NICKOF.set(a,[...(NICKOF.get(a)||[]),...g.filter(b=>b!==a)]);
+function nickTries(n){const t=n.split(' ');if(t.length<2)return[];return(NICKOF.get(t[0])||[]).map(a=>[a,...t.slice(1)].join(' '))}
 
 /* ---------- helpers ---------- */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SUF=new Set(['jr','sr','ii','iii','iv']);
 function norm(s){
-  s=String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.'’`]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+  s=String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.'’`]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\bsaint /g,'st ');
   const out=[];let run='';
   for(const w of s.split(' ')){ if(!w)continue;
     if(SUF.has(w)&&out.length+(run?1:0)>0)continue;
@@ -264,7 +277,8 @@ function bestIn(q,ids){let b=null;for(const i of ids){const r=q.rank.get(i);if(r
 function judge(input,q){
   let n=norm(input);if(!n)return{msg:'Type a player name.'};
   if(ALIAS[n])n=norm(ALIAS[n]);
-  const ex=byName.get(n);
+  let ex=byName.get(n);
+  if(!ex)for(const n2 of nickTries(n)){const e2=byName.get(n2);if(e2){const b=bestIn(q,e2);if(b)return{ok:b};ex=ex||e2}}
   if(ex){const b=bestIn(q,ex);return b?{ok:b}:{msg:'No gain. Try another.',bad:1}}
   const ln=lastIdx.get(n);
   if(ln){const inQ=ln.filter(i=>q.rank.has(i));

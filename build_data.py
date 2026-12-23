@@ -291,6 +291,27 @@ for r in csv.DictReader(open(f'{DL}/weekly_all.csv', encoding='utf-8')):
              wyd=f(r['receiving_yards']), wtd=f(r['receiving_tds']), sk=f(r['def_sacks']), di=f(r['def_interceptions']), fg=f(r['fg_made']))
     if d['pyd'] >= 250 or d['ryd'] >= 90 or d['wyd'] >= 90 or d['ptd'] >= 4 or d['rtd'] >= 2 or d['wtd'] >= 2 or d['sk'] >= 2 or d['di'] >= 2 or d['fg'] >= 4 or d['rec'] >= 10:
         gfeat[pid].append(d)
+# a season on injured reserve still counts as being on the team (a drafted rookie who spent his first year on IR was still a Patriot)
+statyears = {pid: {s_['y'] for s_ in ss} for pid, ss in seasons.items() if ss}
+onteam = defaultdict(set, {k: set(v) for k, v in teamset.items()})
+ir_added = 0
+for y in range(1999, CUR + 1):
+    fp = f'{DL}/roster_{y}.csv'
+    if not os.path.exists(fp): continue
+    for r in csv.DictReader(open(fp, encoding='utf-8')):
+        g = r['gsis_id']; t = TEAM.get(r['team'])
+        if r['status'] != 'RES' or not t or g not in statyears or not statyears[g] & {y - 1, y, y + 1}: continue
+        if t not in onteam[g] or g not in tseason[(t, y)]: ir_added += 1
+        onteam[g].add(t); tseason[(t, y)].add(g)
+print('injured reserve seasons added:', ir_added)
+# colleges: every school a player went to counts, under one name
+def colleges(pid):
+    out = []
+    for c in (players.get(pid, {}).get('college_name') or '').split(';'):
+        c = c.strip()
+        c = {'Miami (Fla.)': 'Miami', 'Miami (FL)': 'Miami', 'Miami, O.': 'Miami (Ohio)', 'Miami (OH)': 'Miami (Ohio)'}.get(c, c)
+        if c and c not in out: out.append(c)
+    return out
 G = lambda cond, text, kind, val=lambda s: 1, cat='feat': leagueq(cond, val, text, kind, cat=cat, src=gfeat)
 G(lambda s: s['wyd'] >= 200, 'Name a player with a 200-yard receiving game', 'g200w', lambda s: s['wyd'])
 G(lambda s: s['ryd'] >= 200, 'Name a player with a 200-yard rushing game', 'g200r', lambda s: s['ryd'])
@@ -322,7 +343,7 @@ for div in DIV:
     for i in range(4):
         for j in range(i + 1, 4):
             a_, b_ = div[i], div[j]
-            m = {pid: gval(pid) for pid, ts in teamset.items() if a_ in ts and b_ in ts}
+            m = {pid: gval(pid) for pid, ts in onteam.items() if a_ in ts and b_ in ts}
             add(f'Name a player who played for both the {a_} and the {b_}', 'riv', m, local=('Lions' in (a_, b_)), minn=15, cat='more')
 add('Name a player who played for 6 or more teams', 'tm6', {pid: gval(pid) for pid, ts in teamset.items() if len(ts) >= 6}, cat='feat')
 # ---- careers and size ----
@@ -607,15 +628,15 @@ CP = {'QB': 'quarterback', 'RB': 'running back', 'WR': 'wide receiver', 'TE': 't
 cpos = defaultdict(dict)
 for pid, ss in seasons.items():
     if not ss: continue
-    pr = players.get(pid, {}); c = (pr.get('college_name') or '').split(';')[-1].strip(); g = pr.get('position_group') or ss[0]['pg']
-    if c and g in CP: cpos[(c, g)][pid] = gval(pid)
+    pr = players.get(pid, {}); g = pr.get('position_group') or ss[0]['pg']
+    if g in CP:
+        for c in colleges(pid): cpos[(c, g)][pid] = gval(pid)
 for (c, g), m in sorted(cpos.items()):
     add(f'Name {an(CP[g])} {CP[g]} who went to college at {c} (1999 on)', 'cpos', m, local=c in ('Michigan', 'Michigan State'), minn=15, cat='col')
 # --- team x college (1999 on) ---
 tcol = defaultdict(dict)
-for pid, ts in teamset.items():
-    c = (players.get(pid, {}).get('college_name') or '').split(';')[-1].strip()
-    if c:
+for pid, ts in onteam.items():
+    for c in colleges(pid):
         for t in ts: tcol[(t, c)][pid] = gval(pid)
 for (t, c), m in sorted(tcol.items()):
     add(f'Name a {t} player who went to college at {c} (1999 on)', 'tcol', m, team=t, local=(t == 'Lions' or c in ('Michigan', 'Michigan State')), minn=12, cat='col')
@@ -625,7 +646,7 @@ for i in range(len(TEAMS)):
     for j in range(i + 1, len(TEAMS)):
         a_, b_ = TEAMS[i], TEAMS[j]
         if frozenset((a_, b_)) in divs: continue
-        m = {pid: gval(pid) for pid, ts in teamset.items() if a_ in ts and b_ in ts}
+        m = {pid: gval(pid) for pid, ts in onteam.items() if a_ in ts and b_ in ts}
         add(f'Name a player who played for both the {a_} and the {b_}', 'riv2', m, local=('Lions' in (a_, b_)), minn=35, cat='more')
 # --- big games against each team: rushing and sacks ---
 for t in TEAMS:
@@ -699,8 +720,7 @@ for o, m in sorted(tdby.items(), key=lambda kv: qname(kv[0])):
 # colleges
 col = defaultdict(dict)
 for pid in seasons:
-    c = (players.get(pid, {}).get('college_name') or '').strip()
-    if c: col[c][pid] = sum(s['val'] for s in seasons[pid])
+    for c in colleges(pid): col[c][pid] = sum(s['val'] for s in seasons[pid])
 for c, m in sorted(col.items()):
     if len(m) >= 45:
         add(f'Name a pro player who went to college at {c}', 'col', m, local=c in ('Michigan', 'Michigan State'), cat='col')
