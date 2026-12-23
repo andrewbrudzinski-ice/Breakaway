@@ -183,7 +183,7 @@ const TIERS=[
   {n:'Deep cut',y:10,sq:'🟩',c:'var(--t2)',tc:'#fff'},
   {n:'Rare',y:20,sq:'🟨',c:'var(--t3)'},
   {n:'Breakaway',y:35,sq:'🟪',c:'var(--t4)',tc:'#fff'}];
-const CLOCK=20, POOL=12, START=25, SACK=5;
+const CLOCK=25, POOL=12, START=25, SACK=5;
 const EPOCH=Date.UTC(2026,11,21); // puzzle #1 = Dec 21, 2026 (Eastern)
 // Daily leaderboard backend (Supabase). Empty means the leaderboard is off. See LEADERBOARD.md.
 const LB={url:'',key:''};
@@ -194,7 +194,7 @@ const ALIAS={'megatron':'Calvin Johnson','beast mode':'Marshawn Lynch','cmc':'Ch
   'arsb':'Amon-Ra St. Brown','sun god':'Amon-Ra St. Brown','obj':'Odell Beckham Jr.','tj watt':'T.J. Watt','jj watt':'J.J. Watt',
   'joe cool':'Joe Montana','ed reed':'Ed Reed','hines':'Hines Ward','djax':'DeSean Jackson','larry fitz':'Larry Fitzgerald','fitz':'Larry Fitzgerald',
   'tyreek':'Tyreek Hill','cheetah':'Tyreek Hill','kamara':'Alvin Kamara','prime time':'Deion Sanders','primetime':'Deion Sanders','shady mccoy':'LeSean McCoy','shady':'LeSean McCoy',
-  'rg3':'Robert Griffin III','rgiii':'Robert Griffin III','rg 3':'Robert Griffin III','brax berrios':'Braxton Berrios',
+  'rg3':'Robert Griffin III','rgiii':'Robert Griffin III','rg 3':'Robert Griffin III','brax berrios':'Braxton Berrios','cd lamb':'CeeDee Lamb','ceedee':'CeeDee Lamb',
   'robby anderson':'Robbie Chosen','darius leonard':'Shaquille Leonard','domanick davis':'Domanick Williams','tariq woolen':'Riq Woolen','ziggy ansah':'Ezekiel Ansah','moose johnston':'Daryl Johnston','tua':'Tua Tagovailoa','ajb':'A.J. Brown',
   'sauce':'Sauce Gardner','deebo':'Deebo Samuel','zeke':'Ezekiel Elliott'};
 /* short and long first names count as the same player: "Pat Mahomes", "Matt Stafford", "Robert Gronkowski" */
@@ -277,7 +277,9 @@ function pickDay(n){ // practice drives and any day missing from the schedule: s
 /* ---------- answer matching ---------- */
 function bestIn(q,ids){let b=null;for(const i of ids){const r=q.rank.get(i);if(r!==undefined&&(b===null||r<b.r))b={i,r}}return b}
 /* first name close enough to count: the same, or a short form (Pat/Patrick, Mitch/Mitchell, Stevie/Steve) */
-function firstClose(a,b){return a===b||(NICKOF.get(a)||[]).includes(b)}
+/* the consonants of a first name, so spellings like Jamal/Jamaal, Karim/Kareem, Stephon/Stefon and Jalen/Jaylen agree */
+const skel=w=>w[0]+w.slice(1).replace(/ph/g,'f').replace(/[aeiouy]/g,'').replace(/(.)\1+/g,'$1');
+function firstClose(a,b){return a===b||(NICKOF.get(a)||[]).includes(b)||(a.length>=4&&b.length>=4&&a[0]===b[0]&&skel(a)===skel(b))}
 /* typed name could mean this answer: last names match and first names are close, or every typed word is in the answer's name in order (Josh Allen -> Josh Hines-Allen) */
 function couldBe(t,a){
   if(t.length<2||a.length<2)return false;
