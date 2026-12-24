@@ -124,7 +124,10 @@ else
   if [ "$MO" -ge 9 ] || [ "$MO" -le 2 ]; then echo "STOP: this season's weekly rosters didn't download. Keeping yesterday's site."; exit 1; fi
 fi
 # this season's touchdowns by kind (returns, blocked kicks, kick-coverage recoveries); past seasons are in verify/td_kinds.csv
-python3 -I "$HERE/verify/tds_pbp.py" "$CUR" "$W/td_kinds_cur.csv" || { echo "no touchdown kinds for $CUR, using the season file's special-teams TDs"; rm -f "$W/td_kinds_cur.csv"; }
+python3 -I "$HERE/verify/tds_pbp.py" "$CUR" "$W/td_kinds_cur.csv" || {
+  MO=$(TZ=America/Detroit date +%-m)
+  if [ "$MO" -ge 9 ] || [ "$MO" -le 2 ]; then echo "STOP: this season's touchdown kinds didn't download, so return and defensive TD answers would change. Keeping yesterday's site."; exit 1; fi
+  echo "no touchdown kinds for $CUR, using the season file's special-teams TDs"; rm -f "$W/td_kinds_cur.csv"; }
 cp "$HERE/schedule.json" "$W/schedule.json" 2>/dev/null || true
 cp "$HERE/state.json" "$W/state.json" 2>/dev/null || true   # ids already shown in practice, and every renamed question id
 # the repo is the public copy: when this run works from the project folder, take tomorrow's and the next day's drives from the

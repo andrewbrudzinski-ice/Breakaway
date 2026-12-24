@@ -3,7 +3,8 @@
 #        blk (blocked kick recovered for a TD), cov (kick-coverage or muff recovery by the kicking team), ofr (offense recovers its own fumble)
 import csv, gzip, io, sys, urllib.request, os, ssl
 Y = int(sys.argv[1]); OUT = sys.argv[2]
-ctx = ssl.create_default_context(cafile=os.environ.get('SSL_CERT_FILE') or os.environ.get('REQUESTS_CA_BUNDLE') or os.path.expanduser('~/.ccr/ca-bundle.crt'))
+_ca = [c for c in (os.environ.get('SSL_CERT_FILE'), os.environ.get('REQUESTS_CA_BUNDLE'), os.path.expanduser('~/.ccr/ca-bundle.crt')) if c and os.path.exists(c)]
+ctx = ssl.create_default_context(cafile=_ca[0] if _ca else None)   # the system's certificates where no bundle file is set (GitHub's computers)
 url = f'https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_{Y}.csv.gz'
 rows = []
 with urllib.request.urlopen(url, context=ctx) as r:
