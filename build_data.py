@@ -1907,7 +1907,7 @@ if SITE:
         pool = [q for q in qs if fit(q) and q['id'] not in on_sched and q['k'] not in RETIRED]; rnd.shuffle(pool); pool.sort(key=lambda q: q['id'] not in SHOWN)
         if len(pool) >= 13:
             dump({'k': k, 'b': BID, 'name': name, 'qs': pool[:40]}, f'{SITE}/packs/{k}.json'); packs.append({'k': k, 'name': name, 'n': min(40, len(pool))})
-    dump({'v': 3, 'b': BID, 'al': genal, 'gen': GEN, 'pin': PIN, 'former': FORM, 'built': TODAY.isoformat(), 'season': CUR, 'src': out['src'], 'alias': ALIAS_ALL, 'questions': len(qs), 'names': len(out['names']),
+    dump({'v': 3, 'b': BID, 'al': dict(sorted(genal.items())), 'gen': dict(sorted(GEN.items())), 'pin': dict(sorted(PIN.items())), 'former': FORM, 'built': TODAY.isoformat(), 'season': CUR, 'src': out['src'], 'alias': ALIAS_ALL, 'questions': len(qs), 'names': len(out['names']),
           'days': sorted(int(k) for k in sched if int(k) <= PUB_TO), 'packs': packs}, f'{SITE}/meta.json')
     print('site files:', sum(1 for k in sched if int(k) <= PUB_TO) + 3 + len(packs), 'packs:', [p_['k'] for p_ in packs])
     SHOWN |= {q['id'] for q in pack[:300]}
