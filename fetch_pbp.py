@@ -16,7 +16,10 @@ with urllib.request.urlopen(url, context=ctx) as r:
                 c[(kind, qb, pid)] += 1; nm[pid] = pname or nm.get(pid, '')
         if row.get('complete_pass') == '1':
             hit('rec', row.get('receiver_player_id'), row.get('receiver_player_name'))
-            if row.get('pass_touchdown') == '1': hit('td', row.get('receiver_player_id'), row.get('receiver_player_name'))
+            if row.get('pass_touchdown') == '1':  # a catch-and-lateral touchdown belongs to the man who scored (Petty to Marshall, lateral to Bilal Powell)
+                tdp = row.get('td_player_id') or ''
+                if tdp in ('', 'NA') or tdp == row.get('receiver_player_id'): hit('td', row.get('receiver_player_id'), row.get('receiver_player_name'))
+                else: hit('td', tdp, row.get('td_player_name'))
         if row.get('interception') == '1': hit('int', row.get('interception_player_id'), row.get('interception_player_name'))
         if row.get('sack') == '1':
             hit('sack', row.get('sack_player_id'), row.get('sack_player_name'))

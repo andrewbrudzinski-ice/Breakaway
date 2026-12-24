@@ -281,10 +281,12 @@ async function loadDay(n){ // the day's 13 questions, in order: 12 plays + the e
   if(!idx){await loadPractice();idx=pickDay(n)}
   D.days.set(n,idx);return idx}
 let practiceP=null;
-function loadPractice(){if(!D.split)return Promise.resolve();return practiceP||(practiceP=getJSON('practice.json').then(j=>{addQs(j.qs)}))}
-function pickDay(n){ // practice drives and any day missing from the schedule: same mix as the build
-  const c={};for(const k of CATS)c[k]=shuffle([...D.cat[k]],n*31+k.length*7);
-  const used=new Set(),all=shuffle(D.qs.map((q,i)=>i),n*13+5),plays=[];
+let PSET=null; // practice drives use only practice.json's questions, never today's (or any day's)
+function loadPractice(){if(!D.split)return Promise.resolve();return practiceP||(practiceP=getJSON('practice.json').then(j=>{PSET=new Set(addQs(j.qs))}))}
+function pickDay(n,only){ // practice drives and any day missing from the schedule: same mix as the build
+  const ok=i=>!only||only.has(i);
+  const c={};for(const k of CATS)c[k]=shuffle([...D.cat[k]].filter(ok),n*31+k.length*7);
+  const used=new Set(),all=shuffle(D.qs.map((q,i)=>i).filter(ok),n*13+5),plays=[];
   const take=a=>{for(const i of a)if(!used.has(i)){used.add(i);return i}for(const i of all)if(!used.has(i)){used.add(i);return i}};
   for(const [k,m] of MIX)for(let j=0;j<m;j++)plays.push(take(c[k]));
   return [...shuffle(plays,n*7919+1),take(c.lg)]}
@@ -703,7 +705,7 @@ function scrOver(){stopClock();tick();
   ${mode==='daily'?`<div class="stats"><div><b>${st.played}</b><span>Played</span></div><div><b>${st.played?Math.round(100*(st.scored??((st.td||0)+(st.fg||0)))/st.played):0}%</b><span>Scored</span></div><div><b>${st.td||0}</b><span>TDs</span></div><div><b>${st.streak}</b><span>Day streak</span></div></div><p class="note" id="next"></p>`:''}
   ${mode==='daily'&&LB.url?`<h3 class="q" style="margin:18px 0 6px;font-size:20px">Today's leaderboard</h3><div id="lb"></div>`:''}
   <h3 class="q" style="margin:16px 0 0;font-size:20px">The drive</h3><ul class="drive">${rows}</ul>
-  <h3 class="q" style="margin:16px 0 4px;font-size:20px">Rarest answers</h3><p class="note">Every question from today's drive, with the deepest answers that would have gone ${TIERS[4].y} yards.</p>${answers}`;
+  <h3 class="q" style="margin:16px 0 4px;font-size:20px">Rarest answers</h3><p class="note">Every question from ${mode==='practice'?'this':mode==='archive'?"that day's":"today's"} drive, with the deepest answers that would have gone ${TIERS[4].y} yards.</p>${answers}`;
   if(mode==='daily'&&LB.url)lbRender();
   $('bShare').onclick=async()=>{const t=shareText();
     try{await navigator.clipboard.writeText(t);$('cfb').textContent='Copied. Paste it in the group chat.'}
@@ -814,7 +816,7 @@ async function startDaily(){mode='daily';const n=dayNo();Q=await loadDay(n);S=DB
   render()}
 async function startPractice(pack){const n=100000+Math.floor(Math.random()*900000);let q,name='';
   if(pack&&D.split){const j=await getJSON(`packs/${pack}.json`);q=shuffle(addQs(j.qs),n).slice(0,POOL+1);name=j.name}
-  else{await loadPractice();q=pickDay(n)}
+  else{await loadPractice();q=pickDay(n,PSET&&PSET.size>=20?PSET:null)}
   mode='practice';A.x=null;S=newGame(n);S.pack=name;S.pk=pack;Q=q;S.st='play';render()}
 async function startArchive(n){Q=await loadDay(n);mode='archive';A.x=null;S=DB.arch[n]||DB.games[n]||(DB.arch[n]=newGame(n));render()}
 async function load(){
