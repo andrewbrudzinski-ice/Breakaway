@@ -1612,7 +1612,11 @@ if SCHED and os.path.exists(SCHED):
     except Exception:
         if os.path.exists(SCHED) or not os.environ.get('BREAKAWAY_FIRST_BUILD'): print('STOP: schedule.json is missing or unreadable:', SCHED); sys.exit(6)
         old = {}
-H = lambda *a: int(hashlib.md5('|'.join(map(str, a)).encode()).hexdigest()[:8], 16)
+# BREAKAWAY_SEED (a secret in the repo's settings, once Andrew adds it before launch) mixes into the planner, so nobody can work out
+# future drives by running this public build. Without it the plan is exactly what it was. Days already saved never change either way.
+SEED_ = os.environ.get('BREAKAWAY_SEED', '').strip()
+H = (lambda *a: int(hashlib.md5('|'.join(map(str, a)).encode()).hexdigest()[:8], 16)) if not SEED_ else \
+    (lambda *a: int(hashlib.md5((SEED_ + '|' + '|'.join(map(str, a))).encode()).hexdigest()[:8], 16))
 sched = {}
 # a question whose wording changed keeps its place on locked days (e.g. "(1999 on)" became "(1980 on)")
 canon = lambda i: re.sub(r'-?(19|20)\d\d-on|-?since-(1980|1999)|-?in-(1980|1999)-or-later', '', i.replace('-went-to-college-at-', '-went-to-').replace(':name-an-', ':name-a-'))[:60]

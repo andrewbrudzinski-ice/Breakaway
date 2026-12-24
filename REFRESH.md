@@ -74,3 +74,14 @@ When the Claude routine works from the project folder, `refresh.sh` takes tomorr
 ## Sharing once hosted (added Dec 24)
 
 Put the public address in `site_url.txt` (one line, `https://...`). The next refresh then adds the link to shared results and turns on the preview tags (`og:url`, `og:image` = `og.png`, 1200x630). Without the file there is no link and no preview picture tag, so nothing points at a dead address. `icon-180.png` is the iPhone home screen icon; `icon-192.png` and `icon-512.png` are the app icons in `manifest.json`.
+
+## Launch-day steps for spoilers (Andrew's pick, Dec 24: "Right before launch")
+
+Old commits from before Dec 24 hold the drives for days 7 to 64 (through Feb 22, 2027) with their answers. They stop mattering once those days are planned again with a secret seed, which also stops anyone working out later drives by running this public build.
+
+1. In the repo on GitHub: Settings, Secrets and variables, Actions, New repository secret. Name it `HC_SEED` and give it any long random value (for example 40 random letters and digits). Keep it nowhere else.
+2. Actions tab, Nightly refresh, Run workflow. The job reads the secret as `BREAKAWAY_SEED`.
+
+That's all. Today and the next two days stay as they are; every later day is planned with the seed, so none of them matches what the old commits show. Without the secret the build plans exactly as it does now.
+
+After that, the Claude routine (which has no seed) may plan the day after tomorrow differently on the House Call page for a night; the next run takes the repo's version, so the repo and any hosted site are the copy players see.

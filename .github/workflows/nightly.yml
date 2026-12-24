@@ -29,6 +29,8 @@ jobs:
           restore-keys: hc-cache-
       - name: Build
         run: bash refresh.sh
+        env:
+          BREAKAWAY_SEED: ${{ secrets.HC_SEED }}   # empty until the HC_SEED secret is added before launch; the build then works as before
       - name: Save to the repo
         run: |
           git config user.name "House Call nightly"
