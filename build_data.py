@@ -266,7 +266,8 @@ for y_, rd_, tm_, nm_, ps_, pf_, hof_, pb_ in SUPP:
     if pf_ in have_pfr and pf_: continue
     g_ = (pfr_row.get(pf_) or {}).get('gsis_id', '')
     if pf_.startswith('00-'): g_, pf_ = pf_, ''   # an id from the old rosters, so the pick and the roster rows are one person
-    draft.append({k_: '' for k_ in draft[0]} | dict(season=str(y_), round=str(rd_), pick='0', team=tm_, gsis_id=g_, pfr_player_id=pf_, pfr_player_name=nm_,
+    to_ = (players.get(g_, {}).get('last_season') or '').split('.')[0]   # a 'to' year spreads his career value over his seasons (Kosar isn't worth a career a season)
+    draft.append({k_: '' for k_ in draft[0]} | dict(season=str(y_), round=str(rd_), pick='0', team=tm_, gsis_id=g_, pfr_player_id=pf_, pfr_player_name=nm_, to=to_,
                                                     hof=hof_, position=ps_, probowls=str(pb_), allpro='0', college='', supp='1') | SUPP_X.get(pf_, {}))
 dp = {}; dps = defaultdict(list)
 for r in draft:
@@ -276,6 +277,20 @@ for r in draft:
     yr = int(r['season']); pk = int(r['pick']) if r['pick'].isdigit() else 300
     if yr >= CUR - 2: extra_fame[pid] += max(0, 260 - pk) * 1.5
     extra_fame[pid] += f(r['probowls'])*150 + f(r['allpro'])*300 + (2000 if r['hof'] == 'TRUE' else 0) + f(r['car_av'])*4
+# undrafted stars: the draft file is where honors come from, so these men had none (twenty-agent audit; Pro Bowls per PFR and Wikipedia)
+UNDRAFTED_HONORS = [('Kurt Warner', 4, True), ('Warren Moon', 9, True), ('Tony Romo', 4, False), ('Antonio Gates', 8, True), ('Jeff Saturday', 6, False),
+    ('Brian Waters', 6, False), ('Jason Peters', 9, False), ('James Harrison', 5, False), ('Wes Welker', 5, False), ('Cameron Wake', 5, False),
+    ('London Fletcher', 4, False), ('Arian Foster', 4, False), ('Priest Holmes', 3, False), ('Adam Vinatieri', 3, False), ('Rod Smith', 3, False),
+    ('Chris Harris Jr.', 4, False), ('John Randle', 7, True), ('Sam Mills', 5, True), ('Nate Newton', 6, False)]
+_und = {r['display_name']: g for g, r in players.items() if not r.get('draft_number') and not r.get('draft_round')}
+UND_CAV = {}
+for nm_, pb_, hof_ in UNDRAFTED_HONORS:
+    g_ = _und.get(nm_) or next((g for g, r in players.items() if r['display_name'] == nm_), None)
+    if not g_: print('undrafted honors: no player', nm_); continue
+    pid_ = person(g_, players[g_].get('pfr_id', ''), nm_)
+    if pid_ in dp: continue   # the draft file already counts his honors
+    extra_fame[pid_] += pb_ * 150 + (2000 if hof_ else 0)
+    UND_CAV[pid_] = pb_ * 12 + (40 if hof_ else 0)   # rough career value from his honors, for the awards order
 post = defaultdict(list)
 for y in range(1999, CUR + 1):
     if not os.path.exists(f'{DL}/post_{y}.csv'): continue
@@ -386,7 +401,7 @@ def qyr(pid):
     r_ = dp.get(pid)
     v = f((r_ or {}).get('car_av', ''))
     if v:
-        n = (int(r_['to']) - int(r_['season']) + 1) if (r_.get('to') or '').isdigit() else 1
+        n = (int(r_['to']) - int(r_['season']) + 1) if (r_.get('to') or '').isdigit() else (max(1, pre_years(pid) or 1) if r_.get('supp') else 1)
         return v / max(1, n)
     r = prow(pid)
     return 5 * POSW.get((r or {}).get('position', ''), 0.8) / 1.3 * draftw(r) / 1.3 if r else 1
@@ -401,7 +416,7 @@ OLD_HOF = {'Joe Montana', 'Bob Griese', 'Dan Fouts', 'Terry Bradshaw', 'Ken Stab
     'Jan Stenerud', 'Ray Guy'}
 old_hof = set()
 for r in players.values():
-    try: ok = r['display_name'] in OLD_HOF and int(r['rookie_season']) < 1984 and int(r['last_season']) >= 1980
+    try: ok = r['display_name'] in OLD_HOF and int(r['rookie_season']) <= 1984 and int(r['last_season']) >= 1980  # <= 1984: Warren Moon came from the CFL in 1984
     except ValueError: ok = False
     if ok: old_hof.add(r['pfr_id'] or r['gsis_id'])
 def compute_fame():
@@ -604,11 +619,21 @@ for pid, rows in dps.items():  # supplemental picks have no career value in the 
     for r in rows:
         if r.get('supp') and not f(r['car_av']):
             v_ = cav(pid) or sum(s_['val'] for s_ in seasons.get(pid, [])) / 40
-            r['car_av'] = str(round(v_ + 8 * f(r['probowls']) + (40 if r['hof'] == 'TRUE' else 0), 1))
+            r['car_av'] = str(round(v_, 1))   # no honors bonus: fame already counts them, and it put Young above Montana
 dval = lambda s: s['av'] + 8*s['pb'] + max(0, 40 - s['pk'])*0.5 + (20 if s['y'] >= CUR - 2 else 0) + 1
 dsrc = {pid: [dict(team=fr(r['team'], int(r['season'])), y=int(r['season']), rd=int(r['round']), pk=int(r['pick']) or (40 if r.get('supp') else 0), pos=r['position'], col=r['college'],
         av=f(r['car_av']), pb=f(r['probowls']), ap=f(r['allpro'])) for r in sorted(rows, key=lambda r: int(r['season'])) if r['round'].isdigit()] for pid, rows in dps.items()}
 dsrc = {k: v for k, v in dsrc.items() if v}
+# Andrew's rule (Dec 24): on "the TEAM drafted who made a Pro Bowl", rarity goes by what he did for that team, so Favre for the
+# Falcons, Elway for the Colts and Eli for the Chargers score as rare. The share is his career value with the team that drafted
+# him (dr_av) over his whole career value (w_av), from Pro Football Reference via nflverse; blank dr_av means he never played for it.
+TSHARE = {}
+for pid_, rows_ in dps.items():
+    for r_ in rows_:
+        if not r_['round'].isdigit(): continue
+        t_ = fr(r_['team'], int(r_['season'])); w_ = f(r_['w_av']); d_ = f(r_['dr_av'])
+        TSHARE[(pid_, t_)] = max(TSHARE.get((pid_, t_), 0), min(1.0, d_ / max(w_, d_)) if max(w_, d_) > 0 else 1.0)
+TEAMSHARE_K = ('tdpb', 'otpb')
 teamq(lambda s: s['rd'] == 1, dval, 'Name a player the {t} drafted in the first round (1980 on)', 'tdr1', minn=15, cat='more', src=dsrc)
 teamq(lambda s: s['rd'] in (2, 3), dval, 'Name a player the {t} drafted in the 2nd or 3rd round (1980 on)', 'tdr23', cat='more', src=dsrc)
 leagueq(lambda s: s['pk'] == 1 and s['rd'] == 1, dval, 'Name a #1 overall draft pick (1980 on)', 'ld1', cat='more', src=dsrc)  # supplemental picks have pick 0
@@ -1071,18 +1096,19 @@ if os.path.isdir(PRE):
 
 # ---- AP awards 1980-2025 (verify/awards: every winner agrees across two free sources; 1986 DROY is Leslie O'Neal only) ----
 AWD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'verify', 'awards', 'ap_awards_1980_2025.csv')
+if not os.path.exists(AWD): print('STOP: awards file missing:', AWD); sys.exit(5)
 if os.path.exists(AWD):
-    aw = defaultdict(lambda: defaultdict(float))
+    aw = defaultdict(lambda: defaultdict(float)); AWROWS = {}
     for r in csv.DictReader(open(AWD, encoding='utf-8')):
         if r['award_code'] == 'droy' and r['season'] == '1986' and 'Offerdahl' in r['player']: continue  # Andrew checked: O'Neal won the AP award, Offerdahl was runner-up
         g = r['gsis_id']
         pid = g if g and g in seasons and seasons[g] else old_pid({'gsis_id': g or '', 'birth_date': r['birth_date'] or ''}, r['roster_name'] or r['player'])
-        aw[r['award_code']][pid] += 1
+        aw[r['award_code']][pid] += 1; AWROWS.setdefault((r['award_code'], pid), []).append(r)
     for code, lab in (('mvp', 'Name a player who won AP MVP (1980 on)'), ('opoy', 'Name an AP Offensive Player of the Year (1980 on)'),
                       ('dpoy', 'Name an AP Defensive Player of the Year (1980 on)'), ('oroy', 'Name an AP Offensive Rookie of the Year (1980 on)'),
                       ('droy', 'Name an AP Defensive Rookie of the Year (1980 on)')):
         m = aw.get(code, {})
-        add(lab, 'awd', {pid: 5 * n + rval(pid) for pid, n in m.items()}, minn=20, cat='more')
+        add(lab, 'awd', {pid: 100 * n + 3 * max(cav(pid), sum(s_['val'] for s_ in seasons.get(pid, [])) / 40, UND_CAV.get(pid, 0)) + (150 if any(int(r_['season']) >= CUR - 2 for r_ in AWROWS.get((code, pid), [])) else 0) for pid, n in m.items()}, minn=20, cat='more')
 
 # ================= more all-era questions =================
 # jersey numbers (season rosters 1999 on, players who appeared in a game)
@@ -1407,7 +1433,7 @@ FULL = {'Cardinals': 'Arizona Cardinals', 'Falcons': 'Atlanta Falcons', 'Ravens'
         'Vikings': 'Minnesota Vikings', 'Patriots': 'New England Patriots', 'Saints': 'New Orleans Saints', 'Giants': 'New York Giants', 'Jets': 'New York Jets',
         'Eagles': 'Philadelphia Eagles', 'Steelers': 'Pittsburgh Steelers', '49ers': 'San Francisco 49ers', 'Seahawks': 'Seattle Seahawks',
         'Buccaneers': 'Tampa Bay Buccaneers', 'Titans': 'Tennessee Titans', 'Washington': 'Washington Commanders'}
-sbwins = Counter()
+sbwins = Counter(); sbrecent = Counter()   # recent titles make a team better known (the Chiefs and Eagles)
 PRE_SB = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'verify', 'pre1999', 'super_bowls_1980_1998.csv')
 if os.path.exists(PRE_SB):
     for r in csv.DictReader(open(PRE_SB, encoding='utf-8')):
@@ -1417,10 +1443,11 @@ if os.path.exists(PRE_SB):
         if r['game_type'] == 'SB' and r['home_score'] not in ('', 'NA') and int(r['season']) >= 1999:
             w = r['home_team'] if int(r['home_score']) > int(r['away_score']) else r['away_team']
             if TEAM.get(w): sbwins[TEAM[w]] += 1
+            if TEAM.get(w) and int(r['season']) >= 2015: sbrecent[TEAM[w]] += 1
     tkey = {}
     for nick, full in FULL.items():
-        k = 'T:' + nick; names[k] = full; seasons.setdefault(k, []); extra_fame[k] += 3000 + 1500 * sbwins[nick]; tkey[nick] = k
-    add('Name a team that won a Super Bowl (1980 on)', 'sbteam', {tkey[n]: w for n, w in sbwins.items()}, minn=12, cat='more')
+        k = 'T:' + nick; names[k] = full; seasons.setdefault(k, []); extra_fame[k] += 3000 + 1500 * sbwins[nick] + 1500 * sbrecent[nick]; tkey[nick] = k
+    add('Name a team that won a Super Bowl (1980 on)', 'sbteam', {tkey[n]: w + 1.5 * sbrecent[n] for n, w in sbwins.items()}, minn=12, cat='more')
 FIXQ = {
     'Name a Lions running back from 1990 to 1998': ([], ['James Jones', 'Scott Lockwood']),  # 1993 camp only / 1992 with the Patriots
     'Name a pro player who went to college at Maryland': (['Kevin Glover|00-0006050', 'Corey Bullock|00-0039242', 'Bruce Campbell|00-0027707'], []),  # played, no stat line
@@ -1453,6 +1480,7 @@ for adds_, _r in FIXQ.values():  # make sure every typed addition has an id befo
     for x_ in adds_:
         nm_, _, g_ = x_.partition('|')
         if g_ and g_ not in names: person(g_, players.get(g_, {}).get('pfr_id', ''), nm_)
+        elif g_ and re.fullmatch(r'[A-Z][a-z]?\.\s?[A-Z][A-Za-z\'-]+', names.get(g_, '')): names[g_] = nm_   # a stub name from a row with none (T.Thomas is Tre Thomas)
 compute_fame()
 pids = sorted(seasons, key=lambda p: -fame[p])
 idx = {p: i for i, p in enumerate(pids)}
@@ -1476,24 +1504,50 @@ print('year labels added:', labeled)
 # a short line under the question that says what counts (ten-agent audit: players shouldn't have to guess the rule)
 ROSTER_K = {'tsn', 'oros', 'otp', 'osb', 'osball', 'sb'}
 GAME_K = {'riv', 'riv2', 'jn', 'jl'}
-def note_for(kind, text, cat):
-    if kind in ROSTER_K: return 'Anyone on the season roster counts, injured reserve included.'
-    if kind in GAME_K: return 'He has to have played in a game.'
-    if kind in ('sb', 'sbrec', 'sbsk', 'sbtd', 'sbptd', 'qsb', 'hcsb'): return 'Super Bowl XXXIV (January 2000) on.'
-    if kind.startswith(('tdr', 'otr', 'colr1', 'ldqb', 'ldwr', 'ldrb', 'ldte', 'oqb', 'otpb', 'tdpb')) or kind in ('ld1',): return 'Supplemental draft picks count.'
-    if kind == 'fn': return 'First name as the player is listed.'
+PLAYOFF_K = {'lrt', 'lst', 'lwrp', 'lrbp', 'lqbtd', 'ldtd', 'xdbtd'}   # 'ever did' questions that take playoff plays
+def note_for(kind, text, cat):  # one line per kind (twenty-agent audit's notes table)
+    yrs_ = [int(x) for x in re.findall(r'\b(19[89]\d|20[0-2]\d)\b', text)]
+    old_ = bool(yrs_) and max(yrs_) <= 1998
+    if kind == 'sbteam': return 'Super Bowl XV (January 1981) on.'
     if kind == 'awd': return 'Associated Press awards for the 1980 to 2025 seasons.'
-    if kind == 'hcp': return 'Seasons from 1999 on.'
+    if kind in ('tsn', 'oros', 'otp') and old_: return "Anyone on the season roster counts."   # the 1980-98 files don't list injured reserve
+    if kind in ('osb', 'osball'): return 'Anyone on the season roster counts, injured reserve included.'
+    if kind in ROSTER_K: return 'Anyone on the season roster counts, injured reserve included.'
+    if kind == 'tcol': return "Anyone on the team's roster from 1999 on counts, injured reserve included."
+    if kind in ('col', 'cpos'): return 'Anyone on an NFL roster from 1999 on counts.'
+    if kind == 'tm6': return 'Only teams he played a game for from 1999 on count.'
+    if kind in GAME_K: return 'He has to have played in a game.'
+    if kind in ('sbrec', 'sbsk', 'sbtd', 'sbptd', 'qsb', 'hcsb'): return 'Super Bowl XXXIV (January 2000) on.'
+    if kind in ('ctd', 'crec', 'csk', 'cint', 'ctdto'): return 'Only games from 1999 on count. Playoff games count too.' if '1999 on' in text else 'Playoff games count too.'
+    if kind.startswith('vs'): return 'Playoff games count too.'
+    if kind == 'tpyd': return "Rushing, receiving or passing yards. Returns don't count."
+    if kind.startswith('gp'): return 'Playoff games only, Super Bowls included.'
+    if kind in ('tgtd', 'tg100', 'tgptd'): return 'Thanksgiving Day games.'
+    if kind.startswith('xm'): return 'Christmas Day games.'
+    if kind in PLAYOFF_K: return 'Playoff games count too.'
+    if kind == 'ltrcur': return 'Any trade in 2026, offseason included.'
+    if kind == 'mcur': return 'Any deal signed in 2026: new deals, extensions and rookie deals.'
+    if kind.startswith('ldy'): return None
     if cat == 'now' or 'this season' in text: return 'This regular season.'
+    if kind.startswith(('tdr', 'otr', 'colr1', 'ldqb', 'ldwr', 'ldrb', 'ldte', 'oqb', 'otpb', 'tdpb', 'ldpb', 'ldap', 'ldlate')): return 'Supplemental draft picks count.' + (' Houston Oilers picks count.' if 'Titans' in text else '')
+    if kind == 'ld1': return 'Regular draft only.'
+    if kind == 'fn': return 'First name as the player is listed.'
+    if kind == 'hcp': return 'Seasons from 1999 on.'
+    if kind.startswith(('ll', 'tll')): return 'Finished seasons only.'
+    if kind == 'y8td': return 'Rushing, receiving and return touchdowns, regular season.'
+    if kind.startswith('rk') or kind in ('nrkc', 'nrkd', 'nrktd'): return 'Rookie means his first season on an NFL roster. Regular season only.'
+    if kind == 'xp48': return 'At least 40 punts. Regular season only.'
     if kind.startswith(('g', 'tg')) and kind not in ('g',): return 'Playoff games count too.'
-    if kind.startswith('k') or kind in ('c15',) or 'since 1999' in text: return 'Only games from 1999 on count.'
-    if kind in ('tqb', 'trb', 'twr', 'tte', 'tsk', 'tint') or kind.startswith(('e', 'tll', 't8', 't1kw', 't3kp')): return 'Regular-season games count.'
+    if kind.startswith('k') or kind in ('c15',) or 'since 1999' in text: return 'Regular-season games from 1999 on.'
+    if kind in ('tqb', 'trb', 'twr', 'tte') or kind.startswith(('eqb', 'erb', 'ewr', 'ete')): return "Regular season only. Position as listed on that season's roster."
+    if kind in ('tsk', 'tint') or kind.startswith(('e', 't8', 't1kw', 't3kp')): return 'Regular season only.'
+    if cat in ('lg', 'season') and kind.startswith(('l', 'x', 'y', 'rk')): return 'Regular season only.'
     return None
 FIX_DONE = Counter()
 def fpid(nm, prefer=None):
     c = [p_ for p_, n_ in names.items() if n_ == nm]
     if prefer: c = [p_ for p_ in c if prefer(p_)] or c
-    return max(c, key=lambda p_: fame.get(p_, 0)) if c else None
+    return max(c, key=lambda p_: (fame.get(p_, 0), p_)) if c else None   # ties broken by id, so every run gives the same answer
 for text, kind, team, local, cat, members, subj in pending:
     base_ = re.sub(r' \((19|20)\d\d on\)$', '', text).replace('the Washington', 'Washington')
     if base_ in FIXQ:
@@ -1511,14 +1565,16 @@ for text, kind, team, local, cat, members, subj in pending:
         byn = defaultdict(list)
         for p_ in members: byn[names.get(p_)].append(p_)
         for nm_, ps in byn.items():
-            for p_ in sorted(ps, key=lambda x: -fame.get(x, 0))[1:]: del members[p_]; FIX_DONE['merged'] += 1
+            for p_ in sorted(ps, key=lambda x: (-fame.get(x, 0), x))[1:]: del members[p_]; FIX_DONE['merged'] += 1
     qid = kind + ':' + re.sub('[^a-z0-9]+', '-', text.replace('the Washington', 'Washington').lower()).strip('-')[:70]
     if subj and idx[subj] >= SUBJ_TOP.get(kind, 1200) and qid not in keep_ids: dropped['obscure subject'] += 1; continue
     vs_ = sorted(members.values()); med_ = vs_[len(vs_) // 2] if vs_ else 0
     lowk = kind in ('tsn', 'oros', 'col', 'tcol', 'cpos', 'osb', 'osball', 'otp')  # roster and college lists, where a lineman has almost no stat value
     sc = {p: (0.35*math.log1p(max(v, 0)) + 0.65*math.log1p(max(fame[p], 0)) - 0.5) if lowk and v < 0.2 * med_ else
              (0.65*math.log1p(max(v, 0)) + 0.35*math.log1p(max(fame[p], 0))) for p, v in members.items()}
-    order = sorted(members, key=lambda p: -sc[p])
+    if kind in TEAMSHARE_K and team:   # what he did for this team, not his whole career
+        sc = {p: 0.65*math.log1p(max(v, 0)*TSHARE.get((p, team), 1.0)) + 0.35*math.log1p(max(fame[p], 0)*TSHARE.get((p, team), 1.0)) for p, v in members.items()}
+    order = sorted(members, key=lambda p: (-sc[p], idx.get(p, 10**9), p))   # deterministic: equal scores ordered by fame rank, then id
     text = text.replace('the Washington', 'Washington')
     qid = kind + ':' + re.sub('[^a-z0-9]+', '-', text.lower()).strip('-')[:70]
     q_ = dict(id=qid, t=text, k=kind, tm=team, l=local, c=cat, a=[idx[p] for p in order])
@@ -1550,9 +1606,12 @@ bycat = defaultdict(list)
 for q in qs:
     if q['k'] not in RETIRED: bycat['loc' if q['l'] else q['c']].append(q['id'])
 old = {}
+if SCHED and not os.path.exists(SCHED) and not os.environ.get('BREAKAWAY_FIRST_BUILD'): print('STOP: no schedule.json, so every locked day would be planned again:', SCHED); sys.exit(6)
 if SCHED and os.path.exists(SCHED):
     try: old = json.load(open(SCHED))
-    except Exception: old = {}
+    except Exception:
+        if os.path.exists(SCHED) or not os.environ.get('BREAKAWAY_FIRST_BUILD'): print('STOP: schedule.json is missing or unreadable:', SCHED); sys.exit(6)
+        old = {}
 H = lambda *a: int(hashlib.md5('|'.join(map(str, a)).encode()).hexdigest()[:8], 16)
 sched = {}
 # a question whose wording changed keeps its place on locked days (e.g. "(1999 on)" became "(1980 on)")
@@ -1622,14 +1681,20 @@ for q in qs:
     a_ = _ans[q['id']]
     if any(len(a_ & b_) >= 0.8 * max(len(a_), len(b_)) for b_ in _shown_sets if abs(len(b_) - len(a_)) <= 0.25 * max(len(a_), 1)): SHOWN.add(q['id'])
 NEWQ = {q['id'] for q in qs if q['k'] in ('awd',)}   # newly added sets that should reach drives soon, not wait behind hundreds of unused questions
+# next season's first game: from 3 days before it, no 'this season' or this-year question is planned, because those change or empty out
+# when the season turns over and a locked day would lose them (twenty-agent audit, season flip)
+_nk = [r['gameday'] for r in csv.DictReader(open(f'{DL}/sched.csv', encoding='utf-8')) if r['season'] == str(CUR + 1) and r['game_type'] == 'REG' and r.get('gameday')]
+NEXT_KICK = datetime.strptime(min(_nk), '%Y-%m-%d').date() if _nk else None
+flip_near = lambda n: bool(NEXT_KICK) and date(2026, 12, 21) + timedelta(days=n - 1) >= NEXT_KICK - timedelta(days=3)
+curdated = lambda i: str(CUR) in qtext.get(i, '')
 def plan_day(n):
     pick, nd, no, nm = [], 0, 0, 0
     for c, k in MIX + [(('lg', 'feat', 'more')[n % 3], 1)]:   # the kick question takes turns: league, feat, more (118 league questions can't fill 2 a day)
         lastnew = max([last.get(j, -999) for j in NEWQ] or [-999])
-        cand = sorted((i for i in bycat[c] if i not in pick and i not in SHOWN and not dupe60(i, n)),
+        cand = sorted((i for i in bycat[c] if i not in pick and i not in SHOWN and not dupe60(i, n) and not (flip_near(n) and (c == 'now' or curdated(i)))),
                       key=lambda i: (n - last.get(i, -999) <= 60, 0 if i in NEWQ and last.get(i, -999) < 0 and n - lastnew >= 6 else 1, last.get(i, -999), H(i, n)))
         if c == 'now':  # no 'this season' question again within 60 days (Andrew's rule); after the unused ones, a recent season's unused question takes the slot
-            alt = [i for i in bycat['season'] if i not in pick and i not in SHOWN and last.get(i, -999) < 0 and (max([int(x) for x in YR.findall(qtext[i])] or [0]) >= CUR - 2)]
+            alt = [i for i in bycat['season'] if i not in pick and i not in SHOWN and last.get(i, -999) < 0 and (max([int(x) for x in YR.findall(qtext[i])] or [0]) >= CUR - 2) and not (flip_near(n) and curdated(i))]
             cand = [i for i in cand if n - last.get(i, -999) > 60] + sorted(alt, key=lambda i: H(i, n))
         for i in cand:
             if k == 0: break
@@ -1666,13 +1731,13 @@ for n in range(max(1, today_n - 1), today_n + 61):
     for i in sched[str(n)]: last[i] = n; lastt[TXT(i)] = (n, i)
 REPLAN = int(os.environ.get('BREAKAWAY_REPLAN_FROM') or 0)  # one-off: re-plan days from this number on (only days nobody has started)
 if REPLAN:
-    for k in [k for k in sched if int(k) >= max(REPLAN, today_n + 1)]: del sched[k]
+    for k in [k for k in sched if int(k) >= max(REPLAN, today_n + 3)]: del sched[k]   # never tomorrow or the day after: those are locked
     last = {}; lastt.clear()   # rebuild both from the kept days, so the first pass's plan can't hide a repeat
     for k in sorted(sched, key=int):
         for i in sched[k]:
             last[i] = int(k)
             if i in qtext: lastt[TXT(i)] = (int(k), i)
-    for n in range(max(REPLAN, today_n + 1), today_n + 61):
+    for n in range(max(REPLAN, today_n + 3), today_n + 61):
         sched[str(n)] = plan_day(n)
         for i in sched[str(n)]: last[i] = n; lastt[TXT(i)] = (n, i)
 if SCHED: json.dump(sched, open(SCHED, 'w'), separators=(',', ':'))
@@ -1697,7 +1762,34 @@ def pnorm(x):  # the page's norm()
         out.append(w)
     if run: out.append(run)
     return ' '.join(out)
+# clean names the files write oddly (twenty-agent audit): "Kenneth Murray, Jr.", "Corey Griffin?"
+for p_ in pids:
+    n_ = names.get(p_, '')
+    c_ = re.sub(r',\s*(Jr\.?|Sr\.?|II|III|IV)$', r' \1', n_).replace('?', '').strip()
+    if c_ != n_: names[p_] = c_
 book = [names[p] for p in pids]; bookn = {pnorm(n) for n in book}; bookset = set(book)
+# generation tags for same-name players, so a typed Jr., II or Sr. picks the right man (Michael Pittman Jr., Marvin Jones Jr., Steve Smith Sr.)
+GEN_FIX = {'00-0036252': 'jr', '00-0013013': 'sr', '00-0029293': 'jr', '00-0008819': 'sr', '00-0020337': 'sr'}
+SUFTAG = {'jr': 'jr', 'jr.': 'jr', 'ii': 'jr', 'iii': 'jr', 'iv': 'jr', 'sr': 'sr', 'sr.': 'sr'}
+def gtag(p_):
+    if p_ in GEN_FIX: return GEN_FIX[p_]
+    for n_ in [names.get(p_, ''), players.get(p_, {}).get('suffix', '')] + sorted(rosternames.get(p_, ())):
+        w_ = (n_.split() or [''])[-1].lower()
+        if w_ in SUFTAG: return SUFTAG[w_]
+    return ''
+GEN = {}
+_grp = defaultdict(list)
+for i_, p_ in enumerate(pids): _grp[pnorm(names[p_])].append((i_, p_))
+for k_, mem in _grp.items():
+    if len(mem) < 2: continue
+    tags = {i_: gtag(p_) for i_, p_ in mem}
+    if any(t_ == 'jr' for t_ in tags.values()):   # the untagged older man of a father/son pair is the Sr.
+        bd = lambda p_: (players.get(p_, {}).get('birth_date') or '9999')
+        young = min(bd(p_) for i_, p_ in mem if tags[i_] == 'jr')
+        for i_, p_ in mem:
+            if not tags[i_] and bd(p_) < young: tags[i_] = 'sr'
+    for i_, t_ in tags.items():
+        if t_: GEN[i_] = t_
 HTML = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'index.html')
 if os.path.exists(HTML):
     h_ = open(HTML, encoding='utf-8').read()
@@ -1717,7 +1809,58 @@ for g, r in players.items():
         if k in genal and genal[k] != names[g]: clash.add(k)
         genal[k] = names[g]
 for k in clash: genal.pop(k, None)
-print('other-name aliases from rosters:', len(genal))
+# nicknames point at players, not name strings (twenty-agent audit): CJ2K never scores another Chris Johnson, LT and Fitz resolve within the question
+_ix = defaultdict(list)
+for i_, p_ in enumerate(pids): _ix[names[p_]].append(i_)
+PIN_NAMES = {'cj2k': ['Chris Johnson'], 'ab': ['Antonio Brown'], 'lt': ['Lawrence Taylor', 'LaDainian Tomlinson'], 'fitz': ['Larry Fitzgerald', 'Ryan Fitzpatrick'],
+    'the freak': ['Jevon Kearse', 'Randy Moss'], 'freak': ['Jevon Kearse', 'Randy Moss'], 'super freak': ['Randy Moss'], 'edge': ['Edgerrin James'],
+    'coach prime': ['Deion Sanders'], 'beastmode': ['Marshawn Lynch'], 'ocho cinco': ['Chad Johnson'], 'refrigerator': ['William Perry'], 'the refrigerator': ['William Perry'],
+    'minister of defense': ['Reggie White'], 'the minister of defense': ['Reggie White'], 'white shoes': ['Billy Johnson'], 'white shoes johnson': ['Billy Johnson'],
+    'air mcnair': ['Steve McNair'], 'the sheriff': ['Peyton Manning'], 'tom terrific': ['Tom Brady'], 'a rod': ['Aaron Rodgers'], 'arod': ['Aaron Rodgers'],
+    'big snack': ['Dexter Lawrence'], 'captain kirk': ['Kirk Cousins'], 'dangeruss': ['Russell Wilson'], 'mr unlimited': ['Russell Wilson'], 'action jackson': ['Lamar Jackson'],
+    'johnny football': ['Johnny Manziel'], 'teddy two gloves': ['Teddy Bridgewater'], 'kaep': ['Colin Kaepernick'], 'moose': ['Daryl Johnston'], 'sweet feet': ['Dexter McCluster'],
+    'pacman': ['Adam Jones'], 'pacman jones': ['Adam Jones'], 'muscle hamster': ['Doug Martin'], 'bam bam kam': ['Kam Chancellor'], 'revis island': ['Darrelle Revis'],
+    't sizzle': ['Terrell Suggs'], 'tsizzle': ['Terrell Suggs'], 'big play slay': ['Darius Slay'], 'weapon x': ['Brian Dawkins'], 'ickey': ['Ickey Woods'],
+    'babytron': ['Kenny Golladay'], 'breesus': ['Drew Brees'], 'riggo': ['John Riggins'], 'the diesel': ['John Riggins'], 'jaws': ['Ron Jaworski'], 'super duper': ['Mark Duper'],
+    'slash': ['Kordell Stewart'], 'd jax': ['DeSean Jackson'], 'sjax': ['Steven Jackson'], 's jax': ['Steven Jackson'], 'peanut tillman': ['Charles Tillman'],
+    'joey b': ['Joe Burrow'], 'joe shiesty': ['Joe Burrow'], 'iron mike': ['Mike Webster'], 'odb': ['Odell Beckham Jr.'], 'beanie wells': ['Chris Wells'], 'tiki': ['Tiki Barber'],
+    'gus the bus': ['Gus Edwards'], 'quadzilla': ['AJ Dillon'], 'hock': ['T.J. Hockenson'], 'dak': ['Dak Prescott'], 'shaq barrett': ['Shaquil Barrett'], 'plax': ['Plaxico Burress'],
+    'the hitman': ['Hines Ward'], 'sack daddy': ['Michael Strahan'], 'mighty mouse': ['Darren Sproles'], 'mr irrelevant': ['Brock Purdy'], 'the human joystick': ['Barry Sanders'],
+    'sanchize': ['Mark Sanchez'], 'the sanchize': ['Mark Sanchez'], 'jpp': ['Jason Pierre-Paul'], 'housh': ['T.J. Houshmandzadeh'], 'fast willie parker': ['Willie Parker'],
+    'fast willie': ['Willie Parker'], 'nathaniel dell': ['Tank Dell'], 't jack': ['Tarvaris Jackson'], 'tjack': ['Tarvaris Jackson'], 'duck hodges': ['Devlin Hodges'],
+    'shaq leonard': ['Shaquille Leonard'], 'tet mcmillan': ['Tetairoa McMillan'], 'femi oladejo': ['Oluwafemi Oladejo'], 'kevin concepcion': ['KC Concepcion'],
+    'jayson oweh': ['Odafe Oweh'], 'all day': ['Adrian Peterson'], 'the jet': ['Chris Johnson'], 'mondre': ['Rhamondre Stevenson'], 'eq st brown': ['Equanimeous St. Brown']}
+FORMER = {'josh allen': ['Josh Hines-Allen']}   # a name a player used before (the Jaguars' Josh Allen until 2024): counts where the better-known namesake isn't an answer
+PIN, FORM = {}, {}
+for k_, ns_ in PIN_NAMES.items():
+    kk = pnorm(k_)
+    if kk in bookn: print('pin skipped, a book name:', k_); continue
+    ix_ = [_ix[n_][0] for n_ in ns_ if _ix.get(n_)]
+    if ix_: PIN[kk] = ix_
+    else: print('pin target missing:', k_, ns_)
+for k_, v_ in pal.items():   # page aliases whose name has namesakes: pin the best-known one
+    if len(_ix.get(v_, [])) > 1 and pnorm(k_) not in PIN: PIN[pnorm(k_)] = [_ix[v_][0]]
+for g, r in players.items():   # roster aliases whose name has namesakes: pin that player (Ced Wilson is the son)
+    if g not in inbook: continue
+    for k_ in [k_ for k_, v_ in genal.items() if v_ == names[g] and len(_ix.get(v_, [])) > 1]:
+        if pnorm(names[g]) != k_: PIN.setdefault(k_, [pids.index(g)] if g in idx else []); genal.pop(k_, None)
+PIN = {k_: v_ for k_, v_ in PIN.items() if v_}
+for k_, ns_ in FORMER.items(): FORM[pnorm(k_)] = [_ix[n_][0] for n_ in ns_ if _ix.get(n_)]
+print('other-name aliases from rosters:', len(genal), '| pinned nicknames:', len(PIN))
+# wording fixes on the text only, so question ids (and locked days) stay as they are (twenty-agent audit, labels)
+def relabel(t):
+    t = re.sub(r'on the (\d{4}) Washington$', r'on the \1 Washington team', t)
+    t = re.sub(r'wore a number in the (\d)0s', lambda m_: f'wore a number from {m_.group(1)}0 to {m_.group(1)}9', t)
+    if 'Texans' in t:
+        t = t.replace('from 1999 to 2009', 'from 2002 to 2009').replace('from 2000 to 2009', 'from 2002 to 2009').replace('Texans (1999 on)', 'Texans (2002 on)')
+    if 'Browns' in t: t = t.replace('from 1990 to 1998', 'from 1990 to 1995')
+    if 'Ravens' in t: t = t.replace('from 1990 to 1998', 'from 1996 to 1998')
+    if 'Jaguars' in t or 'Panthers' in t: t = t.replace('from 1990 to 1998', 'from 1995 to 1998')
+    t = re.sub(r'college at Mississippi\b(?! State)', 'college at Ole Miss', t)
+    t = t.replace('in a season (300+ attempts) (1999 on)', 'in a season, 300+ attempts (1999 on)')
+    return t
+for q in qs:
+    if q['id'] not in keep_ids: q['t'] = relabel(q['t'])   # today's and the next two days' questions read as they did
 out = dict(v=2, built=TODAY.isoformat(), season=CUR, src='nflverse (CC BY 4.0); contracts from Over The Cap via nflverse', yrs=[1999, CUR],
            names=[names[p] for p in pids], qs=qs, sched=sched, alias=alias)
 # every renamed id from every build, so a drive saved before a rename still opens (followed to the newest id)
@@ -1760,7 +1903,7 @@ if SITE:
         pool = [q for q in qs if fit(q) and q['id'] not in on_sched and q['k'] not in RETIRED]; rnd.shuffle(pool); pool.sort(key=lambda q: q['id'] not in SHOWN)
         if len(pool) >= 13:
             dump({'k': k, 'b': BID, 'name': name, 'qs': pool[:40]}, f'{SITE}/packs/{k}.json'); packs.append({'k': k, 'name': name, 'n': min(40, len(pool))})
-    dump({'v': 3, 'b': BID, 'al': genal, 'built': TODAY.isoformat(), 'season': CUR, 'src': out['src'], 'alias': ALIAS_ALL, 'questions': len(qs), 'names': len(out['names']),
+    dump({'v': 3, 'b': BID, 'al': genal, 'gen': GEN, 'pin': PIN, 'former': FORM, 'built': TODAY.isoformat(), 'season': CUR, 'src': out['src'], 'alias': ALIAS_ALL, 'questions': len(qs), 'names': len(out['names']),
           'days': sorted(int(k) for k in sched), 'packs': packs}, f'{SITE}/meta.json')
     print('site files:', len(sched) + 3 + len(packs), 'packs:', [p_['k'] for p_ in packs])
     SHOWN |= {q['id'] for q in pack[:300]}

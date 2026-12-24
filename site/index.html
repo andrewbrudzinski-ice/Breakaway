@@ -51,7 +51,7 @@ h1 small{font:700 18px var(--hd);color:var(--first);margin-left:10px;text-shadow
 .card{background:var(--panel);border:3px solid #000;box-shadow:4px 4px 0 #000;padding:16px 14px}
 .kicker{font:600 13px Barlow,sans-serif;color:var(--muted);margin-bottom:6px}
 .q{font:700 25px/1.15 var(--hd);margin:0 0 14px}
-.row{display:flex;gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>input{flex:1 1 160px}
 input{flex:1;font:500 17px Barlow,sans-serif;padding:11px 12px;border:3px solid var(--line);border-radius:0;background:var(--inbg);color:var(--ink);min-height:48px}
 .btn{border:3px solid #000;border-radius:0;padding:10px 16px;min-height:48px;font:700 19px var(--hd);background:var(--pylon);color:#1d0d02;box-shadow:3px 3px 0 #000}
 .btn.alt{background:var(--panel);color:var(--ink)}
@@ -193,7 +193,7 @@ const EPOCH=Date.UTC(2026,11,21); // puzzle #1 = Dec 21, 2026 (Eastern)
 const LB={url:'',key:''};
 const KEY='breakaway:v1'; // storage keys keep the old name so saved drives and stats carry over
 const TEAMS=new Set(['Arizona Cardinals','Atlanta Falcons','Baltimore Ravens','Buffalo Bills','Carolina Panthers','Chicago Bears','Cincinnati Bengals','Cleveland Browns','Dallas Cowboys','Denver Broncos','Detroit Lions','Green Bay Packers','Houston Texans','Indianapolis Colts','Jacksonville Jaguars','Kansas City Chiefs','Las Vegas Raiders','Los Angeles Chargers','Los Angeles Rams','Miami Dolphins','Minnesota Vikings','New England Patriots','New Orleans Saints','New York Giants','New York Jets','Philadelphia Eagles','Pittsburgh Steelers','San Francisco 49ers','Seattle Seahawks','Tampa Bay Buccaneers','Tennessee Titans','Washington Commanders']);
-const TEAMALIAS={'redskins':'Washington Commanders','washington redskins':'Washington Commanders','football team':'Washington Commanders','washington football team':'Washington Commanders',
+const TEAMALIAS={'philly':'Philadelphia Eagles','indy':'Indianapolis Colts','forty niners':'San Francisco 49ers','pack':'Green Bay Packers','big blue':'New York Giants','da bears':'Chicago Bears','redskins':'Washington Commanders','washington redskins':'Washington Commanders','football team':'Washington Commanders','washington football team':'Washington Commanders',
   'oakland':'Las Vegas Raiders','oakland raiders':'Las Vegas Raiders','la raiders':'Las Vegas Raiders','los angeles raiders':'Las Vegas Raiders','vegas':'Las Vegas Raiders',
   'st louis':'Los Angeles Rams','st louis rams':'Los Angeles Rams','la rams':'Los Angeles Rams','niners':'San Francisco 49ers','sf':'San Francisco 49ers','bucs':'Tampa Bay Buccaneers',
   'pats':'New England Patriots','hawks':'Seattle Seahawks','birds':'Philadelphia Eagles','ny giants':'New York Giants','g men':'New York Giants','kc':'Kansas City Chiefs','gb':'Green Bay Packers',
@@ -209,7 +209,7 @@ const ALIAS={'jim covert':'Jimbo Covert','will peterson':'William James','willia
   'robby anderson':'Robbie Chosen','darius leonard':'Shaquille Leonard','patrick surtain ii':'Pat Surtain II','patrick surtain 2':'Pat Surtain II','domanick davis':'Domanick Williams','tariq woolen':'Riq Woolen','ziggy ansah':'Ezekiel Ansah','moose johnston':'Daryl Johnston','tua':'Tua Tagovailoa','ajb':'A.J. Brown',
   'sauce':'Sauce Gardner','deebo':'Deebo Samuel Sr.','zeke':'Ezekiel Elliott'};
 /* short and long first names count as the same player: "Pat Mahomes", "Matt Stafford", "Robert Gronkowski" */
-const NICK=[['pat','patrick'],['matt','matthew','mat'],['mike','michael','mikey'],['rob','robert','bob','bobby','robbie'],['chris','christopher'],
+const NICK=[['cris','chris'],['cristopher','christopher'],['tomas','thomas'],['brad','bradley'],['kam','kameron'],['wally','wallace'],['lew','lewis'],['ike','isaac'],['geoff','geoffrey'],['mel','melvin'],['earnie','earnest','ernie','ernest'],['ernie','ernest'],['pat','patrick'],['matt','matthew','mat'],['mike','michael','mikey'],['rob','robert','bob','bobby','robbie'],['chris','christopher'],
   ['nick','nicholas','nic'],['tom','thomas','tommy'],['will','william','bill','billy','willie'],['jim','james','jimmy','jamie'],['joe','joseph','joey'],
   ['dan','daniel','danny'],['dave','david'],['tony','anthony'],['ben','benjamin','benny'],['steve','steven','stephen','stevie'],['jon','jonathan'],
   ['ken','kenneth','kenny'],['zach','zachary','zack','zak'],['alex','alexander'],['josh','joshua'],['sam','samuel','sammy'],['nate','nathan','nathaniel'],
@@ -224,7 +224,9 @@ function nickTries(n){const t=n.split(' ');if(t.length<2)return[];return(NICKOF.
 /* ---------- helpers ---------- */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SUF=new Set(['jr','sr','ii','iii','iv']);
+const SUF=new Set(['jr','sr','ii','iii','iv','2nd','3rd','4th']);
+const SUFMAP={'2nd':'ii','3rd':'iii','4th':'iv'},SUFFAM=s=>s==='sr'?'sr':s?'jr':'';  // Jr., II and III all mean the younger of two same-name players
+function normKeep(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.'’`]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}  // like norm(), but keeps a Jr. or II
 function norm(s){
   s=String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.'’`]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\bsaint /g,'st ');
   const out=[];let run='';
@@ -250,7 +252,8 @@ const ballText=pos=>pos===50?'50':pos<50?'Own '+pos:'Opp '+(100-pos);
 function eastern(d=new Date()){const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(d);
   const g=t=>+p.find(x=>x.type===t).value;return{y:g('year'),m:g('month'),d:g('day'),h:g('hour')%24,mi:g('minute')}}
 const dayNo=()=>{const e=eastern();return Math.round((Date.UTC(e.y,e.m-1,e.d)-EPOCH)/864e5)+1};
-function store(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function store(){let raw=null;try{raw=localStorage.getItem(KEY);const v=JSON.parse(raw);if(v&&typeof v==='object'&&!Array.isArray(v))return v}catch(e){}
+  if(raw)try{localStorage.setItem(KEY+':broken',raw)}catch(e){}return {}}
 function save(){if(mode==='daily'&&S)DB.games[S.n]=S;else if(mode==='archive'&&S&&DB.games[S.n]!==S)DB.arch[S.n]=S;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 
 /* ---------- data ---------- */
@@ -270,14 +273,15 @@ function addQs(list){ // returns indices into D.qs, adding any question not seen
     if(q.id){D.byId.set(q.id,q);D.idx.set(q.id,i)}
     (q.l?D.cat.loc:D.cat[q.c]||D.cat.lg).push(i);return i})}
 const qOf=id=>typeof id==='number'?D.qs[id]:D.byId.get(id)||D.byId.get(D.alias?.[id]);
-async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);const j=await r.json();
+async function getJSON(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error(u+' '+r.status);const j=await r.json();
   if(D&&D.b&&j&&!Array.isArray(j)&&j.b&&j.b!==D.b){  // a newer nightly build than the names on this page: answers would point at the wrong players
-    const k='hc:reload:'+j.b;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.reload();await new Promise(()=>{})}}
+    const k='hc:reload:'+j.b;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.reload();await new Promise(()=>{})}
+    throw new Error("Today's drive is updating. Reload in a minute.")}
   return j}
 async function loadDay(n){ // the day's 13 questions, in order: 12 plays + the end-of-half kick
   if(D.days.has(n))return D.days.get(n);let idx=null;
   if(D.sched){const ids=D.sched[n];if(ids){const f=ids.map(id=>D.idx.get(id)).filter(i=>i!==undefined);if(f.length===POOL+1)idx=f}}
-  else if(D.split&&D.dayList.has(n)){const j=await getJSON(`days/${n}.json`);if(j.qs.length===POOL+1)idx=addQs(j.qs)}
+  else if(D.split&&D.dayList.has(n)){const j=await getJSON(`days/${n}.json`+(D.b?'?b='+encodeURIComponent(D.b):''));if(j.qs.length===POOL+1)idx=addQs(j.qs)}
   if(!idx){await loadPractice();idx=pickDay(n)}
   D.days.set(n,idx);return idx}
 let practiceP=null;
@@ -305,7 +309,7 @@ function couldBe(t,a){
   if(t.length<2||a.length<2)return false;
   if(t[t.length-1]===a[a.length-1]&&firstClose(t[0],a[0]))return true;
   let k=0;for(const w of a)if(w===t[k])k++;return k===t.length}
-const SUFRE=/\b(jr|sr|ii|iii|iv)\b\.?$/i;
+const SUFRE=/\b(jr|sr|ii|iii|iv|2nd|3rd|4th)\b\.?$/i;
 function judge(input,q){
   let n=norm(input);if(!n)return{msg:q&&q.k==='sbteam'?'Type a team name.':'Type a player name.'};
   if(q&&q.k==='sbteam'){  // team answers: the city, the nickname or both ("Pittsburgh", "Steelers", "Green Bay Packers"), and old names
@@ -315,22 +319,26 @@ function judge(input,q){
     if(nm.size===1)return{ok:bestIn(q,hits)};
     if(nm.size>1)return{msg:'More than one team fits. Add the nickname.'};
     if(NN.some((x,i)=>TEAMS.has(D.names[i])&&fits(i)))return{msg:'No gain. Try another.',bad:1};
-    const tol=n.length<=10?1:2;const near=[...q.rank.keys()].filter(i=>lev(n,NN[i],tol)<=tol||NN[i].split(' ').some(w=>w.length>4&&lev(n,w,1)<=1));
+    const tol=n.length<=10?1:2;const near=[...q.rank.keys()].filter(i=>lev(n,NN[i],tol)<=tol||NN[i].split(' ').some(w=>w.length>4&&(lev(n,w,1)<=1||(typeof swap1==='function'&&swap1(n,w)))));
     if(new Set(near.map(i=>NN[i])).size===1)return{ok:bestIn(q,near)};
     return{msg:"That isn't an NFL team we know. Check the spelling.",bad:1}}
-  if(ALIAS[n])n=norm(ALIAS[n]);
-  const suf=(String(input).trim().match(SUFRE)||[])[1];
+  const nk0=normKeep(input);
+  {const pin=(D.pin&&(D.pin[nk0]||D.pin[n]));if(pin){const b=bestIn(q,pin);return b?{ok:b}:{msg:'No gain. Try another.',bad:1}}}  // a nickname means one player (CJ2K) or a few (LT), never their namesakes
+  if(ALIAS[nk0])n=norm(ALIAS[nk0]);else if(ALIAS[n])n=norm(ALIAS[n]);
+  let suf=((String(input).trim().match(SUFRE)||[])[1]||'').toLowerCase();suf=SUFMAP[suf]||suf;
   let known=false;const own=byName.get(n),ownTop=own?Math.min(...own):Infinity;  // the typed text is itself a player in the book
-  const sufOK=i=>new RegExp('\\b'+suf+'\\b','i').test(D.names[i]);
+  const sufOK=i=>new RegExp('\\b'+suf+'\\b','i').test(D.names[i])||!!(D.gen&&D.gen[i]&&D.gen[i]===SUFFAM(suf));  // the book's tag counts as the suffix (Michael Pittman Jr.)
   let ex=own?[...own]:[];const nk=[];for(const t of nickTries(n)){const e=byName.get(t);if(e)nk.push(...e)}
   if(ex.length||nk.length)known=true;
   if(suf){const f=[...ex,...nk].filter(sufOK);if(f.length){ex=ex.filter(sufOK);for(let j=nk.length-1;j>=0;j--)if(!sufOK(nk[j]))nk.splice(j,1)}}  // "Pat Surtain II" never scores his father
   {const b=bestIn(q,ex);if(b)return{ok:b}}
+  if(D.former&&D.former[n]){const b=bestIn(q,D.former[n]);if(b)return{ok:b}}  // an old name of an answer (Josh Allen of the Jaguars), when the namesake isn't an answer
   {const b=bestIn(q,nk);if(b)return b.i<=ownTop?{ok:b}:{msg:'No gain. Try another.',bad:1,sug:b}}  // a namesake who is better known than the answer gets asked about
   const toks=n.split(' ');
   if(toks.length>=2){  // a namesake or a variant of someone who is in this question
     let hits=[...q.rank.keys()].filter(i=>couldBe(toks,NN[i].split(' ')));
-    if(suf)hits=hits.filter(i=>new RegExp('\\b'+suf+'\\b','i').test(D.names[i]));  // "Marvin Harrison Jr." never scores the father
+    if(own)hits=hits.filter(i=>{const a=NN[i].split(' ');return toks.length<=a.length||toks.every(w=>a.includes(w))});  // a different real player's longer name (Josh Hines-Allen) never scores Josh Allen
+    if(suf)hits=hits.filter(sufOK);  // "Marvin Harrison Jr." never scores the father
     const names=new Set(hits.map(i=>NN[i]));
     if(names.size===1){const b=bestIn(q,hits);return own&&b.i>ownTop?{msg:'No gain. Try another.',bad:1,sug:b}:{ok:b}}
     if(names.size>1)return{msg:'More than one fits. Check the full name.'}}
@@ -338,8 +346,8 @@ function judge(input,q){
   const ln=lastIdx.get(n);
   if(ln){const inQ=ln.filter(i=>q.rank.has(i));
     const names=new Set(inQ.map(i=>NN[i]));
+    if(new Set(ln.map(i=>NN[i])).size>4)return{msg:'Add a first name. Lots of players share that last name.'};  // "Smith" alone can't score, and says nothing about the list
     if(!names.size)return{msg:'No gain. Try another.',bad:1};
-    if(new Set(ln.map(i=>NN[i])).size>4)return{msg:'Add a first name. Lots of players share that last name.'};  // "Smith" alone can't score
     if(names.size===1)return{ok:bestIn(q,inQ)};
     return{msg:'More than one fits. Add a first name.'}}
   const tol=n.length<=10?1:2;let best=tol+1,hits=[];
@@ -352,6 +360,7 @@ function judge(input,q){
 /* "Did you mean …?": a typed first and last name that no player has, close to one answer in this question (a typo or two) */
 function swap1(a,b){if(a.length!==b.length)return false;const d=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i])d.push(i);return d.length===2&&d[1]===d[0]+1&&a[d[0]]===b[d[1]]&&a[d[1]]===b[d[0]]}
 function lastNear(a,b){const l=lev(a,b,2);return l<=1||swap1(a,b)||(l===2&&b.length>=7&&a[0]===b[0])}
+const firstGate=(t0,a0)=>firstClose(t0,a0)||lev(t0,a0,2)<=(a0.length>=6?2:1)||swap1(t0,a0)||(a0.startsWith(t0)&&t0.length>=4);  // auditor 15's gate
 function suggest(input,q){
   let n=norm(input);if(!n||ALIAS[n]||byName.has(n))return null;  // an exact name in the book means the player typed someone real
   const t=n.split(' ');if(t.length<2||t[0].length<3)return null;   // a last name alone, or an initial, never gets a suggestion
@@ -359,12 +368,14 @@ function suggest(input,q){
   for(const i of q.rank.keys()){const a=NN[i].split(' ');if(a.length<2)continue;
     const tl=t[t.length-1],al=a[a.length-1];if(!lastNear(tl,al))continue;  // the last name has to be a real near-miss: "Antonio Blorf" isn't Antonio Brown
     let d=lev(n,NN[i],max);
-    if(t[0][0]===a[0][0]){const ll=lev(tl,al,2);if(ll<=2){const dl=ll+(firstClose(t[0],a[0])?0:1);if(dl<d)d=dl}}
+    if(t[0][0]===a[0][0]&&firstGate(t[0],a[0])){const ll=lev(tl,al,2);if(ll<=2){const dl=ll+(firstClose(t[0],a[0])?0:1);if(dl<d)d=dl}}  // the first name has to be a near-miss too: "Hqz Smith" can't fish for Harrison Smith
     if(d<best){best=d;hits=[i]}else if(d===best)hits.push(i)}
   if(best>max||new Set(hits.map(i=>NN[i])).size!==1)return null;
   return bestIn(q,hits)}
 /* ---------- state ---------- */
-let DB=store();DB.games=DB.games||{};DB.arch=DB.arch||{};DB.rate=DB.rate||{};DB.tips=DB.tips||{};DB.stats=DB.stats||{played:0,td:0,fg:0,zero:0,streak:0,best:0,last:0};
+let DB=store();DB.games=DB.games||{};DB.arch=DB.arch||{};DB.rate=DB.rate||{};DB.tips=DB.tips||{};DB.stats=Object.assign({played:0,td:0,fg:0,zero:0,streak:0,best:0,last:0},DB.stats&&typeof DB.stats==='object'?DB.stats:{});
+for(const k of ['games','arch','rate','tips'])if(typeof DB[k]!=='object'||!DB[k]||Array.isArray(DB[k]))DB[k]={};
+for(const k of ['games','arch'])for(const n in DB[k]){const g=DB[k][n];if(!g||!Array.isArray(g.plays)||![g.pos,g.down,g.marker,g.qi].every(Number.isFinite))delete DB[k][n]}  // a saved game missing its fields can't be resumed
 let S=null,Q=[],mode='daily',timer=null,tLeft=CLOCK;
 function newGame(n){return{n,pos:START,down:1,marker:START+10,qi:0,plays:[],st:'pre',res:null,why:'',pts:0,scores:[]}}
 /* points for a game saved before drives could restart (one score at most) */
@@ -592,8 +603,8 @@ function scrPlay(){
   const head=kick?`Field goal try · ${kickDist(S.pos)} yards · needs ${req?TIERS[req].n+' or better':'any answer that fits'}`
     :`${ord(S.down)} & ${S.marker>=100?'Goal':S.marker-S.pos} · Play ${S.qi+1} of ${POOL}${S.pts?` · ${S.pts} pts`:''}`;
   const tp=kick?tip('kick'):S.qi===0?tip('play'):tip('downs');
-  card().innerHTML=`<div class="kicker">${esc(head)}</div>${tp}<h2 class="q">${esc(q.t)}</h2>${q.n?`<p class="qn">${esc(q.n)}</p>`:''}
-  <form class="row" id="f" autocomplete="off"><input id="ans" aria-label="${q.k==='sbteam'?'Team name':'Player name'}" placeholder="${q.k==='sbteam'?'Team name':'Player name'}" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><button class="btn">Snap</button></form>
+  card().innerHTML=`<div class="kicker">${esc(head)}</div>${tp}<h2 class="q" id="qText">${esc(q.t)}</h2>${q.n?`<p class="qn">${esc(q.n)}</p>`:''}
+  <form class="row" id="f" autocomplete="off"><input id="ans" aria-describedby="qText" aria-label="${q.k==='sbteam'?'Team name':'Player name'}" placeholder="${q.k==='sbteam'?'Team name':'Player name'}" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><button class="btn">Snap</button></form>
   <div class="fb" id="fb" aria-live="polite"></div>${kick?'':ladder()}`;
   const inp=$('ans');setTimeout(()=>inp.focus(),50);inp.addEventListener('focus',kbFit);
   $('f').onsubmit=e=>{e.preventDefault();if(!timer)return;const r=judge(inp.value,q);
@@ -659,7 +670,7 @@ function burst(){let h='';for(let i=0;i<16;i++){const a=i/16*Math.PI*2,d=110+((i
 function buzz(p){if(p&&DB.buzz!==false&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
 let REVP=0;  // a play's result is on its way or on screen
 function reveal(o){REVP=1;save();$('ans')?.blur();setTimeout(()=>buzz(o.buzz),runDur?runDur*1000+200:0);
-  const ov=$('ov');ov.innerHTML=`<div class="reveal${o.boom?' big':''}" style="--c:${o.c};--tc:${o.tc||'#0b1a12'}">${o.boom?burst():''}<div class="tn">${esc(o.top)}</div><div class="yd">${esc(o.big)}</div><div class="who">${esc(o.who)}</div><div class="sub">${esc(o.sub||'')}</div><button class="btn" id="rNext">${S.next?'Next drive':S.st==='over'?'See the drive':'Next play'}</button></div>`;
+  const ov=$('ov');ov.innerHTML=`<div class="reveal${o.boom?' big':''}" role="dialog" aria-modal="true" aria-live="assertive" aria-label="Play result" style="--c:${o.c};--tc:${o.tc||'#0b1a12'}">${o.boom?burst():''}<div class="tn" id="rTn">${esc(o.top)}</div><div class="yd" id="rYd">${esc(o.big)}</div><div class="who" id="rWho">${esc(o.who)}</div><div class="sub">${esc(o.sub||'')}</div><button class="btn" aria-describedby="rTn rYd rWho" id="rNext">${S.next?'Next drive':S.st==='over'?'See the drive':'Next play'}</button></div>`;
   placeField();
   setTimeout(()=>{ov.classList.add('on');$('rNext')?.focus()},runDur?runDur*1000+200:0);
   const close=()=>{REVP=0;ov.classList.remove('on');ov.innerHTML='';render()};
@@ -672,10 +683,10 @@ function shareText(){
   const sq=S.plays.map(p=>{if(p.k)return p.g?'🥅':'❌';const s_=p.t<0?'🟥':TIERS[p.t].sq;
     if(marked)return p.end==='td'?s_+'🏈':s_;
     pos=Math.max(1,pos+(p.y||0));if(pos>=100){pos=START;return s_+'🏈'}return s_}).join('');  // older saved games: replay the yards
-  const nkick=S.plays.length>POOL?1:0,nplays=Math.min(S.plays.length,POOL),deep=S.plays.filter(p=>p.t>=2).length,gained=S.plays.reduce((a,p)=>a+(p.y>0?p.y:0),0);
+  const nkick=S.plays.filter(p=>p.k).length,nplays=S.plays.filter(p=>!p.k).length,deep=S.plays.filter(p=>!p.k&&p.t>=2).length,gained=S.plays.reduce((a,p)=>a+(p.y>0?p.y:0),0);
   const pts=ptsOf(S),tds=tdsOf(S),fgs=fgsOf(S);
   const parts=[tds?`${tds} TD${tds>1?'s':''}`:'',fgs?`${fgs} FG${fgs>1?'s':''}`:''].filter(Boolean).join(' + ');
-  const inp=`${nplays} plays${nkick?' + kick':''}`;
+  const inp=`${nplays} play${nplays===1?'':'s'}${nkick?` + ${nkick>1?nkick+' kicks':'kick'}`:''}`;
   const head=pts?`🏈 ${pts} points (${parts}) in ${inp}`:`🏈 No score in ${inp}`;
   return `House Call ${mode==='daily'?'#'+S.n:mode==='archive'?'#'+S.n+' (replay)':'practice'}\n${head}\n${sq}\n${gained} yards gained · ${deep} deep cut${deep===1?'':'s'}`}
 function scrOver(){stopClock();tick();
@@ -720,7 +731,7 @@ function scrOver(){stopClock();tick();
 function device(){try{let d=localStorage.getItem('breakaway:device');if(!d){d=(crypto.randomUUID?.()||String(Math.random()).slice(2));localStorage.setItem('breakaway:device',d)}return d}catch(e){return 'anon'}}
 const lbHead=()=>({apikey:LB.key,Authorization:'Bearer '+LB.key,'Content-Type':'application/json'});
 async function lbTop(day){const r=await fetch(`${LB.url}/rest/v1/scores?day=eq.${day}&select=name,points,plays,yards&order=points.desc,yards.desc,created_at.asc&limit=25`,{headers:lbHead()});if(!r.ok)throw new Error(r.status);return r.json()}
-async function lbPost(name){const row={day:S.n,name:name.slice(0,20),device:device(),points:ptsOf(S),plays:S.plays.length,yards:Math.max(-60,Math.min(420,S.plays.reduce((a,p)=>a+(p.y||0),0))),deep:S.plays.filter(p=>p.t>=2).length};
+async function lbPost(name){const row={day:S.n,name:name.slice(0,20),device:device(),points:ptsOf(S),plays:S.plays.filter(p=>!p.k).length,yards:Math.max(-60,Math.min(420,S.plays.reduce((a,p)=>a+(p.y||0),0))),deep:S.plays.filter(p=>p.t>=2).length};
   const r=await fetch(`${LB.url}/rest/v1/scores`,{method:'POST',headers:{...lbHead(),Prefer:'return=minimal,resolution=ignore-duplicates'},body:JSON.stringify(row)});if(!r.ok&&r.status!==409)throw new Error(r.status)}
 async function lbRender(){const box=$('lb');if(!box)return;
   let name='';try{name=localStorage.getItem('breakaway:name')||''}catch(e){}
@@ -735,9 +746,10 @@ async function lbRender(){const box=$('lb');if(!box)return;
     try{await lbPost(n);S.posted=1;S.postName=n.slice(0,20);save();table()}catch(err){$('lbfb').textContent="Your drive didn't post. Try again in a bit."}}}
 
 /* ---------- modals ---------- */
-function modal(html){const ov=$('ov');ov.innerHTML=`<div class="modal">${html}<p></p><button class="btn big" id="mClose">Close</button></div>`;ov.classList.add('on');
-  const close=()=>{ov.classList.remove('on');ov.innerHTML='';if(REVP){REVP=0;render()}};  // a play's result was waiting: carry on with the drive
-  $('mClose').onclick=close;ov.onclick=e=>{if(e.target===ov)close()}}
+function modal(html){const ov=$('ov'),back_=document.activeElement;ov.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">${html.replace('<h2>','<h2 id="mTitle">')}<p></p><button class="btn big" id="mClose">Close</button></div>`;ov.classList.add('on');
+  const close=()=>{document.removeEventListener('keydown',esc_);ov.classList.remove('on');ov.innerHTML='';if(REVP){REVP=0;render()}else if(back_&&back_.isConnected)back_.focus()};  // a play's result was waiting: carry on with the drive
+  const esc_=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc_);
+  $('mClose').onclick=close;ov.onclick=e=>{if(e.target===ov)close()};(ov.querySelector('.modal button,.modal a,.modal input')||$('mClose')).focus()}
 function help(){
   modal(`<h2>How to play</h2><ul>
   <li>One game a day: 12 plays, starting on your own 25, 1st and 10.</li>
@@ -794,7 +806,7 @@ function renderRate(){const box=$('rate');if(!box||!D)return;
   const n=(mode!=='practice'&&S&&S.st==='over')?S.n:(DB.games[dayNo()]?.st==='over'?dayNo():null);
   const r=n?DB.rate[n]||{stars:0,tags:[],note:''}:{stars:0,tags:[],note:''};
   box.innerHTML=`<h3>Rate this drive</h3>${n?`<p class="note">How was drive #${n}?</p>`:'<p class="note">Finish today\'s drive to rate it.</p>'}
-  <div class="stars" role="radiogroup" aria-label="Stars">${[1,2,3,4,5].map(k=>`<button data-star="${k}" class="${r.stars>=k?'on':''}" ${n?'':'disabled'} aria-label="${k} star${k>1?'s':''}">★</button>`).join('')}</div>
+  <div class="stars" role="radiogroup" aria-label="Stars">${[1,2,3,4,5].map(k=>`<button data-star="${k}" role="radio" aria-checked="${r.stars===k}" class="${r.stars>=k?'on':''}" ${n?'':'disabled'} aria-label="${k} star${k>1?'s':''}">★</button>`).join('')}</div>
   ${n?`<div class="chips">${RTAGS.map(t=>`<button data-tag="${esc(t)}" class="${r.tags.includes(t)?'on':''}">${esc(t)}</button>`).join('')}</div>
   <textarea id="rNote" maxlength="300" placeholder="Anything else? Which question, what felt off (optional)">${esc(r.note||'')}</textarea>
   <button class="btn" id="rSave">${r.at?'Update rating':'Save rating'}</button><div class="fb" id="rfb">${r.at?'Saved on this phone.':''}</div>`:''}`;
@@ -813,7 +825,8 @@ $('bHelp').onclick=help;$('bStats').onclick=stats;
 
 /* ---------- boot ---------- */
 async function startDaily(){mode='daily';const n=dayNo();Q=await loadDay(n);S=DB.games[n]||(DB.games[n]=newGame(n));
-  render()}
+  render();
+  if(D.split&&navigator.onLine!==false&&'serviceWorker' in navigator&&navigator.serviceWorker.controller)setTimeout(()=>{for(const m of [n+1,n+2])if(D.dayList.has(m))fetch(`days/${m}.json`+(D.b?'?b='+encodeURIComponent(D.b):'')).catch(()=>{})},3000)}
 async function startPractice(pack){const n=100000+Math.floor(Math.random()*900000);let q,name='';
   if(pack&&D.split){const j=await getJSON(`packs/${pack}.json`);q=shuffle(addQs(j.qs),n).slice(0,POOL+1);name=j.name}
   else{await loadPractice();q=pickDay(n,PSET&&PSET.size>=20?PSET:null)}
@@ -821,9 +834,9 @@ async function startPractice(pack){const n=100000+Math.floor(Math.random()*90000
 async function startArchive(n){Q=await loadDay(n);mode='archive';A.x=null;S=DB.arch[n]||DB.games[n]||(DB.arch[n]=newGame(n));render()}
 async function load(){
   const el=document.getElementById('bdata');if(el){const d=JSON.parse(el.textContent);d.qs0=d.qs;delete d.qs;return d}
-  let meta=null;try{meta=await getJSON('meta.json')}catch(e){}
+  let meta=null;try{meta=await getJSON('meta.json',{cache:'no-store'})}catch(e){}
   if(!meta){const d=await getJSON('data.json');d.qs0=d.qs;delete d.qs;return d} // older single-file data
-  const names=await getJSON('names.json');return {...meta,names,split:1,dayList:new Set(meta.days||[]),packs:meta.packs||[]}}
+  const names=await getJSON(meta.b?'names.json?b='+encodeURIComponent(meta.b):'names.json');return {...meta,names,split:1,dayList:new Set(meta.days||[]),packs:meta.packs||[]}}
 drawField();
 load().then(d=>{prep(d);if(d.built)$('built').textContent='Updated '+new Date(d.built+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+'.';return startDaily()}).catch(e=>{card().innerHTML=`<p>Today's drive didn't load. Reload the page to try again.</p><p class="note">${esc(e.message)}</p>`});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&self===top){navigator.serviceWorker.register('sw.js').catch(()=>{})}

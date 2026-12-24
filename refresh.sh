@@ -15,6 +15,8 @@ if [ -d "$HERE/data-cache" ]; then
   [ -s "$CACHE/weekly_hist.csv" ] || { gunzip -c "$HERE/data-cache/weekly_hist.csv.gz" > "$CACHE/weekly_hist.csv"; cp "$HERE/data-cache/weekly_hist.through" "$CACHE/"; }
   [ -s "$CACHE/contracts.csv" ] || cp "$HERE/data-cache/contracts.csv" "$CACHE/contracts.csv"
   for f in "$HERE"/data-cache/pbp/*.csv; do [ -s "$CACHE/pbp/$(basename "$f")" ] || cp "$f" "$CACHE/pbp/"; done
+  # past seasons' stats and rosters never change: a clone gets them from the repo instead of 100 downloads that could fail
+  for f in "$HERE"/data-cache/seasons/*.csv.gz; do [ -e "$f" ] || continue; b=$(basename "$f" .gz); [ -s "$CACHE/$b" ] || gunzip -c "$f" > "$CACHE/$b"; done
 fi
 rm -rf /tmp/breakaway-refresh
 mkdir -p /tmp/breakaway-refresh "$CACHE"
@@ -58,6 +60,7 @@ for y in $(seq 1999 "$CUR"); do
       if [ "$y" -eq "$CUR" ] && [ "$kind" = reg ] && { [ "$MO" -ge 9 ] || [ "$MO" -le 2 ]; }; then
         echo "STOP: this season's stats ($f) didn't download. Keeping yesterday's site."; exit 1
       fi
+      if [ "$y" -lt "$CUR" ]; then echo "STOP: a past season's file ($f) didn't download and isn't cached. Keeping yesterday's site."; exit 1; fi
       echo "no $f yet"; rm -f "$W/$f"
     fi
   done
@@ -70,6 +73,7 @@ for y in $(seq 1980 "$CUR"); do
   if get "rosters/roster_${y}.csv" "$W/$f"; then
     if [ "$y" -lt "$CUR" ]; then cp "$W/$f" "$CACHE/$f"; fi
   else
+    if [ "$y" -lt "$CUR" ]; then echo "STOP: a past season's roster ($f) didn't download and isn't cached. Keeping yesterday's site."; exit 1; fi
     echo "no $f"; rm -f "$W/$f"
   fi
 done
@@ -123,6 +127,8 @@ fi
 python3 -I "$HERE/verify/tds_pbp.py" "$CUR" "$W/td_kinds_cur.csv" || { echo "no touchdown kinds for $CUR, using the season file's special-teams TDs"; rm -f "$W/td_kinds_cur.csv"; }
 cp "$HERE/schedule.json" "$W/schedule.json" 2>/dev/null || true
 cp "$HERE/state.json" "$W/state.json" 2>/dev/null || true   # ids already shown in practice, and every renamed question id
+if [ ! -s "$W/state.json" ] && [ -z "${BREAKAWAY_FIRST_BUILD:-}" ]; then echo "STOP: state.json is missing, so practice questions could slip into daily drives. Keeping yesterday's site."; exit 1; fi
+if [ ! -s "$W/schedule.json" ] && [ -z "${BREAKAWAY_FIRST_BUILD:-}" ]; then echo "STOP: schedule.json is missing, so locked days would be planned again. Keeping yesterday's site."; exit 1; fi
 rm -rf /tmp/breakaway-site
 mkdir -p /tmp/breakaway-site
 export BREAKAWAY_SITE=/tmp/breakaway-site
