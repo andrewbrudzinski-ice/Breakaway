@@ -950,6 +950,21 @@ if os.path.isdir(PRE):
         pid = opid(r['gsis_id'], r['birth_date'], r['roster_name']); p4[pid] += f(r['passing_yards'])
     add('Name a quarterback with a 4,000-yard passing season from 1980 to 1998', 'op4k', dict(p4), minn=15, cat='era')
 
+# ---- AP awards 1980-2025 (verify/awards: every winner agrees across two free sources; 1986 DROY is Leslie O'Neal only) ----
+AWD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'verify', 'awards', 'ap_awards_1980_2025.csv')
+if os.path.exists(AWD):
+    aw = defaultdict(lambda: defaultdict(float))
+    for r in csv.DictReader(open(AWD, encoding='utf-8')):
+        if r['award_code'] == 'droy' and r['season'] == '1986' and 'Offerdahl' in r['player']: continue  # Andrew checked: O'Neal won the AP award, Offerdahl was runner-up
+        g = r['gsis_id']
+        pid = g if g and g in seasons and seasons[g] else old_pid({'gsis_id': g or '', 'birth_date': r['birth_date'] or ''}, r['roster_name'] or r['player'])
+        aw[r['award_code']][pid] += 1
+    for code, lab in (('mvp', 'Name a player who won AP MVP (1980 on)'), ('opoy', 'Name an AP Offensive Player of the Year (1980 on)'),
+                      ('dpoy', 'Name an AP Defensive Player of the Year (1980 on)'), ('oroy', 'Name an AP Offensive Rookie of the Year (1980 on)'),
+                      ('droy', 'Name an AP Defensive Rookie of the Year (1980 on)')):
+        m = aw.get(code, {})
+        add(lab, 'awd', {pid: 5 * n + rval(pid) for pid, n in m.items()}, minn=20, cat='more')
+
 # ================= more all-era questions =================
 # jersey numbers (season rosters 1999 on, players who appeared in a game)
 jer = defaultdict(set)
@@ -1306,6 +1321,7 @@ def note_for(kind, text, cat):
     if kind in ('sb', 'sbrec', 'sbsk', 'sbtd', 'sbptd', 'qsb', 'hcsb'): return 'Super Bowl XXXIV (January 2000) on.'
     if kind.startswith(('tdr', 'otr', 'colr1', 'ldqb', 'ldwr', 'ldrb', 'ldte', 'oqb', 'otpb', 'tdpb')) or kind in ('ld1',): return 'Supplemental draft picks count.'
     if kind == 'fn': return 'First name as the player is listed.'
+    if kind == 'awd': return 'Associated Press awards, for the 1980 season through last season.'
     if kind == 'hcp': return 'Seasons from 1999 on.'
     if cat == 'now' or 'this season' in text: return 'This regular season.'
     if kind.startswith(('g', 'tg')) and kind not in ('g',): return 'Playoff games count too.'
@@ -1438,11 +1454,13 @@ def era_of(i):
     return 'new'
 isold = lambda i: era_of(i) == 'old'
 MAXOLD, MIDLO, MIDHI = 2, 3, 4
+NEWQ = {q['id'] for q in qs if q['k'] in ('awd',)}   # newly added sets that should reach drives soon, not wait behind hundreds of unused questions
 def plan_day(n):
     pick, nd, no, nm = [], 0, 0, 0
     for c, k in MIX + [('lg', 1)]:
+        lastnew = max([last.get(j, -999) for j in NEWQ] or [-999])
         cand = sorted((i for i in bycat[c] if i not in pick and i not in SHOWN and not dupe60(i, n)),
-                      key=lambda i: (last.get(i, -999), H(i, n)))  # no question a player met in practice, and no same wording within 60 days
+                      key=lambda i: (0 if i in NEWQ and last.get(i, -999) < 0 and n - lastnew >= 6 else 1, last.get(i, -999), H(i, n)))  # no question a player met in practice, and no same wording within 60 days; new question sets come in about once a week
         if c == 'now' and cand and last.get(cand[0], -999) > 0:  # every 'this season' question used once: take a recent season's question instead
             alt = [i for i in bycat['season'] if i not in pick and i not in SHOWN and last.get(i, -999) < 0 and (max([int(x) for x in YR.findall(qtext[i])] or [0]) >= CUR - 2)]
             if alt: cand = sorted(alt, key=lambda i: H(i, n)) + cand
