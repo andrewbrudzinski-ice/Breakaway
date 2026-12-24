@@ -127,6 +127,22 @@ fi
 python3 -I "$HERE/verify/tds_pbp.py" "$CUR" "$W/td_kinds_cur.csv" || { echo "no touchdown kinds for $CUR, using the season file's special-teams TDs"; rm -f "$W/td_kinds_cur.csv"; }
 cp "$HERE/schedule.json" "$W/schedule.json" 2>/dev/null || true
 cp "$HERE/state.json" "$W/state.json" 2>/dev/null || true   # ids already shown in practice, and every renamed question id
+# the repo is the public copy: when this run works from the project folder, take tomorrow's and the next day's drives from the
+# repo's schedule if its nightly job planned them differently, so the House Call page and a site hosted from the repo never disagree
+if [ "$HERE" = /mnt/project-files/breakaway ] && [ -s "$W/schedule.json" ]; then
+  if curl -fsSL --max-time 30 "https://raw.githubusercontent.com/andrewbrudzinski-ice/Breakaway/main/schedule.json" -o "$W/schedule_repo.json" 2>/dev/null; then
+    python3 -I - "$W/schedule.json" "$W/schedule_repo.json" <<'PY' || echo "repo schedule not used"
+import json, sys
+from datetime import datetime, date
+from zoneinfo import ZoneInfo
+n = (datetime.now(ZoneInfo('America/Detroit')).date() - date(2026, 12, 21)).days + 1
+mine, repo = json.load(open(sys.argv[1])), json.load(open(sys.argv[2]))
+took = [k for k, v in repo.items() if n < int(k) <= n + 2 and mine.get(k) != v]
+for k in took: mine[k] = repo[k]
+if took: json.dump(mine, open(sys.argv[1], 'w'), separators=(',', ':')); print('took days', took, "from the repo's schedule")
+PY
+  fi
+fi
 if [ ! -s "$W/state.json" ] && [ -z "${BREAKAWAY_FIRST_BUILD:-}" ]; then echo "STOP: state.json is missing, so practice questions could slip into daily drives. Keeping yesterday's site."; exit 1; fi
 if [ ! -s "$W/schedule.json" ] && [ -z "${BREAKAWAY_FIRST_BUILD:-}" ]; then echo "STOP: schedule.json is missing, so locked days would be planned again. Keeping yesterday's site."; exit 1; fi
 rm -rf /tmp/breakaway-site
@@ -146,8 +162,22 @@ cp "$W/state.json" "$HERE/state.json" 2>/dev/null || true
 # the page's files: today's questions, names, a practice pack, plus the page itself
 mkdir -p "$HERE/site/days"
 cp /tmp/breakaway-site/names.json /tmp/breakaway-site/meta.json /tmp/breakaway-site/practice.json "$HERE/site/"
-cp /tmp/breakaway-site/days/*.json "$HERE/site/days/"
+rm -rf "$HERE/site/days"; mkdir -p "$HERE/site/days"; cp /tmp/breakaway-site/days/*.json "$HERE/site/days/"   # later days are not published
 rm -rf "$HERE/site/packs"; mkdir -p "$HERE/site/packs"; cp /tmp/breakaway-site/packs/*.json "$HERE/site/packs/"
 cp "$HERE/index.html" "$HERE/manifest.json" "$HERE/icon.svg" "$HERE/sw.js" "$HERE/site/"
+for f in icon-180.png icon-192.png icon-512.png og.png; do [ -f "$HERE/$f" ] && cp "$HERE/$f" "$HERE/site/"; done
+# once the game has a public address, put it in site_url.txt (one line, like https://example.com): shared results then end with
+# the link, and chats show the preview picture. With no file, the page keeps no link and no preview tags.
+if [ -s "$HERE/site_url.txt" ]; then
+  python3 -I - "$HERE/site/index.html" "$(head -1 "$HERE/site_url.txt")" <<'PY'
+import sys, re
+p, url = sys.argv[1], sys.argv[2].strip().rstrip('/')
+assert re.fullmatch(r'https://[A-Za-z0-9.-]+(/[A-Za-z0-9._~/-]*)?', url), 'site_url.txt must hold one https address'
+s = open(p, encoding='utf-8').read()
+s = re.sub(r'<!--HOSTED (.*?) HOSTED-->', lambda m: m.group(1).replace('%SITE_URL%', url), s, flags=re.S)
+s = s.replace("const SITE_URL='';", "const SITE_URL=" + repr(url) + ";")
+open(p, 'w', encoding='utf-8').write(s); print('site address set:', url)
+PY
+fi
 echo "site: $(ls "$HERE/site/days" | wc -l) day files"
 echo "Done. Now republish the files in $HERE/site to the House Call page (see REFRESH.md)."

@@ -7,6 +7,14 @@
 <meta name="claude:search" content="House Call is a daily football trivia game played as one drive down a field. Each question is a play: name a pro player who fits, and the rarer the answer, the more yards you gain toward a touchdown or field goal. It looks like a retro pixel art video game: a small pixel ball carrier runs down a night stadium field in side view on each gain, with crowded stands behind him and clean, readable lettering, with a scoreboard, a play clock and a share card for group chats.">
 <meta name="theme-color" content="#0a0f2c">
 <link rel="manifest" href="manifest.json">
+<meta name="description" content="A daily football trivia drive. Name a pro player who fits each play, and the rarer your answer, the more yards you gain.">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="House Call">
+<meta property="og:type" content="website">
+<meta property="og:title" content="House Call">
+<meta property="og:description" content="A daily football trivia drive. Rarer answers gain more yards.">
+<meta name="twitter:card" content="summary_large_image">
+<!--HOSTED <meta property="og:url" content="%SITE_URL%/"><meta property="og:image" content="%SITE_URL%/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="%SITE_URL%/og.png"><link rel="canonical" href="%SITE_URL%/"> HOSTED-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -188,6 +196,7 @@ const TIERS=[
   {n:'Rare',y:20,sq:'🟨',c:'var(--t3)'},
   {n:'Breakaway',y:35,sq:'🟪',c:'var(--t4)',tc:'#fff'}];
 const CLOCK=25, POOL=12, START=25, SACK=5;
+const SITE_URL='';  // the public address, filled in by the nightly refresh from site_url.txt once the game is hosted; empty means no link in shared results
 const EPOCH=Date.UTC(2026,11,21); // puzzle #1 = Dec 21, 2026 (Eastern)
 // Daily leaderboard backend (Supabase). Empty means the leaderboard is off. See LEADERBOARD.md.
 const LB={url:'',key:''};
@@ -688,7 +697,7 @@ function shareText(){
   const parts=[tds?`${tds} TD${tds>1?'s':''}`:'',fgs?`${fgs} FG${fgs>1?'s':''}`:''].filter(Boolean).join(' + ');
   const inp=`${nplays} play${nplays===1?'':'s'}${nkick?` + ${nkick>1?nkick+' kicks':'kick'}`:''}`;
   const head=pts?`🏈 ${pts} points (${parts}) in ${inp}`:`🏈 No score in ${inp}`;
-  return `House Call ${mode==='daily'?'#'+S.n:mode==='archive'?'#'+S.n+' (replay)':'practice'}\n${head}\n${sq}\n${gained} yards gained · ${deep} deep cut${deep===1?'':'s'}`}
+  return `House Call ${mode==='daily'?'#'+S.n:mode==='archive'?'#'+S.n+' (replay)':'practice'}\n${head}\n${sq}\n${gained} yards gained · ${deep} deep cut${deep===1?'':'s'}${SITE_URL?'\n'+SITE_URL:''}`}
 function scrOver(){stopClock();tick();
   const st=DB.stats,pts=ptsOf(S),tds=tdsOf(S),fgs=fgsOf(S);
   const big=!pts?'NO SCORE':tds+fgs===1?(tds?'TOUCHDOWN':'FIELD GOAL'):`${pts} POINTS`;
@@ -826,7 +835,7 @@ $('bHelp').onclick=help;$('bStats').onclick=stats;
 /* ---------- boot ---------- */
 async function startDaily(){mode='daily';const n=dayNo();Q=await loadDay(n);S=DB.games[n]||(DB.games[n]=newGame(n));
   render();
-  if(D.split&&navigator.onLine!==false&&'serviceWorker' in navigator&&navigator.serviceWorker.controller)setTimeout(()=>{for(const m of [n+1,n+2])if(D.dayList.has(m))fetch(`days/${m}.json`+(D.b?'?b='+encodeURIComponent(D.b):'')).catch(()=>{})},3000)}
+  if(D.split&&navigator.onLine!==false&&'serviceWorker' in navigator&&navigator.serviceWorker.controller)setTimeout(()=>{for(const m of [n+1])if(D.dayList.has(m))fetch(`days/${m}.json`+(D.b?'?b='+encodeURIComponent(D.b):'')).catch(()=>{})},3000)}
 async function startPractice(pack){const n=100000+Math.floor(Math.random()*900000);let q,name='';
   if(pack&&D.split){const j=await getJSON(`packs/${pack}.json`);q=shuffle(addQs(j.qs),n).slice(0,POOL+1);name=j.name}
   else{await loadPractice();q=pickDay(n,PSET&&PSET.size>=20?PSET:null)}

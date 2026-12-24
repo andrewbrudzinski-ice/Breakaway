@@ -57,3 +57,20 @@ The repo is now **private** and named **Breakaway** (capital B), so an anonymous
 2. `cd /tmp/breakaway && bash refresh.sh`. With no project folder it works in the clone, seeds its cache from `data-cache/` (play-by-play, single games through last season, contracts) and downloads the rest.
 3. Call `list_files` on the House Call page (slug 352af455-e12b-4a0f-97fc-d1a5c2b4a667), then `publish_files` every file under `/tmp/breakaway/site/` with its path under site/ as `as` (index.html, meta.json, names.json, practice.json, packs/*.json, days/*.json).
 4. If the run can push to the repo, commit `schedule.json`, `state.json` and `site/` to main, so the next run starts from tonight's locked days. If it can't, the next run starts from the repo's schedule: today and the next two days stay as published, but later days may be planned again.
+
+## Nightly job in the repo (added Dec 24)
+
+`.github/workflows/nightly.yml` runs `refresh.sh` on GitHub's computers at 05:20 UTC (12:20 AM Eastern in winter) and commits `schedule.json`, `state.json` and `site/` back to main. That keeps the repo, and any site served from it, current even when the Claude routine can't push. It needs GitHub Actions turned on for the repo (they are by default) and nothing else; the **Run workflow** button on the Actions tab starts it by hand. GitHub pauses scheduled jobs in a repo with no activity for 60 days; the nightly commits count as activity.
+
+When the Claude routine works from the project folder, `refresh.sh` takes tomorrow's and the next day's drives from the repo's `schedule.json` if they differ, so the House Call page and the repo never show different drives. In a fresh clone the repo's schedule is used as it is.
+
+## Spoilers (added Dec 24)
+
+- `site/days/` holds only today, tomorrow and the day after (the locked days), and `schedule.json` keeps only days through the day after tomorrow. Later days are planned again each night by the same rules and are not written anywhere public. The page keeps working through one failed night.
+- `data.json` (the whole bank and plan) stays out of the repo (`.gitignore`).
+- Old commits before Dec 24 still hold day files and schedules through day 64 (Feb 22, 2027). Re-planning days 7 and later would make those useless; that is Andrew's call.
+- Because the build is deterministic and public, someone who runs it can still work out future drives. A secret seed would stop that; not done.
+
+## Sharing once hosted (added Dec 24)
+
+Put the public address in `site_url.txt` (one line, `https://...`). The next refresh then adds the link to shared results and turns on the preview tags (`og:url`, `og:image` = `og.png`, 1200x630). Without the file there is no link and no preview picture tag, so nothing points at a dead address. `icon-180.png` is the iPhone home screen icon; `icon-192.png` and `icon-512.png` are the app icons in `manifest.json`.

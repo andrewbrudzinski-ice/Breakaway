@@ -633,7 +633,7 @@ for pid_, rows_ in dps.items():
         if not r_['round'].isdigit(): continue
         t_ = fr(r_['team'], int(r_['season'])); w_ = f(r_['w_av']); d_ = f(r_['dr_av'])
         TSHARE[(pid_, t_)] = max(TSHARE.get((pid_, t_), 0), min(1.0, d_ / max(w_, d_)) if max(w_, d_) > 0 else 1.0)
-TEAMSHARE_K = ('tdpb', 'otpb')
+TEAMSHARE_K = ('tdpb', 'otpb', 'tdr1', 'otr1', 'tdr12000', 'tdr12010', 'tdr12020')   # Pro Bowl and first-round draft questions
 teamq(lambda s: s['rd'] == 1, dval, 'Name a player the {t} drafted in the first round (1980 on)', 'tdr1', minn=15, cat='more', src=dsrc)
 teamq(lambda s: s['rd'] in (2, 3), dval, 'Name a player the {t} drafted in the 2nd or 3rd round (1980 on)', 'tdr23', cat='more', src=dsrc)
 leagueq(lambda s: s['pk'] == 1 and s['rd'] == 1, dval, 'Name a #1 overall draft pick (1980 on)', 'ld1', cat='more', src=dsrc)  # supplemental picks have pick 0
@@ -1740,7 +1740,10 @@ if REPLAN:
     for n in range(max(REPLAN, today_n + 3), today_n + 61):
         sched[str(n)] = plan_day(n)
         for i in sched[str(n)]: last[i] = n; lastt[TXT(i)] = (n, i)
-if SCHED: json.dump(sched, open(SCHED, 'w'), separators=(',', ':'))
+# spoilers: the saved schedule (in the public repo) keeps only days through the day after tomorrow, the ones that are locked.
+# Later days are planned again each night from the same rules, so nothing ahead of that is written anywhere public.
+SAVE_TO = today_n + 2
+if SCHED: json.dump({k: v for k, v in sched.items() if int(k) <= SAVE_TO}, open(SCHED, 'w'), separators=(',', ':'))
 era = Counter()
 for q in qs:
     t = q['t']; yrs_ = [int(x) for x in re.findall(r'\b(19[89]\d|20[0-2]\d)\b', t)]
@@ -1880,8 +1883,9 @@ if SITE:
     import hashlib
     BID = hashlib.sha1('\n'.join(out['names']).encode()).hexdigest()[:10]  # answers are positions in names.json, so every file says which names list it goes with
     qm = {q['id']: q for q in qs}
+    PUB_TO = today_n + 2   # day files only through the day after tomorrow: the page keeps working through one failed nightly run
     for k, ids_ in sched.items():
-        dump({'n': int(k), 'b': BID, 'qs': [qm[i] for i in ids_ if i in qm]}, f'{SITE}/days/{k}.json')
+        if int(k) <= PUB_TO: dump({'n': int(k), 'b': BID, 'qs': [qm[i] for i in ids_ if i in qm]}, f'{SITE}/days/{k}.json')
     rnd = random.Random(2026)  # a steady practice set: questions shown once stay in practice and never join a daily drive
     on_sched = {i for v in sched.values() for i in v}
     pack = [q for q in qs if q['c'] != 'now' and q['id'] not in on_sched and q['k'] not in RETIRED]; rnd.shuffle(pack)
@@ -1904,8 +1908,8 @@ if SITE:
         if len(pool) >= 13:
             dump({'k': k, 'b': BID, 'name': name, 'qs': pool[:40]}, f'{SITE}/packs/{k}.json'); packs.append({'k': k, 'name': name, 'n': min(40, len(pool))})
     dump({'v': 3, 'b': BID, 'al': genal, 'gen': GEN, 'pin': PIN, 'former': FORM, 'built': TODAY.isoformat(), 'season': CUR, 'src': out['src'], 'alias': ALIAS_ALL, 'questions': len(qs), 'names': len(out['names']),
-          'days': sorted(int(k) for k in sched), 'packs': packs}, f'{SITE}/meta.json')
-    print('site files:', len(sched) + 3 + len(packs), 'packs:', [p_['k'] for p_ in packs])
+          'days': sorted(int(k) for k in sched if int(k) <= PUB_TO), 'packs': packs}, f'{SITE}/meta.json')
+    print('site files:', sum(1 for k in sched if int(k) <= PUB_TO) + 3 + len(packs), 'packs:', [p_['k'] for p_ in packs])
     SHOWN |= {q['id'] for q in pack[:300]}
     for p_ in packs: SHOWN |= {q['id'] for q in json.load(open(f"{SITE}/packs/{p_['k']}.json"))['qs']}
 if STATEF:
