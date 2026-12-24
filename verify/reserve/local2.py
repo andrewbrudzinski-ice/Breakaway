@@ -9,12 +9,13 @@ HERE = os.path.dirname(os.path.abspath(__file__)); DL = os.environ.get('HC_DL', 
 sys.path.insert(0, f'{HERE}/..')
 def nm(s):
     s = unicodedata.normalize('NFD', s); s = ''.join(c for c in s if not unicodedata.combining(c)).lower()
-    s = re.sub(r"[.'’]", '', s); s = re.sub(r'\b(jr|sr|ii|iii|iv)\b', '', s); out = []
+    s = re.sub(r"[.'’ʻ`]", '', s); s = re.sub(r'\b(jr|sr|ii|iii|iv)\b', '', s); out = []
     for x in s.split():
         if len(x) == 1 and out and len(out[-1]) <= 2: out[-1] += x
         else: out.append(x)
     return ' '.join(out)
 AB = {'ARI':'Cardinals','ATL':'Falcons','BAL':'Ravens','BUF':'Bills','CAR':'Panthers','CHI':'Bears','CIN':'Bengals','CLE':'Browns','DAL':'Cowboys','DEN':'Broncos','DET':'Lions','GB':'Packers','HOU':'Texans','IND':'Colts','JAX':'Jaguars','JAC':'Jaguars','KC':'Chiefs','MIA':'Dolphins','MIN':'Vikings','NE':'Patriots','NO':'Saints','NYG':'Giants','NYJ':'Jets','OAK':'Raiders','LV':'Raiders','PHI':'Eagles','PIT':'Steelers','SD':'Chargers','LAC':'Chargers','SF':'49ers','SEA':'Seahawks','STL':'Rams','LA':'Rams','LAR':'Rams','TB':'Buccaneers','TEN':'Titans','WAS':'Washington','HST':'Texans'}
+AB.update({'NWE':'Patriots','GNB':'Packers','TAM':'Buccaneers','SFO':'49ers','KAN':'Chiefs','NOR':'Saints','SDG':'Chargers','RAM':'Rams','RAI':'Raiders','LVR':'Raiders','PHO':'Cardinals'})   # draft file (Pro Football Reference) codes
 OTC = {'Cardinals':'Cardinals','Redskins':'Washington','Commanders':'Washington','Football Team':'Washington'}
 rost = collections.defaultdict(set)   # (nm, season) -> teams
 for f in glob.glob(f'{DL}/roster_*.csv'):

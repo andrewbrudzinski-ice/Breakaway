@@ -791,18 +791,26 @@ for y in range(1999, CUR + 1):
         pid = g if seasons.get(g) else person(g, r['pfr_id'], r['full_name'])
         if pid not in tseason[(t, y)]: nostat += 1; tseason[(t, y)].add(pid)
 print('rostered players with no stats added to team seasons:', nostat, '| 2016 camp rows skipped:', stale16)
+def _nk(s):   # name key that also joins initials (B. J. Raji = B.J. Raji)
+    out, run = [], ''
+    for w in norm(s).split():
+        if len(w) == 1: run += w; continue
+        if run: out.append(run); run = ''
+        out.append(w)
+    if run: out.append(run)
+    return ' '.join(out)
 _rn = defaultdict(set)
 for y in range(1999, CUR + 1):
     fp = f'{DL}/roster_{y}.csv'
     if os.path.exists(fp):
         for r in csv.DictReader(open(fp, encoding='utf-8')):
-            if r['gsis_id']: _rn[(norm(r['full_name']), TEAM.get(r['team']))].add(r['gsis_id'])
+            if r['gsis_id']: _rn[(_nk(r['full_name']), TEAM.get(r['team']))].add(r['gsis_id'])
 _pn = defaultdict(set)
-for g_, r_ in players.items(): _pn[norm(r_.get('display_name', ''))].add(g_)
+for g_, r_ in players.items(): _pn[_nk(r_.get('display_name', ''))].add(g_)
 res_added = 0
 for r in RES_ADD:
     if r['season'] < 1999 or r['kind'] != 'roster': continue
-    gs_ = _rn.get((norm(r['name']), r['team'])) or _pn.get(norm(r['name'])) or set()
+    gs_ = _rn.get((_nk(r['name']), r['team'])) or _pn.get(_nk(r['name'])) or set()
     if len(gs_) != 1: print('reserve add: no single id for', r['name'], r['season'], r['team']); continue
     g = next(iter(gs_)); pid = g if seasons.get(g) else person(g, players.get(g, {}).get('pfr_id', ''), r['name'])
     if pid not in tseason[(r['team'], r['season'])]: tseason[(r['team'], r['season'])].add(pid); res_added += 1

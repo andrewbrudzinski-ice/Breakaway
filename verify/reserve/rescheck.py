@@ -5,7 +5,7 @@ import json, re, sys, unicodedata, csv, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 def nm(s):
     s = unicodedata.normalize('NFD', s); s = ''.join(c for c in s if not unicodedata.combining(c)).lower()
-    s = re.sub(r"[.'’]", '', s); s = re.sub(r'\b(jr|sr|ii|iii|iv)\b', '', s); w = s.split()
+    s = re.sub(r"[.'’ʻ`]", '', s); s = re.sub(r'\b(jr|sr|ii|iii|iv)\b', '', s); w = s.split()
     out = []
     for x in w:
         if len(x) == 1 and out and len(out[-1]) <= 2 and out[-1].isalpha() and len(out[-1]) < 3 and not out[-1] in ('de',): out[-1] += x
