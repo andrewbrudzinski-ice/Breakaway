@@ -3600,3 +3600,28 @@ remove,y8s:name-a-player-with-8-sacks-in-2007,00-0015468,00-0015468,Paul Spicer,
 remove,t8s:name-a-player-with-an-8-sack-season-for-the-eagles-1999-on,00-0009056,00-0009056,Jevon Kearse,sack-credit-later-changed,confirmed
 remove,t8s:name-a-player-with-an-8-sack-season-for-the-jaguars-1999-on,00-0015468,00-0015468,Paul Spicer,sack-credit-later-changed,confirmed
 remove,qrk:name-a-quarterback-who-started-a-game-as-a-rookie-1999-on,00-0035752,00-0035752,Chris Streveler,schedule_wrong_starter,confirmed
+add,tsn:name-a-player-on-the-2007-raiders,00-0025487,00-0025487,Michael Bush,fact check: reserve_adds has no 2007 Raiders (Wikipedia roster box came back empty),confirmed
+add,tsn:name-a-player-on-the-2007-raiders,00-0025641,00-0025641,Jonathan Holland,fact check: reserve_adds has no 2007 Raiders (Wikipedia roster box came back empty),confirmed
+add,tsn:name-a-player-on-the-2007-raiders,00-0020024,00-0020024,Fred Wakefield,fact check: reserve_adds has no 2007 Raiders (Wikipedia roster box came back empty),confirmed
+add,tsn:name-a-player-on-the-2007-raiders,00-0021673,00-0021673,ReShard Lee,fact check: reserve_adds has no 2007 Raiders (Wikipedia roster box came back empty),confirmed
+add,otp:name-a-dolphins-quarterback-from-1990-to-1998,X:HodsTo00,,Tom Hodson,fact check: 1991-98 CUT roster rows are all dropped as camp cuts (OLD_DROP); his 1993 MIA ro,confirmed
+add,c15:name-a-player-who-played-in-15-seasons-since-1999,00-0029316,00-0029316,Kelvin Beachum,"fact check: seasons are counted from stat files, so a lineman or snapper season without a st",confirmed
+add,otp:name-a-steelers-wide-receiver-in-the-1980s,X:FordMo20,,Moses Ford,fact check: 1987 roster row lists the wrong position (TE),confirmed
+add,c15:name-a-player-who-played-in-15-seasons-since-1999,00-0025630,00-0025630,Clark Harris,"fact check: seasons are counted from stat files, so a lineman or snapper season without a st",confirmed
+add,jn:name-a-tight-end-who-wore-88-1999-on,00-0025609,00-0025609,Derek Schouman,fact check: jersey_no_stat_line_before_2013,confirmed
+add,jn:name-a-tight-end-who-wore-88-1999-on,X:DekkJo00,00-0023835,Jon Dekker,fact check: jersey_no_stat_line_before_2013,confirmed
+add,jn:name-a-tight-end-who-wore-88-1999-on,00-0034532,00-0034532,Jordan Franks,fact check: position_on_one_roster_row,confirmed
+remove,jn:name-a-tight-end-who-wore-88-1999-on,00-0031788,00-0031788,Matt Lengel,fact check: extra_number_in_team_seasons,confirmed
+remove,jn:name-a-tight-end-who-wore-88-1999-on,00-0031951,00-0031951,James O'Shaughnessy,fact check: extra_number_in_team_seasons,confirmed
+add,jn:name-a-tight-end-who-wore-88-1999-on,00-0021241,00-0021241,Darnell Sanders,fact check: jersey_no_stat_line_before_2013,confirmed
+add,jn:name-a-tight-end-who-wore-88-1999-on,X:KentRa20,00-0021018,Rashod Kent,fact check: jersey_no_stat_line_before_2013,confirmed
+add,tsn:name-a-player-on-the-2004-colts,00-0022555,00-0022555,Ben Utecht,fact check: 2004 Colts reserve list never read (Wikipedia roster box comes back empty),confirmed
+add,tsn:name-a-player-on-the-2004-colts,X:00-0019915,00-0019915,Patrick Venzke,fact check: 2004 Colts reserve list never read (Wikipedia roster box comes back empty),confirmed
+add,tsn:name-a-player-on-the-2004-colts,,00-0022548,Thomas Houchin,fact check: 2004 Colts reserve list never read (Wikipedia roster box comes back empty),confirmed
+add,otp:name-a-jets-wide-receiver-in-the-1980s,X:Tron Armstrong,,Tron Armstrong,fact check: 1980s-ir-not-in-files,confirmed
+add,oros:name-a-jets-player-in-the-1980s,X:Tron Armstrong,,Tron Armstrong,fact check: 1980s-ir-not-in-files,confirmed
+add,otp:name-a-jets-wide-receiver-in-the-1980s,X:ClayRa22,,Ralph Clayton,fact check: 1980s-ir-not-in-files,confirmed
+add,oros:name-a-jets-player-in-the-1980s,X:ClayRa22,,Ralph Clayton,fact check: 1980s-ir-not-in-files,confirmed
+remove,csk:name-a-player-who-sacked-jon-kitna-1999-on,00-0022793,00-0022793,Antonio Smith,fact check: pbp-sack-moved-by-league,confirmed
+remove,csk:name-a-player-who-sacked-jon-kitna-1999-on,00-0013141,00-0013141,Jeff Posey,fact check: pbp-sack-moved-by-league,confirmed
+add,csk:name-a-player-who-sacked-jon-kitna-1999-on,00-0023466,00-0023466,Mike Patterson,fact check: pbp-team-sack-credited-later,confirmed

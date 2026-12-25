@@ -1516,6 +1516,9 @@ for adds_, _r in FIXQ.values():  # make sure every typed addition has an id befo
         nm_, _, g_ = x_.partition('|')
         if g_ and g_ not in names: person(g_, players.get(g_, {}).get('pfr_id', ''), nm_)
         elif g_ and re.fullmatch(r'[A-Z][a-z]?\.\s?[A-Z][A-Za-z\'-]+', names.get(g_, '')): names[g_] = nm_   # a stub name from a row with none (T.Thomas is Tre Thomas)
+SHOW_NAME = {'00-0029660': 'T.J. Graham'}   # the name fans know (fact check, Dec 25)
+for g_, n_ in SHOW_NAME.items():
+    if g_ in names: names[g_] = n_
 compute_fame()
 pids = sorted(seasons, key=lambda p: -fame[p])
 idx = {p: i for i, p in enumerate(pids)}
@@ -1541,7 +1544,7 @@ ROSTER_K = {'tsn', 'oros', 'otp', 'osb', 'osball', 'sb'}
 GAME_K = {'riv', 'riv2', 'jn', 'jl'}
 PLAYOFF_K = {'lrt', 'lst', 'lwrp', 'lrbp', 'lqbtd', 'ldtd', 'xdbtd'}   # 'ever did' questions that take playoff plays
 def note_for(kind, text, cat):  # one line per kind (twenty-agent audit's notes table)
-    yrs_ = [int(x) for x in re.findall(r'\b(19[89]\d|20[0-2]\d)\b', text)]
+    yrs_ = [int(x) for x in re.findall(r'\b(19[89]\d|20[0-2]\d)s?\b', text)]   # "in the 1980s" counts as 1980
     old_ = bool(yrs_) and max(yrs_) <= 1998
     if kind == 'sbteam': return 'Super Bowl XV (January 1981) on.'
     if kind in ('osbqb', 'osbmvp', 'osbhc'): return 'Super Bowl XV (January 1981) to Super Bowl XXXIII.'
