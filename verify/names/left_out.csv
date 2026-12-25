@@ -4,3 +4,15 @@ add,hcp:name-a-player-who-played-for-the-eagles-under-chip-kelly-1999-on,00-0030
 add,hcp:name-a-player-who-played-for-the-texans-under-gary-kubiak-1999-on,00-0030245,00-0030245,Jawanza Starling,coach_split_season,by_rule,no second source for the game under that coach (play participation files start in 2016)
 add,hcp:name-a-player-who-played-for-the-texans-under-gary-kubiak-1999-on,00-0028144,00-0028144,Justin Rogers,coach_split_season,by_rule,no second source for the game under that coach (play participation files start in 2016)
 add,hcp:name-a-player-who-played-for-the-texans-under-gary-kubiak-1999-on,00-0027734,00-0027734,Ricky Sapp,coach_split_season,by_rule,no second source for the game under that coach (play participation files start in 2016)
+add,s340:name-a-player-listed-at-340-pounds-or-more-1999-on,00-0027750,00-0027750,Chris Scott,size_only_latest_listing,one_source,one-time size listing; the audit suggested leaving it out
+add,s340:name-a-player-listed-at-340-pounds-or-more-1999-on,00-0027784,00-0027784,Clifton Geathers,size_only_latest_listing,one_source,one-time size listing; the audit suggested leaving it out
+add,s340:name-a-player-listed-at-340-pounds-or-more-1999-on,00-0037194,00-0037194,Darian Kinnard,size_only_latest_listing,one_source,one-time size listing; the audit suggested leaving it out
+add,s340:name-a-player-listed-at-340-pounds-or-more-1999-on,00-0023894,00-0023894,Donald Penn,size_only_latest_listing,one_source,one-time size listing; the audit suggested leaving it out
+add,s340:name-a-player-listed-at-340-pounds-or-more-1999-on,00-0036865,00-0036865,Jackson Carman,size_only_latest_listing,one_source,one-time size listing; the audit suggested leaving it out
+add,s340:name-a-player-listed-at-340-pounds-or-more-1999-on,X:JoneJa09,00-0034628,Jaryd Jones-Smith,size_only_latest_listing,one_source,one-time size listing; the audit suggested leaving it out
+add,s340:name-a-player-listed-at-340-pounds-or-more-1999-on,X:KirkJa03,00-0038892,Jaxson Kirkland,size_only_latest_listing,one_source,one-time size listing; the audit suggested leaving it out
+add,s340:name-a-player-listed-at-340-pounds-or-more-1999-on,00-0030063,00-0030063,Johnathan Hankins,size_only_latest_listing,one_source,one-time size listing; the audit suggested leaving it out
+add,s340:name-a-player-listed-at-340-pounds-or-more-1999-on,00-0027941,00-0027941,Marcell Dareus,size_only_latest_listing,one_source,one-time size listing; the audit suggested leaving it out
+add,s340:name-a-player-listed-at-340-pounds-or-more-1999-on,00-0036695,00-0036695,Naquan Jones,size_only_latest_listing,one_source,one-time size listing; the audit suggested leaving it out
+add,s340:name-a-player-listed-at-340-pounds-or-more-1999-on,00-0022866,00-0022866,Nat Dorsey,size_only_latest_listing,one_source,one-time size listing; the audit suggested leaving it out
+add,s340:name-a-player-listed-at-340-pounds-or-more-1999-on,00-0026217,00-0026217,Pat Sims,size_only_latest_listing,one_source,one-time size listing; the audit suggested leaving it out
