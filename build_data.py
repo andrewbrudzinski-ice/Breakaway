@@ -1484,6 +1484,33 @@ FIXQ = {
     'Name a player on the 2010 Titans': (['Ryan Durand|00-0026955'], []), 'Name a player on the 2006 Dolphins': (['Jason Rader|00-0022483'], []),
     'Name a player on the 2010 Cardinals': (['Alfonso Smith|00-0027346'], []),
 }
+# missing-names audit (Dec 25; Andrew picked "Everything"): typed adds and removals by question id (verify/names_fix.csv)
+NF_ADD, NF_REM, NF_LOG = defaultdict(list), defaultdict(set), Counter()
+NF_BAD = []
+def _nf_pid(r):
+    g, p, nm = r['game_id'].strip(), r['player_id'].strip(), r['name'].strip()
+    if g and g in names: return g
+    if p and (p in seasons or p in players): return person(p, players.get(p, {}).get('pfr_id', ''), nm)
+    if g.startswith('X:00-'): return person(g[2:], '', nm)
+    if re.fullmatch(r'X:[A-Za-z]{4}[A-Za-z]{2}\d\d', g): return person('', g[2:], nm)
+    if g.startswith('X:'):
+        if g not in names: names[g] = nm; seasons.setdefault(g, [])
+        return g
+    if g: return person(g, '', nm)
+    c_ = [k_ for k_, v_ in names.items() if v_ == nm and k_.startswith('X:')]
+    if len(c_) == 1: return c_[0]
+    k_ = 'X:' + nm + '|'
+    if k_ not in names: names[k_] = nm; seasons.setdefault(k_, [])
+    return k_
+_nff = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'verify', 'names_fix.csv')
+if os.path.exists(_nff):
+    for r in csv.DictReader(open(_nff, encoding='utf-8')):
+        if r['action'] == 'remove':
+            g_ = r['game_id'] if r['game_id'] in names else (r['player_id'] or r['game_id'])
+            NF_REM[r['question_id']].add(g_); continue
+        p_ = _nf_pid(r)
+        if norm(names.get(p_, '')) != norm(r['name']) and _nk(names.get(p_, '')) != _nk(r['name']): NF_BAD.append((r['question_id'], r['name'], p_, names.get(p_)))
+        NF_ADD[r['question_id']].append(p_)
 for adds_, _r in FIXQ.values():  # make sure every typed addition has an id before fame and the names list are set
     for x_ in adds_:
         nm_, _, g_ = x_.partition('|')
@@ -1517,6 +1544,8 @@ def note_for(kind, text, cat):  # one line per kind (twenty-agent audit's notes 
     yrs_ = [int(x) for x in re.findall(r'\b(19[89]\d|20[0-2]\d)\b', text)]
     old_ = bool(yrs_) and max(yrs_) <= 1998
     if kind == 'sbteam': return 'Super Bowl XV (January 1981) on.'
+    if kind in ('osbqb', 'osbmvp', 'osbhc'): return 'Super Bowl XV (January 1981) to Super Bowl XXXIII.'
+    if kind == 'ypo': return 'Playoff games only.'
     if kind == 'awd': return 'Associated Press awards for the 1980 to 2025 seasons.'
     if kind in ('tsn', 'oros', 'otp') and old_: return "Anyone on the season roster counts."   # the 1980-98 files don't list injured reserve
     if kind in ('osb', 'osball'): return 'Anyone on the season roster counts, injured reserve included.'
@@ -1569,6 +1598,14 @@ for text, kind, team, local, cat, members, subj in pending:
             p_ = (g_ if g_ in names else person(g_, players.get(g_, {}).get('pfr_id', ''), nm_)) if g_ else fpid(nm_)
             if p_: members[p_] = mv; FIX_DONE['added'] += 1
             else: print('FIXQ: no such player', nm_)
+    qid0_ = kind + ':' + re.sub('[^a-z0-9]+', '-', text.replace('the Washington', 'Washington').lower()).strip('-')[:70]
+    if qid0_ in NF_REM:
+        for p_ in [p_ for p_ in members if p_ in NF_REM[qid0_]]: del members[p_]; NF_LOG['removed'] += 1
+    if qid0_ in NF_ADD:
+        mv = sorted(members.values())[len(members) // 2] if members else 1
+        for p_ in NF_ADD[qid0_]:
+            if p_ in members: NF_LOG['already in'] += 1
+            else: members[p_] = mv; NF_LOG['added'] += 1
     if kind == 'tsn':  # one person under two ids (Jason Stewart, 2004 Colts): keep the better-known id
         byn = defaultdict(list)
         for p_ in members: byn[names.get(p_)].append(p_)
@@ -1764,6 +1801,7 @@ for q in qs:
     elif yrs_ and '(1980 on)' not in t and '(1999 on)' not in t and 'since' not in t: era['one season or decade, 1999 on'] += 1
     else: era['all eras'] += 1
 print('era balance:', dict(era))
+print('missing names audit:', dict(NF_LOG), '| questions', len(NF_ADD), '| name differs:', len(NF_BAD), NF_BAD[:30])
 print('typed answer fixes:', dict(FIX_DONE), '| official totals not matched:', sorted(set(OFFICIAL) - OFF_USED)[:8])
 # ---- names: the page's aliases must point at book names, and an alias key must never be a book name (Jimbo Covert) ----
 def pnorm(x):  # the page's norm()
@@ -1861,6 +1899,14 @@ for g, r in players.items():   # roster aliases whose name has namesakes: pin th
         if pnorm(names[g]) != k_: PIN.setdefault(k_, [pids.index(g)] if g in idx else []); genal.pop(k_, None)
 PIN = {k_: v_ for k_, v_ in PIN.items() if v_}
 for k_, ns_ in FORMER.items(): FORM[pnorm(k_)] = [_ix[n_][0] for n_ in ns_ if _ix.get(n_)]
+# usual names the missing-names audit found refused (KGB, Robbie Anderson, Marion Barber III): they count like an old name, never over a namesake who is an answer
+_nsf = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'verify', 'names_spell.csv')
+if os.path.exists(_nsf):
+    for r in csv.DictReader(open(_nsf, encoding='utf-8')):
+        p_ = r['game_id'] if r['game_id'] in idx else r['player_id']
+        if p_ not in idx: print('spelling: no id for', r['typed']); continue
+        k_ = pnorm(r['typed']); FORM.setdefault(k_, [])
+        if idx[p_] not in FORM[k_]: FORM[k_].append(idx[p_])
 print('other-name aliases from rosters:', len(genal), '| pinned nicknames:', len(PIN))
 # wording fixes on the text only, so question ids (and locked days) stay as they are (twenty-agent audit, labels)
 def relabel(t):

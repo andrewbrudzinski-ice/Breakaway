@@ -1,0 +1,6 @@
+action,question_id,game_id,player_id,name,cause,status,why
+add,hcp:name-a-player-who-played-for-the-eagles-under-chip-kelly-1999-on,00-0031688,00-0031688,Denzel Rice,coach_split_season,by_rule,no second source for the game under that coach (play participation files start in 2016)
+add,hcp:name-a-player-who-played-for-the-eagles-under-chip-kelly-1999-on,00-0030706,00-0030706,Josh Andrews,coach_split_season,by_rule,no second source for the game under that coach (play participation files start in 2016)
+add,hcp:name-a-player-who-played-for-the-texans-under-gary-kubiak-1999-on,00-0030245,00-0030245,Jawanza Starling,coach_split_season,by_rule,no second source for the game under that coach (play participation files start in 2016)
+add,hcp:name-a-player-who-played-for-the-texans-under-gary-kubiak-1999-on,00-0028144,00-0028144,Justin Rogers,coach_split_season,by_rule,no second source for the game under that coach (play participation files start in 2016)
+add,hcp:name-a-player-who-played-for-the-texans-under-gary-kubiak-1999-on,00-0027734,00-0027734,Ricky Sapp,coach_split_season,by_rule,no second source for the game under that coach (play participation files start in 2016)
