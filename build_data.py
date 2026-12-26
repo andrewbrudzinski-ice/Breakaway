@@ -1541,6 +1541,7 @@ keep_ids = set()
 if SCHED and os.path.exists(SCHED):
     try: keep_ids = {i for k, v in json.load(open(SCHED)).items() if int(k) <= (TODAY - date(2026, 12, 21)).days + 3 for i in v}  # days already played, today and the next two keep theirs
     except Exception: pass
+DROP_Q = {'cpos:name-a-defensive-lineman-who-went-to-college-at-hinds-cc-1999-on'}   # Andrew, Dec 26: "Drop it" (junior college data too thin for a complete list)
 qs = []
 SUBJ_TOP = {'ctdto': 700}  # a connection question is only fair when the player it names is well known
 dropped = Counter()
@@ -1635,6 +1636,7 @@ for text, kind, team, local, cat, members, subj in pending:
             for p_ in sorted(ps, key=lambda x: (-fame.get(x, 0), x))[1:]: del members[p_]; FIX_DONE['merged'] += 1
     qid = kind + ':' + re.sub('[^a-z0-9]+', '-', text.replace('the Washington', 'Washington').lower()).strip('-')[:70]
     if subj and idx[subj] >= SUBJ_TOP.get(kind, 1200) and qid not in keep_ids: dropped['obscure subject'] += 1; continue
+    if qid in DROP_Q: dropped['taken out at Andrew\'s ask'] += 1; continue
     vs_ = sorted(members.values()); med_ = vs_[len(vs_) // 2] if vs_ else 0
     lowk = kind in ('tsn', 'oros', 'col', 'tcol', 'cpos', 'osb', 'osball', 'otp')  # roster and college lists, where a lineman has almost no stat value
     sc = {p: (0.35*math.log1p(max(v, 0)) + 0.65*math.log1p(max(fame[p], 0)) - 0.5) if lowk and v < 0.2 * med_ else
