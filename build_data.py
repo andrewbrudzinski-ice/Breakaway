@@ -706,13 +706,15 @@ leagueq(lambda s: s['rec'] >= 10, lambda s: s['recyd'], 'Name a rookie with 10+ 
 # ---- single games (weekly stats, 1999 to this week) ----
 teamset = defaultdict(set); gfeat = defaultdict(list); tseason = defaultdict(set); spec = defaultdict(list)
 gday = {}; gcoach = {}; underc = defaultdict(lambda: defaultdict(int))  # (coach, team) -> pid -> games played for that coach
+COACHWK = {(r['season'], r['week'], r['team']): r['coach'] for r in csv.DictReader(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'verify', 'facts', 'coach_weeks.csv'), encoding='utf-8'))}
+def rcoach(r, side): return cfix(COACHWK.get((r['season'], r['week'], r[side + '_team'])) or r[side + '_coach'], r[side + '_team'])  # weeks the schedule file gives to a coach already fired (fact check, Dec 26)
 def cfix(c, code):
     if c == 'Jay Rosburg': return 'Jerry Rosburg'                  # the schedule file's spelling of the 2022 Broncos interim coach
     if c == 'Jim Mora': return 'Jim Mora Sr.' if TEAM.get(code) in ('Colts', 'Saints') else 'Jim Mora Jr.'  # father (Colts) and son (Falcons, Seahawks)
     return c
 for r in csv.DictReader(open(f'{DL}/sched.csv', encoding='utf-8')):
     for side in ('home', 'away'):
-        if r[side + '_coach']: gcoach[(r['season'], r['week'], TEAM.get(r[side + '_team']))] = cfix(r[side + '_coach'], r[side + '_team'])
+        if r[side + '_coach']: gcoach[(r['season'], r['week'], TEAM.get(r[side + '_team']))] = rcoach(r, side)
         gday[(r['season'], r['week'], TEAM.get(r[side + '_team']))] = (r['gameday'], r['weekday'], r['game_type'])  # by franchise, so STL/SD/OAK games match LA/LAC/LV stats
 def special(season, week, team):
     g = gday.get((season, week, TEAM.get(team)))
@@ -816,6 +818,10 @@ for r in RES_ADD:
     if pid not in tseason[(r['team'], r['season'])]: tseason[(r['team'], r['season'])].add(pid); res_added += 1
 print('whole-season reserve players added:', res_added)
 # played a game for a team: stats, snaps (2013 on) or weekly game rosters (2002 on); 1999-2001 rosters' active players
+# roster rows checked by hand (fact check, Dec 26): who really played for a club that season (1991-2012), against the roster files' status
+_FCD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'verify', 'facts')
+FCP = {(int(r['season']), r['club'], r['game_id']): r for r in csv.DictReader(open(os.path.join(_FCD, 'played.csv'), encoding='utf-8'))}
+TR = {k: r['played'] == 'yes' for k, r in FCP.items()}
 PLAYED = defaultdict(set, {k: {(s_['y'], s_['team']) for s_ in ss} for k, ss in tsplit.items() if ss})
 rname_ = {}
 for y in range(1999, 2002):
@@ -837,6 +843,14 @@ for g, yts in TSG.items():   # a game for that team: snaps or (2002-12 linemen) 
 for pid, ps_ in post.items():   # playoff games count as games
     for d in ps_: PLAYED[pid].add((d['y'], d['team']))
 print('team seasons added from weekly rosters and snaps:', ts_added)
+for (y_, t_, p_), v_ in TR.items():
+    if y_ < 1999: continue
+    if v_:
+        nm_ = FCP[(y_, t_, p_)]['name']
+        if p_ not in names and re.fullmatch(r'\d\d-\d{7}', p_): p_ = person(p_, players.get(p_, {}).get('pfr_id', ''), nm_)
+        elif p_ not in names: names[p_] = nm_; seasons.setdefault(p_, [])
+        PLAYED[p_].add((y_, t_)); tseason[(t_, y_)].add(p_)
+    else: PLAYED[p_].discard((y_, t_))
 for (t_, y_), ps_ in tseason.items():
     for pid in ps_: onteam[pid].add(t_)
 for t, ys in wins.items():
@@ -909,10 +923,10 @@ cg = defaultdict(lambda: defaultdict(int)); sbc = set()
 for r in csv.DictReader(open(f'{DL}/sched.csv', encoding='utf-8')):
     if int(r['season']) < 1999 or r['home_score'] in ('', 'NA'): continue
     for side in ('home', 'away'):
-        t = TEAM.get(r[side + '_team']); c = cfix(r[side + '_coach'], r[side + '_team'])
+        t = TEAM.get(r[side + '_team']); c = rcoach(r, side)
         if t and c: cg[c][t] += 1
     if r['game_type'] == 'SB':
-        w = 'home' if f(r['home_score']) > f(r['away_score']) else 'away'; sbc.add(cfix(r[w + '_coach'], r[w + '_team']))
+        w = 'home' if f(r['home_score']) > f(r['away_score']) else 'away'; sbc.add(rcoach(r, w))
 cid = {}
 for c, tg in cg.items():
     key = 'C:' + c; names[key] = c; seasons.setdefault(key, []); extra_fame[key] += sum(tg.values()) * 12; cid[c] = key
@@ -1030,6 +1044,7 @@ if os.path.exists(_opf):
         else: OLD_PLAYED_ANY.add((r['team'], r['name']))
 def old_keep(r, y, t, nm):
     st = r.get('status', '')
+    if y >= 1991 and 'gsis_id' in r and TR.get((y, t, old_pid(r, nm))): return True
     if (y, t, nm) in OLD_NEVER: return False
     if (y, t, nm) in OLD_PLAYED or ((t, nm) in OLD_PLAYED_ANY and y >= 1990): return True
     return st not in (OLD_DROP_80 if y <= 1990 else OLD_DROP)
@@ -1044,7 +1059,7 @@ for y in range(1980, 1999):
         if not t or not nm or not old_keep(r, y, t, nm): continue
         pid = old_pid(r, nm)
         ros[(t, 1980 if y <= 1989 else 1990)][pid].add(y)
-        if r.get('status', '') not in OLD_NOGAME: ros_pl[pid].add(t)
+        if TR.get((y, t, pid), r.get('status', '') not in OLD_NOGAME): ros_pl[pid].add(t)
 for r in RES_ADD:   # 1980-98 whole-season reserve players (roster questions only, not played-for-both)
     if r['season'] < 1999: ros[(r['team'], 1980 if r['season'] <= 1989 else 1990)][old_pid({'gsis_id': '', 'birth_date': ''}, r['name'])].add(r['season'])
 # played for both rivals, 1980 on: 1980-98 rosters plus 1999-on games and injured reserve
@@ -1325,7 +1340,7 @@ for r in csv.DictReader(open(f'{DL}/sched.csv', encoding='utf-8')):
     if y < 1999 or y >= CUR + 1: continue
     for side in ('home', 'away'):
         t = TEAM.get(r[side + '_team'])
-        if t and r[side + '_coach']: cten[(cfix(r[side + '_coach'], r[side + '_team']), t)].add(y)
+        if t and r[side + '_coach']: cten[(rcoach(r, side), t)].add(y)
 cgames = defaultdict(lambda: defaultdict(int))  # (team, season) -> coach -> games coached
 for (y_, w_, t_), c_ in gcoach.items():
     if t_ and int(y_) >= 1999: cgames[(t_, int(y_))][c_] += 1
@@ -1516,7 +1531,7 @@ for adds_, _r in FIXQ.values():  # make sure every typed addition has an id befo
         nm_, _, g_ = x_.partition('|')
         if g_ and g_ not in names: person(g_, players.get(g_, {}).get('pfr_id', ''), nm_)
         elif g_ and re.fullmatch(r'[A-Z][a-z]?\.\s?[A-Z][A-Za-z\'-]+', names.get(g_, '')): names[g_] = nm_   # a stub name from a row with none (T.Thomas is Tre Thomas)
-SHOW_NAME = {'00-0029660': 'T.J. Graham'}   # the name fans know (fact check, Dec 25)
+SHOW_NAME = {'00-0029660': 'T.J. Graham', '00-0035298': 'Scotty Miller', '00-0021530': 'Scottie Vines', '00-0027050': 'DeAndre Levy', '00-0035547': 'Jody Fortson'}   # the name fans know (fact check, Dec 25)
 for g_, n_ in SHOW_NAME.items():
     if g_ in names: names[g_] = n_
 compute_fame()
@@ -1547,6 +1562,10 @@ def note_for(kind, text, cat):  # one line per kind (twenty-agent audit's notes 
     yrs_ = [int(x) for x in re.findall(r'\b(19[89]\d|20[0-2]\d)s?\b', text)]   # "in the 1980s" counts as 1980
     old_ = bool(yrs_) and max(yrs_) <= 1998
     if kind == 'sbteam': return 'Super Bowl XV (January 1981) on.'
+    if kind in ('hc100', 'q4t', 'mnfi', 'mnfp', 'mnfr', 'mnfw'): return 'Playoff games count too.'          # fact check, Dec 26
+    if kind == 'osk1980': return 'Regular season only. Sacks from 1980 and 1981 count too.'
+    if kind in ('st2r', 'qrk', 'olead', 'op4k') or kind.startswith(('oru', 'orec', 'osk', 'oint', 'optd')): return 'Regular season only.'
+    if kind == 'mic': return 'Anyone on an NFL roster from 1999 on counts.'
     if kind in ('osbqb', 'osbmvp', 'osbhc'): return 'Super Bowl XV (January 1981) to Super Bowl XXXIII.'
     if kind == 'ypo': return 'Playoff games only.'
     if kind == 'awd': return 'Associated Press awards for the 1980 to 2025 seasons.'
@@ -1569,7 +1588,7 @@ def note_for(kind, text, cat):  # one line per kind (twenty-agent audit's notes 
     if kind == 'mcur': return 'Any deal signed in 2026: new deals, extensions and rookie deals.'
     if kind.startswith('ldy'): return None
     if cat == 'now' or 'this season' in text: return 'This regular season.'
-    if kind.startswith(('tdr', 'otr', 'colr1', 'ldqb', 'ldwr', 'ldrb', 'ldte', 'oqb', 'otpb', 'tdpb', 'ldpb', 'ldap', 'ldlate')): return 'Supplemental draft picks count.' + (' Houston Oilers picks count.' if 'Titans' in text else '')
+    if kind.startswith(('tdr', 'otr', 'colr1', 'ldqb', 'ldwr', 'ldrb', 'ldte', 'oqb', 'otpb', 'tdpb', 'ldpb', 'ldap', 'ldlate')): return 'Supplemental draft picks count.' + (' Houston Oilers picks count.' if 'Titans' in text and not (yrs_ and min(yrs_) >= 1999 and '1980' not in text) else '')
     if kind == 'ld1': return 'Regular draft only.'
     if kind == 'fn': return 'First name as the player is listed.'
     if kind == 'hcp': return 'Seasons from 1999 on.'

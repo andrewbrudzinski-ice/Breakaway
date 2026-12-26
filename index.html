@@ -159,7 +159,7 @@ details.ans p{margin:0 12px 10px;font-size:15px}details.ans mark{background:var(
     <div class="cell"><b id="sDown">1st &amp; 10</b><span>Down</span></div>
     <div class="cell"><b id="sBall">Own 25</b><span>Ball on</span></div>
     <div class="cell"><b id="sPlay">0 / 12</b><span>Plays</span></div>
-    <div class="clock" id="clock"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="23" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="5"/><circle id="ring" cx="27" cy="27" r="23" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="0"/></svg><b id="sClock">20</b></div>
+    <div class="clock" id="clock"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="23" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="5"/><circle id="ring" cx="27" cy="27" r="23" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="0"/></svg><b id="sClock">25</b></div>
   </div>
 
   <section class="card" id="card">
@@ -170,18 +170,18 @@ details.ans p{margin:0 12px 10px;font-size:15px}details.ans mark{background:var(
   <section class="card extra faq" id="faq">
     <h3>FAQ</h3>
     <details><summary>How does scoring work?</summary><p>Each answer is ranked against every player who fits the question. The most common tenth gain 5 yards (Common), then 7 (Solid), 10 (Deep cut), 20 (Rare), and the rarest tenth gain 35 (Breakaway). Gain 10 yards in four downs to keep the drive going. A touchdown is 7 points and a field goal is 3. If a drive ends with plays left, a new one starts from your own 25, and your points add up over all 12 plays.</p></details>
-    <details><summary>Who decides what counts as rare?</summary><p>The game does, ahead of time. It scores each answer from how much that player did for the team or stat in the question, plus how well known he is overall. A star who spent one season somewhere is a rare answer for that team.</p></details>
-    <details><summary>Why did a real player get "No gain"?</summary><p>He played, but he doesn't fit that question, for example the wrong team, years or position. Most questions cover 1999 to now; older questions say so, like "in the 1980s" or "(1980 on)".</p></details>
-    <details><summary>Do I need to spell names exactly?</summary><p>No. Small typos are fine, a last name works when only one answer fits, and common nicknames like Megatron or Beast Mode work too.</p></details>
-    <details><summary>Does the clock stop if I leave?</summary><p>No. The clock keeps running if you reload, switch apps or open the help screen. If it runs out while you're away, the play is a sack for a loss of 5.</p></details>
+    <details><summary>Who decides what counts as rare?</summary><p>The game does, ahead of time. It scores each answer from how much that player did for the team or stat in the question, plus how well known he is overall. A star who spent one season somewhere is a rarer answer for that team than for his main one.</p></details>
+    <details><summary>Why did a real player get "No gain"?</summary><p>He played, but he doesn't fit that question, for example the wrong team, years or position. Most questions cover 1999 to now; older questions say so, like "in the 1980s" or "(1980 on)". "Played for both" questions go back to 1980.</p></details>
+    <details><summary>Do I need to spell names exactly?</summary><p>No. Small typos are fine, an uncommon last name works on its own (add the first name when many players share it, like Brady or Jackson), and common nicknames like Megatron or Beast Mode work too.</p></details>
+    <details><summary>Does the clock stop if I leave?</summary><p>No. The clock keeps running if you reload, switch apps or open the help screen. If it runs out while you're away, you're sacked for a loss of 5, or miss the kick if it was a field goal try.</p></details>
     <details><summary>When is there a new drive?</summary><p>Every day at midnight Eastern. Everyone gets the same drive that day.</p></details>
     <details><summary>Can I play old drives or practice?</summary><p>Yes. Open the menu (top right) for past drives and themed practice packs. Neither counts toward your stats or streak.</p></details>
     <details><summary>Where are my stats and ratings kept?</summary><p>On this device, in your browser. Clearing your browser data clears them.</p></details>
-    <details><summary>Where does the data come from?</summary><p>nflverse, an open football data project (CC BY 4.0), with contract data from Over The Cap. Stats are updated every night.</p></details>
+    <details><summary>Where does the data come from?</summary><p>nflverse, an open football data project (CC BY 4.0), with contract data from Over The Cap. Awards, older seasons and corrections are checked by hand against other public sources. Stats are updated every night.</p></details>
     <details><summary>Is this affiliated with a league or team?</summary><p>No. House Call is an independent fan game.</p></details>
   </section>
 
-  <p class="foot">Player data from <a href="https://github.com/nflverse/nflverse-data" target="_blank" rel="noopener">nflverse</a> (CC BY 4.0): stats from 1999 to this season, rosters and the draft back to 1980, single games, play-by-play, combine, trades, playoffs and coaches. Contracts from Over The Cap via nflverse. <span id="built"></span> Not affiliated with any league or team.</p>
+  <p class="foot">Player data from <a href="https://github.com/nflverse/nflverse-data" target="_blank" rel="noopener">nflverse</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), with corrections by House Call: stats from 1999 to this season, rosters and the draft back to 1980, single games, play-by-play, combine, trades, playoffs and coaches. Contracts from Over The Cap via nflverse. <span id="built"></span> Not affiliated with any league or team.</p>
 </div>
 
 <div class="overlay" id="ov"></div>
@@ -590,7 +590,7 @@ const ladder=()=>`<div class="ladder">${TIERS.map(t=>`<span class="chip" style="
 const TIPS={
   play:`<b>How it works:</b> type any player who fits. The rarer he is, the more yards you gain. Wrong guesses cost nothing, but the clock does.`,
   downs:`<b>Moving the chains:</b> gain 10 yards in 4 downs for a first down. Common answers gain ${TIERS[0].y}, rare ones can do it in one play.`,
-  decide:`<b>4th down:</b> go for it, or kick if you're close enough. Inside the opponent 20, any answer makes the kick.`,
+  decide:`<b>4th down:</b> go for it, or kick if you're close enough. At the opponent 20 or closer, any answer makes the kick.`,
   kick:`<b>Field goal:</b> the farther out you are, the rarer the answer has to be.`,
   over:`<b>That's the drive.</b> A new one comes out every day at midnight Eastern. The menu (top right) has past drives and practice packs.`};
 function tip(k){if(DB.tips[k])return'';DB.tips[k]=1;save();return `<div class="tip">${TIPS[k]}</div>`}
@@ -600,7 +600,7 @@ function scrPre(){stopClock();tick();
   card().innerHTML=`<div class="kicker">${mode==='daily'?"Today's drive":mode==='archive'?`Past drive #${S.n} · ${esc(dayDate(S.n))}`:S.pack?`Practice: ${esc(S.pack)}`:'Practice drive'}</div>
   <h2 class="q">12 plays. Ball on your own 25. Score as often as you can, and name rare players to gain big yards.</h2>
   ${DB.tips.play?'':'<div class="tip"><b>First time?</b> Just kick off. Short tips will show you the rest as you play.</div>'}
-  <p class="note">Each question is a play with a ${CLOCK}-second clock. Guess as many times as you like; the first answer that fits is the play. Common names gain ${TIERS[0].y} yards, the deepest cuts gain ${TIERS[4].y}.</p>
+  <p class="note">Each question is a play with a ${CLOCK}-second clock. Guess as many times as you like; the first answer that fits is the play. Common names gain ${TIERS[0].y} yards, the rarest gain ${TIERS[4].y}.</p>
   ${ladder()}<p></p><button class="btn big" id="go">Kick off</button>`;
   $('go').onclick=()=>{S.st='play';save();render()}}
 function kbCheck(){const vv=self.visualViewport;if(!vv)return;const open=vv.height<innerHeight*0.78&&document.activeElement?.id==='ans';document.body.classList.toggle('kb',open);if(open)document.querySelector('.board')?.scrollIntoView({block:'start'})}
@@ -627,8 +627,8 @@ function scrDecide(){stopClock();
   const req=kickReq(S.pos),inR=req>=0;
   card().innerHTML=`<div class="kicker">4th & ${S.marker>=100?'Goal':S.marker-S.pos} · ball on ${esc(ballText(S.pos))}</div>
   <h2 class="q">Go for it or kick?</h2>${tip('decide')}<div class="choices">
-  <button class="btn big" id="cGo">Go for it<small>Make the line and keep the drive alive. ${inR?'Fall short and you still get a field goal try, one play later.':'Fall short and a new drive starts from your 25.'}</small></button>
-  <button class="btn big alt" id="cKick" ${inR?'':'disabled'}>${inR?`Kick a ${kickDist(S.pos)}-yard field goal<small>One more question. Needs ${req?TIERS[req].n+' or better':'any answer that fits'}.</small>`:'Out of field goal range<small>Get to the opponent 45 to try a kick.</small>'}</button></div>`;
+  <button class="btn big" id="cGo">Go for it<small>Make the line and keep the drive alive. ${inR?'Fall short and you still get a field goal try if you\'re in range after the play.':'Fall short and the drive is over, unless you reach the opponent 45 and get a kick.'}</small></button>
+  <button class="btn big alt" id="cKick" ${inR?'':'disabled'}>${inR?`Kick a ${kickDist(S.pos)}-yard field goal<small>Uses one of your plays. Needs ${req?TIERS[req].n+' or better':'any answer that fits'}.</small>`:'Out of field goal range<small>Get to the opponent 45 to try a kick.</small>'}</button></div>`;
   $('cGo').onclick=()=>{S.st='play';save();render()};
   if(inR)$('cKick').onclick=()=>{S.st='kick';save();render()}}
 
@@ -765,11 +765,11 @@ function help(){
   <li>Each question is a play. Name a pro player who fits. Guess as many times as you like in ${CLOCK} seconds; the first answer that fits is the play.</li>
   <li>The rarer your answer, the more yards: ${TIERS.map(t=>`${t.n} ${t.y}`).join(', ')}.</li>
   <li>Gain 10 yards in 4 downs for a first down. If the clock runs out you're sacked for a loss of ${SACK}. The clock keeps running if you open this screen, leave or reload.</li>
-  <li>On 4th down, go for it or kick a field goal. The kick is one more question: inside the opponent 20 any answer is good, from the 20 to the 35 you need Solid or better, from the 35 to the 45 you need a Deep cut or better.</li>
+  <li>On 4th down, go for it or kick a field goal. The kick is one more question and uses one of your plays: at the opponent 20 or closer any answer is good, from the 21 to the 35 you need Solid or better, from the 36 to the 45 a Deep cut or better.</li>
   <li>Stopped on 4th down inside the opponent 45? You still get a field goal try before the new drive.</li>
   <li>What counts: anyone on a team's season roster counts for roster questions, injured reserve included. "Played for both" and jersey questions need a real game. The line under a question says when only the regular season counts, or when playoff games count too.</li>
   <li>You get ${POOL} plays. Score, or turn it over, with plays left and a new drive starts from your own 25, so every question gets played. Points add up: 7 a touchdown, 3 a field goal. Run out of plays and you get one last kick if you're in range.</li></ul>
-  <p class="note">Questions cover players from 1999 to this season, plus team rosters and the draft back to 1980, single-game performances, jersey numbers, team and league leaders, the combine, trades, contracts, head coaches, who caught or sacked which quarterback, the playoffs and Super Bowl winners. Each day mixes eras, with one question about this season. Last names work when only one answer fits. Small typos are fine. A real player who doesn't fit gets "No gain".</p>`);
+  <p class="note">Questions cover players from 1999 to this season, plus team rosters and the draft back to 1980, single-game performances, jersey numbers, team and league leaders, the combine, trades, contracts, AP awards, head coaches, who caught passes from or sacked which quarterback, the playoffs and Super Bowl winners. Each day mixes eras, usually with one question about this season. Uncommon last names work on their own; add a first name when many players share it. Small typos are fine. A real player who doesn't fit gets "No gain".</p>`);
 }
 function histChart(){const today=dayNo(),from=Math.max(1,today-29);let h='',c={td:0,fg:0,no:0};
   for(let n=from;n<=today;n++){const g=DB.games[n],k=!g?(n===today?'':'miss'):g.st!=='over'?'':g.res==='td'?'td':g.res==='fg'?'fg':'no';if(c[k]!=null)c[k]++;
@@ -787,7 +787,7 @@ function menu(){const st=DB.stats,today=dayNo();
   ${(()=>{const c=[0,0,0,0,0];let sk=0,tot=0,secs=0,ns=0;Object.values(DB.games).forEach(g=>(g.plays||[]).forEach(p=>{tot++;if(p.t<0)sk++;else c[p.t]++;if(p.s!=null){secs+=p.s;ns++}}));
     return tot?`<p class="note">Your answers so far (${tot} plays): ${TIERS.map((t,i)=>`${t.n} ${Math.round(100*c[i]/tot)}%`).join(', ')}, sacks ${Math.round(100*sk/tot)}%${ns?`. Average time per answer: ${(secs/ns).toFixed(1)} seconds`:''}.</p>`:''})()}
   <h2>Last 30 drives</h2>${histChart()}
-  <p class="note">Day streak ${st.streak||0}. ${!st.pauseAt||today-st.pauseAt>=7?'Your streak pause is ready: miss one day this week and the streak keeps going.':`Your streak pause comes back on ${esc(dayDate(st.pauseAt+7))}.`}</p>
+  <p class="note">Day streak ${(()=>{const g=today-(st.last||0);return g<=1||(g===2&&(!st.pauseAt||today-st.pauseAt>=7))?st.streak||0:0})()}. ${!st.pauseAt||today-st.pauseAt>=7?'Your streak pause is ready: miss one day this week and the streak keeps going.':`Your streak pause comes back on ${esc(dayDate(st.pauseAt+7))}.`}</p>
   <label class="toggle">Buzz on big plays (phones that support it)<input type="checkbox" id="tBuzz" ${DB.buzz!==false?'checked':''}></label>
   <h2>Past drives</h2>${past.length?`<ul class="list">${past.map(n=>`<li><button class="btn alt" data-day="${n}">#${n} · ${esc(dayDate(n))}<small>${esc(resLabel(DB.games[n]||DB.arch[n])||'Not played')}</small></button></li>`).join('')}</ul>`:'<p class="note">Each day\'s drive joins this list once the day is over.</p>'}
   ${packs.length?`<h2>Practice packs</h2><ul class="list">${packs.map(p=>`<li><button class="btn alt" data-pack="${esc(p.k)}">${esc(p.name)}<small>${p.n} questions</small></button></li>`).join('')}</ul>`:''}

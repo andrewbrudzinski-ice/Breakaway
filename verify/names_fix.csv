@@ -906,7 +906,6 @@ add,oap1980:name-a-first-team-all-pro-drafted-in-the-1980s,X:ZimmGa00,00-0018511
 add,oap1980:name-a-first-team-all-pro-drafted-in-the-1980s,X:GrayMe00,00-0006282,Mel Gray,supplemental_allpro_zero,confirmed
 add,oap1980:name-a-first-team-all-pro-drafted-in-the-1980s,00-0017567,00-0017567,Reggie White,supplemental_allpro_zero,confirmed
 add,oap1980:name-a-first-team-all-pro-drafted-in-the-1980s,00-0018441,00-0018441,Steve Young,supplemental_allpro_zero,confirmed
-add,thc:name-a-head-coach-of-the-dolphins-1999-on,,C-dan-campbell,Dan Campbell,interim_coach_missing,confirmed
 add,cpos:name-a-linebacker-who-went-to-college-at-florida-1999-on,00-0037310,00-0037310,James Houston,transfer_school_missing,confirmed
 add,cpos:name-a-linebacker-who-went-to-college-at-florida-1999-on,00-0038711,00-0038711,Mohamoud Diabate,transfer_school_missing,confirmed
 add,cpos:name-a-linebacker-who-went-to-college-at-south-carolina-1999-on,00-0037057,00-0037057,Keir Thomas,transfer_school_missing,confirmed
@@ -1672,7 +1671,6 @@ add,tdr23:name-a-player-the-browns-drafted-in-the-2nd-or-3rd-round-1980-on,,,Dou
 add,tdr23:name-a-player-the-browns-drafted-in-the-2nd-or-3rd-round-1980-on,,,John Bond,supplemental_1984,confirmed
 add,tdr23:name-a-player-the-browns-drafted-in-the-2nd-or-3rd-round-1980-on,X:RobiTo21,ROB767380,Tommy Robison,supplemental_1984,confirmed
 add,ttr:name-a-player-the-browns-traded-away-2002-on,00-0029303,00-0029303,Billy Winn,trade_not_in_file,confirmed
-add,ttr:name-a-player-the-browns-traded-away-2002-on,00-0027628,00-0027628,Brian Sanford,trade_not_in_file,confirmed
 add,ttr:name-a-player-the-browns-traded-away-2002-on,00-0031375,00-0031375,Terrance West,trade_not_in_file,confirmed
 add,tdr23:name-a-player-the-buccaneers-drafted-in-the-2nd-or-3rd-round-1980-on,,,Alex Clark,supplemental_1984,confirmed
 add,tdr23:name-a-player-the-buccaneers-drafted-in-the-2nd-or-3rd-round-1980-on,X:SileDa20,SIL237308,Dan Sileo,supplemental_later,confirmed
@@ -3851,3 +3849,502 @@ remove,osball:name-a-player-on-a-super-bowl-winning-team-from-1980-to-1998,X:Sta
 add,osball:name-a-player-on-a-super-bowl-winning-team-from-1980-to-1998,X:AdamSt20,,Stan Adams,fact check: two entries for one man,confirmed
 remove,tsn:name-a-player-on-the-1983-raiders,X:Stan Adams|,,Stan Adams,fact check: two entries for one man,confirmed
 add,tsn:name-a-player-on-the-1983-raiders,X:AdamSt20,,Stan Adams,fact check: two entries for one man,confirmed
+add,tsn:name-a-player-on-the-2009-chargers,00-0025910,00-0025910,Simeon Castille,"fact check: dev-row-but-played (weekly/season row says practice squad, box scores have him)",confirmed
+add,tsn:name-a-player-on-the-2009-chargers,,00-0024739,Andre Coleman,"fact check: dev-row-but-played (weekly/season row says practice squad, box scores have him)",confirmed
+add,tsn:name-a-player-on-the-2009-chargers,X:ClarCo21,,Corey Clark,fact check: no-row-for-the-season,confirmed
+add,hcp:name-a-player-who-played-for-the-chargers-under-norv-turner-1999-on,00-0025910,00-0025910,Simeon Castille,"fact check: dev-row-but-played (weekly/season row says practice squad, box scores have him)",confirmed
+add,hcp:name-a-player-who-played-for-the-chargers-under-norv-turner-1999-on,,00-0024739,Andre Coleman,"fact check: dev-row-but-played (weekly/season row says practice squad, box scores have him)",confirmed
+add,riv2:name-a-player-who-played-for-both-the-bengals-and-the-chargers,00-0025910,00-0025910,Simeon Castille,"fact check: dev-row-but-played (weekly/season row says practice squad, box scores have him)",confirmed
+add,tcol:name-a-chargers-player-who-went-to-college-at-alabama-1999-on,00-0025910,00-0025910,Simeon Castille,"fact check: dev-row-but-played (weekly/season row says practice squad, box scores have him)",confirmed
+add,tsn:name-a-player-on-the-2010-chargers,00-0004112,00-0004112,James Dearth,fact check: reserve list never read,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:BeavWi00,,Willie Beavers,fact check: stat-line-only list (men with games but no stat line are dropped),confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:JuriLu00,,Luke Juriga,fact check: stat-line-only list (men with games but no stat line are dropped),confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:ShelMi20,,Mike Sheldon,fact check: stat-line-only list (men with games but no stat line are dropped),confirmed
+add,tcol:name-a-buccaneers-player-who-went-to-college-at-florida-state-1999-on,00-0034705,00-0034705,John Franklin,fact check: first schools of a transfer missing from players.csv,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-florida-state-1999-on,00-0034705,00-0034705,John Franklin,fact check: first schools of a transfer missing from players.csv,confirmed
+add,cpos:name-a-wide-receiver-who-went-to-college-at-florida-state-1999-on,00-0034705,00-0034705,John Franklin,fact check: first schools of a transfer missing from players.csv,confirmed
+remove,eint1999:name-a-player-who-intercepted-a-pass-for-the-buccaneers-from-1999-to-2,00-0019696,00-0019696,Chris Hovan,fact check: phantom_interception,confirmed
+remove,tint:name-a-player-who-intercepted-a-pass-for-the-buccaneers-1999-on,00-0019696,00-0019696,Chris Hovan,fact check: phantom_interception,confirmed
+remove,tint:name-a-player-who-intercepted-a-pass-for-the-titans-1999-on,00-0019573,00-0019573,Robaire Smith,fact check: phantom_interception,confirmed
+remove,eint1999:name-a-player-who-intercepted-a-pass-for-the-titans-from-1999-to-2009,00-0019573,00-0019573,Robaire Smith,fact check: phantom_interception,confirmed
+remove,tint:name-a-player-who-intercepted-a-pass-for-the-vikings-1999-on,00-0022891,00-0022891,Kenechi Udeze,fact check: phantom_interception,confirmed
+remove,eint1999:name-a-player-who-intercepted-a-pass-for-the-vikings-from-1999-to-2009,00-0022891,00-0022891,Kenechi Udeze,fact check: phantom_interception,confirmed
+remove,cint:name-a-player-who-intercepted-a-pass-from-jon-kitna-1999-on,00-0022891,00-0022891,Kenechi Udeze,fact check: phantom_interception,confirmed
+remove,tint:name-a-player-who-intercepted-a-pass-for-the-vikings-1999-on,00-0017899,00-0017899,Pat Williams,fact check: phantom_interception,confirmed
+remove,eint1999:name-a-player-who-intercepted-a-pass-for-the-vikings-from-1999-to-2009,00-0017899,00-0017899,Pat Williams,fact check: phantom_interception,confirmed
+remove,tint:name-a-player-who-intercepted-a-pass-for-the-ravens-1999-on,00-0020429,00-0020429,Tommy Polley,fact check: phantom_interception,confirmed
+remove,eint1999:name-a-player-who-intercepted-a-pass-for-the-ravens-from-1999-to-2009,00-0020429,00-0020429,Tommy Polley,fact check: phantom_interception,confirmed
+remove,tint:name-a-player-who-intercepted-a-pass-for-the-giants-1999-on,00-0025476,00-0025476,Aaron Rouse,fact check: interception_wrong_man,confirmed
+remove,eint1999:name-a-player-who-intercepted-a-pass-for-the-giants-from-1999-to-2009,00-0025476,00-0025476,Aaron Rouse,fact check: interception_wrong_man,confirmed
+remove,eint1999:name-a-player-who-intercepted-a-pass-for-the-patriots-from-1999-to-200,00-0022712,00-0022712,Vince Wilfork,fact check: phantom_interception,confirmed
+remove,cint:name-a-player-who-intercepted-a-pass-from-kerry-collins-1999-on,00-0022712,00-0022712,Vince Wilfork,fact check: phantom_interception,confirmed
+remove,cint:name-a-player-who-intercepted-a-pass-from-matt-hasselbeck,00-0015468,00-0015468,Paul Spicer,fact check: phantom_interception,confirmed
+add,csk:name-a-player-who-sacked-jeff-blake-1999-on,00-0004242,00-0004242,Jared DeVries,fact check: pbp-sack-moved-by-league,confirmed
+add,csk:name-a-player-who-sacked-vinny-testaverde-1999-on,00-0022073,00-0022073,Kevin Williams,fact check: pbp-sack-moved-by-league,confirmed
+add,csk:name-a-player-who-sacked-trent-dilfer-1999-on,00-0019508,00-0019508,DaShon Polk,fact check: pbp-sack-moved-by-league,confirmed
+add,tsk:name-a-player-who-recorded-a-sack-for-the-rams-1999-on,00-0000231,00-0000231,Taje Allen,fact check: missing-game-half-sack,confirmed
+add,esk1999:name-a-player-who-recorded-a-sack-for-the-rams-from-1999-to-2009,00-0000231,00-0000231,Taje Allen,fact check: missing-game-half-sack,confirmed
+add,ltrprev:name-a-player-who-was-traded-in-2025,00-0037307,00-0037307,Ja'Sir Taylor,fact check: trades_file_gap,confirmed
+add,ttr:name-a-player-the-chargers-traded-away-2002-on,00-0037307,00-0037307,Ja'Sir Taylor,fact check: trades_file_gap,confirmed
+add,sqb:name-a-quarterback-listed-at-6-5-or-taller-1999-on,X:PlumJa01,00-0039501,Jack Plummer,fact check: roster_only_no_stat_row,confirmed
+add,jl:name-a-lions-player-who-wore-a-number-in-the-teens-1999-on,X:FowlEr20,00-0024840,Eric Fowler,fact check: no_stat_game,confirmed
+add,csk:name-a-player-who-sacked-daunte-culpepper,00-0024429,00-0024429,Cortland Finnegan,fact check: pbp-sack-moved-by-league,confirmed
+add,csk:name-a-player-who-sacked-donovan-mcnabb,00-0006636,00-0006636,Jermaine Haley,fact check: pbp-sack-moved-by-league,confirmed
+add,csk:name-a-player-who-sacked-gus-frerotte-1999-on,00-0021989,00-0021989,Ty Warren,fact check: pbp-sack-moved-by-league,confirmed
+add,csk:name-a-player-who-sacked-matt-hasselbeck,00-0008124,00-0008124,Grady Jackson,fact check: pbp-sack-moved-by-league,confirmed
+add,csk:name-a-player-who-sacked-peyton-manning-1999-on,00-0009056,00-0009056,Jevon Kearse,fact check: pbp-sack-moved-by-league,confirmed
+remove,tg2sk:name-a-player-with-a-2-sack-game-for-the-texans-1999-on,00-0017033,00-0017033,Gary Walker,fact check: pbp-sack-moved-by-league,confirmed
+remove,vs2sk:name-a-player-with-a-2-sack-game-against-the-browns-1999-on,00-0017033,00-0017033,Gary Walker,fact check: pbp-sack-moved-by-league,confirmed
+remove,vs2sk:name-a-player-with-a-2-sack-game-against-the-cardinals-1999-on,00-0005243,00-0005243,Bryce Fisher,fact check: pbp-sack-moved-by-league,confirmed
+add,tsn:name-a-player-on-the-2008-giants,00-0021977,00-0021977,Osi Umenyiora,fact check: reserve list of the 2008 Giants never read (Wikipedia roster box comes back empt,confirmed
+add,tsn:name-a-player-on-the-2008-giants,00-0021927,00-0021927,David Tyree,fact check: reserve list of the 2008 Giants never read (Wikipedia roster box comes back empt,confirmed
+add,tsn:name-a-player-on-the-2008-giants,00-0024344,00-0024344,Guy Whimper,fact check: reserve list of the 2008 Giants never read (Wikipedia roster box comes back empt,confirmed
+add,tsn:name-a-player-on-the-2008-giants,00-0018272,00-0018272,Anthony Wright,fact check: reserve list of the 2008 Giants never read (Wikipedia roster box comes back empt,confirmed
+add,tsn:name-a-player-on-the-2008-giants,00-0024796,00-0024796,Craig Dahl,fact check: reserve list of the 2008 Giants never read (Wikipedia roster box comes back empt,confirmed
+add,tsn:name-a-player-on-the-2008-jets,00-0026019,00-0026019,Danny Woodhead,fact check: reserve list of the 2008 Jets never read (Wikipedia roster box comes back empty),confirmed
+add,tsn:name-a-player-on-the-2008-jets,00-0020836,00-0020836,Brad Kassell,fact check: reserve list of the 2008 Jets never read (Wikipedia roster box comes back empty),confirmed
+add,tsn:name-a-player-on-the-2008-ravens,00-0024380,00-0024380,Quinn Sypniewski,fact check: reserve list of the 2008 Ravens never read (Wikipedia roster box comes back empt,confirmed
+add,tsn:name-a-player-on-the-2008-ravens,00-0025594,00-0025594,Prescott Burgess,fact check: reserve list of the 2008 Ravens never read (Wikipedia roster box comes back empt,confirmed
+add,tsn:name-a-player-on-the-2008-ravens,00-0022750,00-0022750,Dwan Edwards,fact check: reserve list of the 2008 Ravens never read (Wikipedia roster box comes back empt,confirmed
+add,tsn:name-a-player-on-the-2008-patriots,00-0024350,00-0024350,Ryan O'Callaghan,fact check: reserve list of the 2008 Patriots never read (Wikipedia roster box comes back em,confirmed
+add,tsn:name-a-player-on-the-2008-patriots,00-0003105,00-0003105,Anthony Clement,fact check: reserve list of the 2008 Patriots never read (Wikipedia roster box comes back em,confirmed
+add,tsn:name-a-player-on-the-2008-rams,00-0024456,00-0024456,Mark Setterstrom,fact check: reserve list of the 2008 Rams never read (Wikipedia roster box comes back empty),confirmed
+add,tsn:name-a-player-on-the-2008-rams,00-0020344,00-0020344,Brandon Gorin,fact check: reserve list of the 2008 Rams never read (Wikipedia roster box comes back empty),confirmed
+add,tsn:name-a-player-on-the-2008-rams,00-0026241,00-0026241,Justin King,fact check: reserve list of the 2008 Rams never read (Wikipedia roster box comes back empty),confirmed
+add,tsn:name-a-player-on-the-2008-packers,00-0023822,00-0023822,Shaun Bodiford,fact check: reserve list of the 2008 Packers never read (Wikipedia roster box comes back emp,confirmed
+add,tsn:name-a-player-on-the-2008-buccaneers,00-0022029,00-0022029,Torrie Cox,fact check: reserve list of the 2008 Buccaneers never read (Wikipedia roster box comes back ,confirmed
+add,tsn:name-a-player-on-the-2008-patriots,X:RuudBo99,,Bo Ruud,fact check: reserve list of the 2008 Patriots never read (Wikipedia roster box comes back em,confirmed
+add,tsn:name-a-player-on-the-2008-patriots,00-0021173,00-0021173,Tank Williams,fact check: reserve list of the 2008 Patriots never read (Wikipedia roster box comes back em,confirmed
+add,tsn:name-a-player-on-the-2008-patriots,00-0020506,00-0020506,Kenny Smith,fact check: reserve list of the 2008 Patriots never read (Wikipedia roster box comes back em,confirmed
+add,tsn:name-a-player-on-the-2008-ravens,X:DaniP.00,,P.J. Daniels,fact check: reserve list of the 2008 Ravens never read (Wikipedia roster box comes back empt,confirmed
+add,tsn:name-a-player-on-the-2008-ravens,00-0024530,00-0024530,Kelly Talavou,fact check: reserve list of the 2008 Ravens never read (Wikipedia roster box comes back empt,confirmed
+add,tsn:name-a-player-on-the-2008-ravens,00-0022201,00-0022201,Terrence Melton,fact check: reserve list of the 2008 Ravens never read (Wikipedia roster box comes back empt,confirmed
+add,tsn:name-a-player-on-the-2008-packers,00-0026027,00-0026027,J.J. Jansen,fact check: reserve list of the 2008 Packers never read (Wikipedia roster box comes back emp,confirmed
+add,tint:name-a-player-who-intercepted-a-pass-for-the-chiefs-1999-on,00-0002377,00-0002377,Lewis Bush,fact check: missing_interception,confirmed
+add,eint1999:name-a-player-who-intercepted-a-pass-for-the-chiefs-from-1999-to-2009,00-0002377,00-0002377,Lewis Bush,fact check: missing_interception,confirmed
+add,cint:name-a-player-who-intercepted-a-pass-from-alex-smith,00-0021900,00-0021900,Ricky Manning,fact check: missing_interception,confirmed
+add,ttr:name-a-player-the-jets-traded-away-2002-on,X:David Leaverton,,David Leaverton,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-patriots-traded-away-2002-on,X:00-0022343,,Quinn Dorsey,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-cowboys-traded-away-2002-on,X:Sam Wilder,,Sam Wilder,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-chiefs-traded-away-2002-on,00-0019539,00-0019539,Dante Hall,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-seahawks-traded-away-2002-on,00-0022784,,Michael Boulware,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-eagles-traded-away-2002-on,00-0026519,,Domonique Johnson,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-dolphins-traded-away-2002-on,00-0024266,,Ryan Cook,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-cowboys-traded-away-2002-on,00-0027826,,Sean Lissemore,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-cowboys-traded-away-2002-on,00-0025542,,Dante Rosario,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-49ers-traded-away-2002-on,00-0029310,00-0029310,Cam Johnson,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-49ers-traded-away-2002-on,00-0022824,,Andy Lee,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-rams-traded-away-2002-on,00-0029614,,Chris Givens,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-patriots-traded-away-2002-on,00-0030064,,Jon Bostic,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-49ers-traded-away-2002-on,00-0030767,,L.J. McCray,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-jaguars-traded-away-2002-on,00-0031264,00-0031264,Chris Smith,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-patriots-traded-away-2002-on,00-0031796,,Justin Coleman,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-seahawks-traded-away-2002-on,00-0027375,,Tramaine Brock,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-chiefs-traded-away-2002-on,00-0030121,00-0030121,David King,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-packers-traded-away-2002-on,00-0030752,,Jay Elliott,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-buccaneers-traded-away-2002-on,00-0030543,,J.J. Wilcox,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-49ers-traded-away-2002-on,00-0028101,,Daniel Kilgore,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-cardinals-traded-away-2002-on,00-0027674,,Jared Veldheer,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-browns-traded-away-2002-on,00-0033104,,Cody Kessler,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-browns-traded-away-2002-on,00-0032784,,Kevin Hogan,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-chiefs-traded-away-2002-on,00-0032796,,Dadi Nicolas,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-browns-traded-away-2002-on,00-0031533,,Randall Telfer,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-falcons-traded-away-2002-on,00-0033576,,Eric Saubert,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-jaguars-traded-away-2002-on,00-0035249,,Josh Oliver,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-jets-traded-away-2002-on,00-0037156,,Irvin Charles,fact check: trades-file-gap,confirmed
+add,ltrcur:name-a-player-who-was-traded-in-2026,00-0037156,,Irvin Charles,fact check: trades-file-gap,confirmed
+add,ttr:name-a-player-the-ravens-traded-away-2002-on,00-0039176,,Basil Okoye,fact check: trades-file-gap,confirmed
+add,ltrcur:name-a-player-who-was-traded-in-2026,00-0039176,,Basil Okoye,fact check: trades-file-gap,confirmed
+remove,ttr:name-a-player-the-raiders-traded-away-2002-on,00-0035249,,Josh Oliver,fact check: trades-file-wrong-club,confirmed
+remove,ttr:name-a-player-the-browns-traded-away-2002-on,00-0027628,,Brian Sanford,fact check: trade-voided,confirmed
+remove,ttr:name-a-player-the-eagles-traded-away-2002-on,X:JohnDo01,,Dominique Johnson,fact check: trades-file-misspelled-name,confirmed
+add,jn:name-a-quarterback-who-wore-12-1999-on,X:CarpRu00,00-0026775,Rudy Carpenter,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-running-back-who-wore-26-1999-on,00-0032844,00-0032844,Brandon Burks,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-running-back-who-wore-32-1999-on,00-0028202,00-0028202,Shaun Draughn,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-wide-receiver-who-wore-81-1999-on,00-0021981,00-0021981,Shaun McDonald,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-wide-receiver-who-wore-81-1999-on,00-0036145,00-0036145,Lawrence Cager,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-wide-receiver-who-wore-80-1999-on,00-0020542,00-0020542,Micah Ross,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-wide-receiver-who-wore-84-1999-on,00-0031610,00-0031610,Darren Waller,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-wide-receiver-who-wore-84-1999-on,X:JenkDa20,00-0026414,Darnell Jenkins,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-wide-receiver-who-wore-84-1999-on,X:HamiLa20,00-0021556,Lawrence Hamilton,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-wide-receiver-who-wore-11-1999-on,X:CartJa00,00-0023782,Jason Carter,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-wide-receiver-who-wore-11-1999-on,X:EspyMi20,00-0024092,Mike Espy,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-wide-receiver-who-wore-17-1999-on,X:SmitTe03,00-0032358,Tevaun Smith,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-wide-receiver-who-wore-17-1999-on,X:SmitRi20,00-0022561,Richard Smith,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-wide-receiver-who-wore-88-1999-on,00-0035547,00-0035547,Joseph Fortson,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-wide-receiver-who-wore-88-1999-on,X:HamiDe20,00-0022853,Derrick Hamilton,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-wide-receiver-who-wore-88-1999-on,X:HamiLa20,00-0021556,Lawrence Hamilton,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-tight-end-who-wore-87-1999-on,X:MyerRo00,00-0026655,Rob Myers,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-tight-end-who-wore-87-1999-on,00-0021352,00-0021352,Matt Murphy,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-tight-end-who-wore-88-1999-on,00-0032188,00-0032188,Vince Mayle,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-tight-end-who-wore-88-1999-on,00-0018486,00-0018486,Joe Zelenka,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-tight-end-who-wore-85-1999-on,X:DeVrTy20,00-0026103,Tyson Devree,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-tight-end-who-wore-85-1999-on,X:GhenRo00,00-0022294,Ronnie Ghent,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-tight-end-who-wore-89-1999-on,00-0028451,00-0028451,Brett Brackett,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-52-1999-on,00-0032480,00-0032480,Eddie Yarbrough,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-52-1999-on,X:NichA.20,00-0024371,A.J. Nicholson,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-52-1999-on,00-0034612,00-0034612,Demone Harris,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-52-1999-on,X:JarvRi00,00-0034143,Richard Jarvis,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-52-1999-on,00-0034326,00-0034326,Robert McCray,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-52-1999-on,00-0037663,00-0037663,Jermaine Johnson II,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-54-1999-on,X:RushMa00,00-0031509,Marcus Rush,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-54-1999-on,00-0027730,00-0027730,O'Brien Schofield,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-54-1999-on,00-0032484,00-0032484,Vontarrius Dora,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-54-1999-on,00-0021101,00-0021101,Tyreo Harrison,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-55-1999-on,00-0027597,00-0027597,Kion Wilson,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-55-1999-on,00-0028211,00-0028211,Mario Harvey,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-55-1999-on,00-0038737,00-0038737,Isaiah Land,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-55-1999-on,00-0032730,00-0032730,Eric Lee,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-55-1999-on,00-0030100,00-0030100,Nick Moody,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-55-1999-on,X:PaweJo20,00-0027481,Joe Pawelek,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-56-1999-on,00-0023609,00-0023609,Nick Speegle,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-56-1999-on,00-0035531,00-0035531,Austin Bryant,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-56-1999-on,00-0033945,00-0033945,Samson Ebukam,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-56-1999-on,00-0039148,00-0039148,Keion White,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-50-1999-on,00-0033096,00-0033096,Shaq Lawson,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-50-1999-on,00-0035965,00-0035965,Tipa Galeai,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-50-1999-on,00-0029643,00-0029643,Whitney Mercilus,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-50-1999-on,00-0026763,00-0026763,Diyral Briggs,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-50-1999-on,00-0032970,00-0032970,Jordan Jenkins,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-linebacker-who-wore-50-1999-on,00-0021723,00-0021723,Mark Brown,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-99-1999-on,00-0039142,00-0039142,Will McDonald IV,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-99-1999-on,00-0020184,00-0020184,Lance Legree,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-99-1999-on,X:JoneDe20,00-0024773,Derrick Jones,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-91-1999-on,00-0037826,00-0037826,Drake Jackson,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-91-1999-on,X:PoweEr99,00-0021707,Eric Powell,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-91-1999-on,00-0033122,00-0033122,Shilique Calhoun,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-91-1999-on,00-0037007,00-0037007,Patrick Jones II,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-94-1999-on,00-0036465,00-0036465,Aaron Patrick,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-94-1999-on,00-0025720,00-0025720,Marques Murrell,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-92-1999-on,X:DaviJe23,00-0004000,Jerome Davis,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-92-1999-on,00-0039447,00-0039447,Nate Lynn,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-92-1999-on,00-0032860,00-0032860,Mehdi Abdesmad,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-92-1999-on,X:BrooJe20,00-0022193,Jermaine Brooks,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-93-1999-on,00-0032633,00-0032633,Reggie Gilbert,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-93-1999-on,X:ScotGr20,00-0021336,Greg Scott,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-93-1999-on,X:RitzCo20,00-0022534,Constantin Ritzmann,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-93-1999-on,00-0036922,00-0036922,Patrick Johnson,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-93-1999-on,00-0026652,00-0026652,Matt Kroul,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-93-1999-on,00-0033074,00-0033074,Kevin Dodd,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-90-1999-on,00-0038742,00-0038742,Tyrus Wheat,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-90-1999-on,X:JackCo20,00-0021749,Corey Jackson,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-90-1999-on,X:SwanBi20,00-0023617,Bill Swancutt,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-90-1999-on,X:BrucMk20,00-0024630,Mkristo Bruce,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-90-1999-on,00-0032034,00-0032034,Toby Johnson,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-lineman-who-wore-90-1999-on,00-0033122,00-0033122,Shilique Calhoun,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-back-who-wore-21-1999-on,00-0029463,00-0029463,De'Andre Presley,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-back-who-wore-21-1999-on,X:HarrDo21,00-0027210,Dominique Harris,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-back-who-wore-23-1999-on,X:WeatDe20,00-0022136,Dennis Weathersby,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-back-who-wore-20-1999-on,X:LordJa21,00-0022690,Jammal Lord,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-back-who-wore-43-1999-on,X:HuntJa20,00-0023435,Jack Hunt,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-back-who-wore-31-1999-on,X:SandRo00,00-0028072,Robert Sands,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-back-who-wore-31-1999-on,X:ScotTi00,00-0031754,Tim Scott,fact check: jersey-number-no-stat-line,confirmed
+add,jl:name-a-lions-player-who-wore-a-number-in-the-80s-1999-on,00-0020256,00-0020256,Kevin Kasper,fact check: jersey-number-no-stat-line,confirmed
+add,jl:name-a-lions-player-who-wore-a-number-in-the-90s-1999-on,X:SwanBi20,00-0023617,Bill Swancutt,fact check: jersey-number-no-stat-line,confirmed
+remove,jn:name-a-quarterback-who-wore-12-1999-on,00-0031076,00-0031076,David Fales,fact check: jersey-number-stale,confirmed
+remove,jn:name-a-running-back-who-wore-28-1999-on,00-0030999,00-0030999,Marion Grice,fact check: jersey-number-stale,confirmed
+remove,jn:name-a-running-back-who-wore-22-1999-on,00-0030248,00-0030248,Cierre Wood,fact check: jersey-number-stale,confirmed
+remove,jn:name-a-running-back-who-wore-32-1999-on,00-0033164,00-0033164,Troymaine Pope,fact check: jersey-number-stale,confirmed
+remove,jn:name-a-wide-receiver-who-wore-81-1999-on,00-0015980,00-0015980,Reggie Swinton,fact check: jersey-number-stale,confirmed
+remove,jn:name-a-wide-receiver-who-wore-80-1999-on,00-0021163,00-0021163,Jabar Gaffney,fact check: jersey-number-stale,confirmed
+remove,jn:name-a-wide-receiver-who-wore-13-1999-on,00-0021993,00-0021993,Bethel Johnson,fact check: jersey-number-stale,confirmed
+remove,jn:name-a-linebacker-who-wore-52-1999-on,00-0030064,00-0030064,Jon Bostic,fact check: jersey-number-stale,confirmed
+remove,jn:name-a-linebacker-who-wore-54-1999-on,00-0022898,00-0022898,Marquis Cooper,fact check: jersey-number-stale,confirmed
+remove,jn:name-a-linebacker-who-wore-54-1999-on,00-0030687,00-0030687,Deontae Skinner,fact check: jersey-number-stale,confirmed
+remove,jn:name-a-linebacker-who-wore-56-1999-on,00-0030385,00-0030385,Gerald Hodges,fact check: jersey-number-stale,confirmed
+remove,jn:name-a-defensive-lineman-who-wore-92-1999-on,00-0028495,00-0028495,Justin Trattou,fact check: jersey-number-stale,confirmed
+remove,jn:name-a-defensive-lineman-who-wore-93-1999-on,00-0022858,00-0022858,Darrion Scott,fact check: jersey-number-stale,confirmed
+remove,jn:name-a-defensive-lineman-who-wore-93-1999-on,00-0024427,00-0024427,James Wyche,fact check: jersey-number-stale,confirmed
+remove,jn:name-a-defensive-lineman-who-wore-90-1999-on,00-0032162,00-0032162,T.Y. McGill,fact check: jersey-number-stale,confirmed
+remove,jn:name-a-defensive-back-who-wore-20-1999-on,00-0033533,00-0033533,Joshua Holsey,fact check: jersey-number-stale,confirmed
+remove,jn:name-a-defensive-back-who-wore-31-1999-on,00-0026738,00-0026738,Nate Ness,fact check: jersey-number-stale,confirmed
+remove,jl:name-a-lions-player-who-wore-a-number-in-the-20s-1999-on,00-0030469,00-0030469,Johnthan Banks,fact check: jersey-number-stale,confirmed
+add,hcp:name-a-player-who-played-for-the-vikings-under-brad-childress-1999-on,00-0027760,00-0027760,Chris DeGeare,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-browns-under-butch-davis-1999-on,00-0020143,00-0020143,Damion Cook,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-browns-under-butch-davis-1999-on,00-0022728,00-0022728,Kirk Chambers,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-eagles-under-chip-kelly-1999-on,00-0030706,00-0030706,Josh Andrews,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-eagles-under-chip-kelly-1999-on,00-0031688,00-0031688,Denzel Rice,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-falcons-under-dan-reeves-1999-on,00-0019477,00-0019477,Mookie Moore,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-saints-under-dennis-allen-1999-on,00-0034994,00-0034994,Olisaemeka Udoh,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-saints-under-dennis-allen-1999-on,00-0036343,00-0036343,Khaleke Hudson,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-saints-under-dennis-allen-1999-on,00-0036397,00-0036397,Shane Lemieux,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-saints-under-dennis-allen-1999-on,00-0031734,00-0031734,Chris Reed,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-saints-under-dennis-allen-1999-on,00-0034279,00-0034279,Equanimeous St. Brown,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-saints-under-dennis-allen-1999-on,00-0039610,00-0039610,Millard Bradford,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-saints-under-dennis-allen-1999-on,00-0034516,00-0034516,Tre Herndon,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-bills-under-dick-jauron-1999-on,00-0027112,00-0027112,Jamon Meredith,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-texans-under-gary-kubiak-1999-on,00-0030245,00-0030245,Jawanza Starling,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-texans-under-gary-kubiak-1999-on,00-0027734,00-0027734,Ricky Sapp,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-texans-under-gary-kubiak-1999-on,00-0028144,00-0028144,Justin Rogers,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-jaguars-under-jack-del-rio-1999-on,00-0024290,00-0024290,Jason Spitz,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-jaguars-under-jack-del-rio-1999-on,00-0028401,00-0028401,Cameron Bradfield,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-cowboys-under-jason-garrett-1999-on,00-0023454,00-0023454,Alex Barron,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-cowboys-under-jason-garrett-1999-on,00-0027778,00-0027778,Sam Young,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-rams-under-jeff-fisher-1999-on,00-0032671,00-0032671,Morgan Fox,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-rams-under-jeff-fisher-1999-on,00-0030539,00-0030539,Dwayne Gratz,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-rams-under-jeff-fisher-1999-on,00-0032793,00-0032793,Blake Countess,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-rams-under-jeff-fisher-1999-on,00-0030283,00-0030283,Steve Williams,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-dolphins-under-joe-philbin-1999-on,00-0027469,00-0027469,Jeffrey Linkenbach,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-dolphins-under-joe-philbin-1999-on,00-0027729,00-0027729,Jacques McClendon,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-bears-under-matt-eberflus-1999-on,00-0035382,00-0035382,Ryan Bates,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-bears-under-matt-eberflus-1999-on,00-0039822,00-0039822,Kiran Amegadjie,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-bears-under-matt-eberflus-1999-on,00-0036093,00-0036093,Bill Murray,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-bears-under-matt-eberflus-1999-on,00-0038624,00-0038624,Ameer Speed,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-bears-under-matt-eberflus-1999-on,00-0036795,00-0036795,Jake Curhan,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-bears-under-matt-eberflus-1999-on,00-0039460,00-0039460,Carl Jones,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-titans-under-mike-mularkey-1999-on,00-0032263,00-0032263,Jeremiah Poutasi,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-titans-under-mike-mularkey-1999-on,00-0027112,00-0027112,Jamon Meredith,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-titans-under-mike-mularkey-1999-on,X:CudjYa00,,Yannick Cudjoe-Virgil,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-titans-under-mike-mularkey-1999-on,00-0029853,00-0029853,Josh Aubrey,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-49ers-under-mike-nolan-1999-on,00-0026179,00-0026179,Chilo Rachal,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-49ers-under-mike-singletary-1999-on,X:BendJa20,,Jacob Bender,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-jets-under-robert-saleh-1999-on,00-0033455,00-0033455,Anthony Firkser,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-jets-under-robert-saleh-1999-on,00-0039458,00-0039458,Brenden Bates,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-panthers-under-ron-rivera-1999-on,00-0031152,00-0031152,Bryan Witzmann,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-panthers-under-ron-rivera-1999-on,00-0031339,00-0031339,Donte Moncrief,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-panthers-under-ron-rivera-1999-on,X:McGhGa01,,Garrett McGhin,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-panthers-under-ron-rivera-1999-on,X:LundBr00,,Brad Lundblade,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-rams-under-scott-linehan-1999-on,00-0026205,00-0026205,John Greco,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-lions-under-steve-mariucci-1999-on,00-0006562,00-0006562,Brock Gutierrez,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-dolphins-under-tony-sparano-1999-on,00-0024266,00-0024266,Ryan Cook,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,hcp:name-a-player-who-played-for-the-cowboys-under-wade-phillips-1999-on,00-0027778,00-0027778,Sam Young,fact check: played-for-the-coach-in-a-split-season,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-university-of-south-florida-1,00-0038792,00-0038792,Demontrey Jacobs,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-virginia-tech-1999-on,00-0038094,00-0038094,Jordan Stout,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-utah-state-1999-on,00-0037661,00-0037661,Ja'Marcus Ingram,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-california-1999-on,00-0040363,00-0040363,Keleki Latu,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-illinois-1999-on,00-0040629,00-0040629,Dalevon Campbell,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-nevada-1999-on,00-0040629,00-0040629,Dalevon Campbell,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-ucf-1999-on,00-0040296,00-0040296,Corey Thornton,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-ucf-1999-on,00-0040296,00-0040296,Corey Thornton,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-duke-1999-on,00-0037329,00-0037329,Brittain Brown,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-n-c-state-1999-on,00-0036589,00-0036589,Nick McCloud,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-bears-player-who-went-to-college-at-n-c-state-1999-on,00-0036589,00-0036589,Nick McCloud,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-giants-player-who-went-to-college-at-n-c-state-1999-on,00-0036589,00-0036589,Nick McCloud,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-n-c-state-1999-on,00-0036589,00-0036589,Nick McCloud,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-bengals-player-who-went-to-college-at-west-virginia-1999-on,00-0039743,00-0039743,Jordan Jefferson,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-jaguars-player-who-went-to-college-at-west-virginia-1999-on,00-0039743,00-0039743,Jordan Jefferson,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-west-virginia-1999-on,00-0039743,00-0039743,Jordan Jefferson,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-georgia-tech-1999-on,00-0040738,00-0040738,Demetrius Knight Jr.,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-toledo-1999-on,00-0037593,00-0037593,Tre Avery,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-maryland-1999-on,00-0037561,00-0037561,Markquese Bell,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-maryland-1999-on,00-0037561,00-0037561,Markquese Bell,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-broncos-player-who-went-to-college-at-florida-1999-on,00-0037539,00-0037539,Lucas Krull,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-saints-player-who-went-to-college-at-florida-1999-on,00-0037539,00-0037539,Lucas Krull,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-florida-1999-on,00-0037539,00-0037539,Lucas Krull,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-broncos-player-who-went-to-college-at-colorado-state-1999-on,00-0036727,00-0036727,Adam Prentice,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-colorado-state-1999-on,00-0036727,00-0036727,Adam Prentice,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-indiana-1999-on,00-0038521,00-0038521,Reese Taylor,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-tight-end-who-went-to-college-at-georgia-1999-on,00-0040390,00-0040390,Jackson Meeks,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-lions-player-who-went-to-college-at-georgia-1999-on,00-0040390,00-0040390,Jackson Meeks,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-georgia-1999-on,00-0040390,00-0040390,Jackson Meeks,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-packers-player-who-went-to-college-at-nebraska-1999-on,X:BankBr02,,Brant Banks,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-nebraska-1999-on,X:BankBr02,,Brant Banks,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-chiefs-player-who-went-to-college-at-tennessee-1999-on,00-0035889,00-0035889,Tommy Townsend,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-tennessee-1999-on,00-0035889,00-0035889,Tommy Townsend,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-chiefs-player-who-went-to-college-at-texas-1999-on,00-0036679,00-0036679,Shane Buechele,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-texas-1999-on,00-0036679,00-0036679,Shane Buechele,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-linebacker-who-went-to-college-at-washington-1999-on,00-0040118,00-0040118,Cooper McDonald,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-washington-1999-on,00-0040118,00-0040118,Cooper McDonald,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-university-of-south-florida-1,00-0037324,00-0037324,Chris Oladokun,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-georgia-tech-1999-on,00-0040161,00-0040161,Kyle Kennard,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-north-carolina-1999-on,00-0039481,00-0039481,Storm Duck,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-dolphins-player-who-went-to-college-at-north-carolina-1999-on,00-0039481,00-0039481,Storm Duck,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-north-carolina-1999-on,00-0039481,00-0039481,Storm Duck,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-cincinnati-1999-on,00-0040500,00-0040500,Joe Huber,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-lsu-1999-on,00-0039714,00-0039714,Dwight McGlothern,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-vikings-player-who-went-to-college-at-lsu-1999-on,00-0039714,00-0039714,Dwight McGlothern,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-lsu-1999-on,00-0039714,00-0039714,Dwight McGlothern,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-connecticut-1999-on,00-0038440,00-0038440,Zavier Scott,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-northwestern-1999-on,00-0038782,00-0038782,Eku Leota,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-tight-end-who-went-to-college-at-oregon-1999-on,00-0040244,00-0040244,Moliki Matavao,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-saints-player-who-went-to-college-at-oregon-1999-on,00-0040244,00-0040244,Moliki Matavao,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-oregon-1999-on,00-0040244,00-0040244,Moliki Matavao,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-nevada-1999-on,00-0037544,00-0037544,Nephi Sewell,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-linebacker-who-went-to-college-at-nebraska-1999-on,00-0039622,00-0039622,Isaiah Stalbird,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-saints-player-who-went-to-college-at-nebraska-1999-on,00-0039622,00-0039622,Isaiah Stalbird,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-nebraska-1999-on,00-0039622,00-0039622,Isaiah Stalbird,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-mississippi-1999-on,00-0038696,00-0038696,Keidron Smith,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-mississippi-1999-on,00-0038696,00-0038696,Keidron Smith,fact check: transfer-school-missing,confirmed
+add,cpos:name-an-offensive-lineman-who-went-to-college-at-virginia-tech-1999-on,00-0039446,00-0039446,Bryan Hudson,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-virginia-tech-1999-on,00-0039446,00-0039446,Bryan Hudson,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-washington-player-who-went-to-college-at-alabama-1999-on,X:BrooJa04,,Ja'Corey Brooks,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-alabama-1999-on,X:BrooJa04,,Ja'Corey Brooks,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-wide-receiver-who-went-to-college-at-washington-state-1999-on,00-0037524,00-0037524,Tay Martin,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-washington-state-1999-on,00-0037524,00-0037524,Tay Martin,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-linebacker-who-went-to-college-at-arizona-1999-on,00-0036634,00-0036634,Tony Fields II,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-arizona-1999-on,00-0036634,00-0036634,Tony Fields II,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-minnesota-1999-on,00-0036688,00-0036688,Kiondre Thomas,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-minnesota-1999-on,00-0036688,00-0036688,Kiondre Thomas,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-oklahoma-state-1999-on,00-0036317,00-0036317,Arlington Hambright,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-colts-player-who-went-to-college-at-maryland-1999-on,00-0035593,00-0035593,Juwann Winfree,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-maryland-1999-on,00-0035593,00-0035593,Juwann Winfree,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-baylor-1999-on,00-0038983,00-0038983,BJ Thompson,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-wide-receiver-who-went-to-college-at-michigan-state-1999-on,00-0035934,00-0035934,Trishton Jackson,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-vikings-player-who-went-to-college-at-michigan-state-1999-on,00-0035934,00-0035934,Trishton Jackson,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-michigan-state-1999-on,00-0035934,00-0035934,Trishton Jackson,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-hawaii-1999-on,00-0034317,00-0034317,Keith Kirkwood,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-wide-receiver-who-went-to-college-at-oregon-1999-on,00-0035844,00-0035844,Kirk Merritt,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-dolphins-player-who-went-to-college-at-oregon-1999-on,00-0035844,00-0035844,Kirk Merritt,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-saints-player-who-went-to-college-at-oregon-1999-on,00-0035844,00-0035844,Kirk Merritt,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-oregon-1999-on,00-0035844,00-0035844,Kirk Merritt,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-wide-receiver-who-went-to-college-at-texas-a-m-1999-on,00-0035844,00-0035844,Kirk Merritt,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-dolphins-player-who-went-to-college-at-texas-a-m-1999-on,00-0035844,00-0035844,Kirk Merritt,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-saints-player-who-went-to-college-at-texas-a-m-1999-on,00-0035844,00-0035844,Kirk Merritt,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-texas-a-m-1999-on,00-0035844,00-0035844,Kirk Merritt,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-running-back-who-went-to-college-at-texas-a-m-1999-on,00-0037410,00-0037410,Jashaun Corbin,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-giants-player-who-went-to-college-at-texas-a-m-1999-on,00-0037410,00-0037410,Jashaun Corbin,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-texas-a-m-1999-on,00-0037410,00-0037410,Jashaun Corbin,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-temple-1999-on,00-0036510,00-0036510,Kenny Yeboah,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-louisiana-lafayette-1999-,X:GarnMe00,,Mekhi Garner,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-louisiana-lafayette-1999-on,X:GarnMe00,,Mekhi Garner,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-linebacker-who-went-to-college-at-penn-state-1999-on,00-0035617,00-0035617,Troy Reeder,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-rams-player-who-went-to-college-at-penn-state-1999-on,00-0035617,00-0035617,Troy Reeder,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-penn-state-1999-on,00-0035617,00-0035617,Troy Reeder,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-louisville-1999-on,00-0037844,00-0037844,Russ Yeast,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-louisville-1999-on,00-0037844,00-0037844,Russ Yeast,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-rutgers-1999-on,X:ONeaRa00,,Raiqwon O'Neal,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-west-virginia-1999-on,00-0038827,00-0038827,Derrek Pitts,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-west-virginia-1999-on,00-0038827,00-0038827,Derrek Pitts,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-marshall-1999-on,00-0038827,00-0038827,Derrek Pitts,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-linebacker-who-went-to-college-at-maryland-1999-on,00-0037312,00-0037312,Chance Campbell,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-maryland-1999-on,00-0037312,00-0037312,Chance Campbell,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-linebacker-who-went-to-college-at-georgia-1999-on,00-0038853,00-0038853,Otis Reese,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-titans-player-who-went-to-college-at-georgia-1999-on,00-0038853,00-0038853,Otis Reese,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-georgia-1999-on,00-0038853,00-0038853,Otis Reese,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-washington-player-who-went-to-college-at-ucla-1999-on,X:AkinAl00,,Alex Akingbulu,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-ucla-1999-on,X:AkinAl00,,Alex Akingbulu,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-missouri-1999-on,00-0037095,00-0037095,Christian Holmes,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-missouri-1999-on,00-0037095,00-0037095,Christian Holmes,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-cardinals-player-who-went-to-college-at-clemson-1999-on,X:FeasTa01,,Tavien Feaster,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-clemson-1999-on,X:FeasTa01,,Tavien Feaster,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-florida-1999-on,00-0036405,00-0036405,Chris Williamson,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-falcons-player-who-went-to-college-at-florida-1999-on,00-0036405,00-0036405,Chris Williamson,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-florida-1999-on,00-0036405,00-0036405,Chris Williamson,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-running-back-who-went-to-college-at-north-carolina-1999-on,00-0036457,00-0036457,Ty'Son Williams,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-ravens-player-who-went-to-college-at-north-carolina-1999-on,00-0036457,00-0036457,Ty'Son Williams,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-north-carolina-1999-on,00-0036457,00-0036457,Ty'Son Williams,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-oklahoma-state-1999-on,00-0036084,00-0036084,Madre Harper,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-oklahoma-state-1999-on,00-0036084,00-0036084,Madre Harper,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-panthers-player-who-went-to-college-at-florida-1999-on,00-0033720,00-0033720,Colin Thompson,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-florida-1999-on,00-0033720,00-0033720,Colin Thompson,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-oregon-state-1999-on,00-0035293,00-0035293,Xavier Crawford,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-oregon-state-1999-on,00-0035293,00-0035293,Xavier Crawford,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-linebacker-who-went-to-college-at-ohio-state-1999-on,00-0036203,00-0036203,Keandre Jones,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-bengals-player-who-went-to-college-at-ohio-state-1999-on,00-0036203,00-0036203,Keandre Jones,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-ohio-state-1999-on,00-0036203,00-0036203,Keandre Jones,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-lineman-who-went-to-college-at-temple-1999-on,00-0036537,00-0036537,Josiah Bronson,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-temple-1999-on,00-0036537,00-0036537,Josiah Bronson,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-texas-1999-on,00-0033302,00-0033302,Adrian Colbert,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-bears-player-who-went-to-college-at-texas-1999-on,00-0033302,00-0033302,Adrian Colbert,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-browns-player-who-went-to-college-at-texas-1999-on,00-0033302,00-0033302,Adrian Colbert,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-seahawks-player-who-went-to-college-at-texas-1999-on,00-0033302,00-0033302,Adrian Colbert,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-texas-1999-on,00-0033302,00-0033302,Adrian Colbert,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-browns-player-who-went-to-college-at-texas-1999-on,00-0036515,00-0036515,Chris Naggar,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-texas-1999-on,00-0036515,00-0036515,Chris Naggar,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-running-back-who-went-to-college-at-nebraska-1999-on,00-0034311,00-0034311,Johnny Stanton,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-nebraska-1999-on,00-0034311,00-0034311,Johnny Stanton,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-connecticut-1999-on,00-0036764,00-0036764,Tyler Coyle,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-arizona-state-1999-on,00-0036774,00-0036774,Nick Ralston,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-virginia-tech-1999-on,X:BeckTa00,,Tavante Beckett,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-lsu-1999-on,00-0035370,00-0035370,Saivion Smith,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-49ers-player-who-went-to-college-at-lsu-1999-on,00-0035370,00-0035370,Saivion Smith,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-cowboys-player-who-went-to-college-at-lsu-1999-on,00-0035370,00-0035370,Saivion Smith,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-lions-player-who-went-to-college-at-lsu-1999-on,00-0035370,00-0035370,Saivion Smith,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-lsu-1999-on,00-0035370,00-0035370,Saivion Smith,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-tight-end-who-went-to-college-at-iowa-1999-on,00-0036456,00-0036456,Dominique Dafney,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-packers-player-who-went-to-college-at-iowa-1999-on,00-0036456,00-0036456,Dominique Dafney,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-iowa-1999-on,00-0036456,00-0036456,Dominique Dafney,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-connecticut-1999-on,00-0036250,00-0036250,Tyler Davis,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-rutgers-1999-on,00-0036029,00-0036029,Ron'Dell Carter,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-lineman-who-went-to-college-at-florida-1999-on,00-0036868,00-0036868,Jordan Smith,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-jaguars-player-who-went-to-college-at-florida-1999-on,00-0036868,00-0036868,Jordan Smith,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-florida-1999-on,00-0036868,00-0036868,Jordan Smith,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-rutgers-1999-on,X:GrifNa00,,Nakia Griffin-Stewart,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-arizona-state-1999-on,00-0035573,00-0035573,Kareem Orr,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-arizona-state-1999-on,00-0035573,00-0035573,Kareem Orr,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-baylor-1999-on,00-0036344,00-0036344,Harrison Hand,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-baylor-1999-on,00-0036344,00-0036344,Harrison Hand,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-alabama-1999-on,00-0036899,00-0036899,Aaron Robinson,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-giants-player-who-went-to-college-at-alabama-1999-on,00-0036899,00-0036899,Aaron Robinson,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-alabama-1999-on,00-0036899,00-0036899,Aaron Robinson,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-texas-1999-on,00-0034735,00-0034735,Codey McElroy,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-nevada-1999-on,00-0033386,00-0033386,Cody Hollister,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-hawaii-1999-on,00-0036474,00-0036474,Sammis Reyes,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-lineman-who-went-to-college-at-notre-dame-1999-on,00-0034559,00-0034559,Austin Larkin,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-panthers-player-who-went-to-college-at-notre-dame-1999-on,00-0034559,00-0034559,Austin Larkin,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-notre-dame-1999-on,00-0034559,00-0034559,Austin Larkin,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-chargers-player-who-went-to-college-at-florida-1999-on,00-0035251,00-0035251,Will Grier,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-cowboys-player-who-went-to-college-at-florida-1999-on,00-0035251,00-0035251,Will Grier,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-panthers-player-who-went-to-college-at-florida-1999-on,00-0035251,00-0035251,Will Grier,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-patriots-player-who-went-to-college-at-florida-1999-on,00-0035251,00-0035251,Will Grier,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-florida-1999-on,00-0035251,00-0035251,Will Grier,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-washington-state-1999-on,00-0031621,00-0031621,Jake Rodgers,fact check: transfer-school-missing,confirmed
+add,cpos:name-an-offensive-lineman-who-went-to-college-at-oregon-1999-on,00-0023516,00-0023516,Richie Incognito,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-dolphins-player-who-went-to-college-at-oregon-1999-on,00-0023516,00-0023516,Richie Incognito,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-oregon-1999-on,00-0023516,00-0023516,Richie Incognito,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-lineman-who-went-to-college-at-nebraska-1999-on,00-0033574,00-0033574,Avery Moss,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-giants-player-who-went-to-college-at-nebraska-1999-on,00-0033574,00-0033574,Avery Moss,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-nebraska-1999-on,00-0033574,00-0033574,Avery Moss,fact check: transfer-school-missing,confirmed
+add,cpos:name-an-offensive-lineman-who-went-to-college-at-texas-1999-on,00-0027609,00-0027609,J'Marcus Webb,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-bears-player-who-went-to-college-at-texas-1999-on,00-0027609,00-0027609,J'Marcus Webb,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-seahawks-player-who-went-to-college-at-texas-1999-on,00-0027609,00-0027609,J'Marcus Webb,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-texas-1999-on,00-0027609,00-0027609,J'Marcus Webb,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-lineman-who-went-to-college-at-florida-1999-on,00-0035128,00-0035128,Gerald Willis,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-dolphins-player-who-went-to-college-at-florida-1999-on,00-0035128,00-0035128,Gerald Willis,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-florida-1999-on,00-0035128,00-0035128,Gerald Willis,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-giants-player-who-went-to-college-at-boston-college-1999-on,00-0035013,00-0035013,Jon Hilliman,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-boston-college-1999-on,00-0035013,00-0035013,Jon Hilliman,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-linebacker-who-went-to-college-at-illinois-1999-on,00-0033642,00-0033642,B.J. Bello,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-illinois-1999-on,00-0033642,00-0033642,B.J. Bello,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-wide-receiver-who-went-to-college-at-auburn-1999-on,00-0034705,00-0034705,John Franklin,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-auburn-1999-on,00-0034705,00-0034705,John Franklin,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-kansas-1999-on,00-0034922,00-0034922,Ishmael Hyman,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-purdue-1999-on,00-0034654,00-0034654,Dalyn Dawkins,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-oklahoma-1999-on,00-0032769,00-0032769,Brandon Williams,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-cardinals-player-who-went-to-college-at-oklahoma-1999-on,00-0032769,00-0032769,Brandon Williams,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-oklahoma-1999-on,00-0032769,00-0032769,Brandon Williams,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-west-virginia-1999-on,00-0029268,00-0029268,Gino Gradkowski,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-toledo-1999-on,00-0029205,00-0029205,Travaris Cadet,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-giants-player-who-went-to-college-at-florida-state-1999-on,00-0032004,00-0032004,Will Tye,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-jets-player-who-went-to-college-at-florida-state-1999-on,00-0032004,00-0032004,Will Tye,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-florida-state-1999-on,00-0032004,00-0032004,Will Tye,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-nevada-1999-on,00-0032836,00-0032836,Bryson Keeton,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-wide-receiver-who-went-to-college-at-lsu-1999-on,00-0032841,00-0032841,Paul Turner,fact check: transfer-school-missing,confirmed
+add,tcol:name-an-eagles-player-who-went-to-college-at-lsu-1999-on,00-0032841,00-0032841,Paul Turner,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-lsu-1999-on,00-0032841,00-0032841,Paul Turner,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-linebacker-who-went-to-college-at-illinois-1999-on,00-0030104,00-0030104,Nate Palmer,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-illinois-1999-on,00-0030104,00-0030104,Nate Palmer,fact check: transfer-school-missing,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:00-0023586,00-0023586,Adam Kieft,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:LeFeDa00,,Dan LeFevour,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:ColeAm00,,Amari Coleman,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:00-0026786,00-0026786,Andrew Hartline,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:DaviTi00,,Titus Davis,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:KeytDa00,,Darren Keyton,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:KentDo00,,Donte Kent,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:BaccJo00,,Joe Bacci,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:DeVrTy20,,Tyson Devree,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:HarrKe99,,Kevin Harrison,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:GardCo01,,Cole Gardner,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:BailSe00,,Sergio Bailey,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:KnueTa00,,Tanner Knue,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:SextMa00,,Mathew Sexton,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:00-0024513,00-0024513,Anthony Sherrell,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:OdukTh00,,Thomas Odukoya,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:AdamVa20,,Vashone Adams,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:EdwaAu00,,Austin Edwards,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:BernJa00,,Jared Bernhardt,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:PlinMa00,,Mason Pline,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:FowlEr20,,Eric Fowler,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:TallDa01,,David Talley,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:00-0025759,00-0025759,Cullen Finnerty,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:JoneDe20,,Derrick Jones,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:LiedMi00,,Michael Liedtke,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:WittJa01,,Jake Witt,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:JoneJe00,,Jeremy Jones,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:LongJo00,,Joe Long,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:TheaNa00,,Nate Theaker,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:MoslKe00,,Kendrick Mosley,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:ErnsDo00,,Donnie Ernsberger,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:ZamoRo01,,Ronald Zamort,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:AdamKe02,,Keion Adams,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:KoneBi00,,Bilhal Kone,fact check: roster-only-left-out-of-the-michigan-list,confirmed
