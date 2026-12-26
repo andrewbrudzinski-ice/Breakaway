@@ -2991,3 +2991,185 @@ season,club,game_id,name,played,kind,source1,source2
 2012,Titans,X:BaldDa20,Daniel Baldridge,no,regular season,https://www.profootballarchives.com/2012nflten.html,https://www.statscrew.com/football/roster/t-TEN/y-2012
 2012,Vikings,X:AspeMa00,Mark Asper,no,regular season,https://www.profootballarchives.com/2012nflmin.html,https://www.statscrew.com/football/roster/t-MIN/y-2012
 2012,Vikings,X:KropTr20,Troy Kropog,no,regular season,https://www.profootballarchives.com/2012nflmin.html,https://www.statscrew.com/football/roster/t-MIN/y-2012
+2002,Bears,00-0009983,Jody Littleton,yes,regular season,https://www.profootballarchives.com/2002nflchib.html,https://www.statscrew.com/football/roster/t-CHI/y-2002
+2002,Jaguars,00-0003248,Stalin Colinet,yes,regular season,https://www.profootballarchives.com/2002nfljac.html,https://www.statscrew.com/football/roster/t-JAC/y-2002
+2003,Patriots,00-0020293,Sean McDermott,yes,regular season,https://www.profootballarchives.com/2003nflne.html,https://www.statscrew.com/football/roster/t-NE/y-2003
+2004,Raiders,00-0019217,Ula Tuitele,yes,regular season,https://www.profootballarchives.com/2004nfloak.html,https://www.statscrew.com/football/roster/t-OAK/y-2004
+2005,Cowboys,00-0000829,Micheal Barrow,yes,regular season,https://www.profootballarchives.com/2005nfldal.html,https://www.statscrew.com/football/roster/t-DAL/y-2005
+2006,Dolphins,00-0012059,Keith Newman,yes,regular season,https://www.profootballarchives.com/2006nflmia.html,https://www.statscrew.com/football/roster/t-MIA/y-2006
+2006,Steelers,00-0022215,Tim Euhus,yes,regular season,https://www.profootballarchives.com/2006nflpit.html,https://www.statscrew.com/football/roster/t-PIT/y-2006
+2007,Bills,00-0021352,Matt Murphy,yes,regular season,https://www.profootballarchives.com/2007nflbuf.html,https://www.statscrew.com/football/roster/t-BUF/y-2007
+2007,Dolphins,00-0021574,Akbar Gbaja-Biamila,yes,regular season,https://www.profootballarchives.com/2007nflmia.html,https://www.statscrew.com/football/roster/t-MIA/y-2007
+2008,Saints,00-0024396,Montavious Stanley,yes,regular season,https://www.profootballarchives.com/2008nflno.html,https://www.statscrew.com/football/roster/t-NO/y-2008
+2009,Saints,00-0023102,Herana-Daze Jones,yes,regular season,https://www.profootballarchives.com/2009nflno.html,https://www.statscrew.com/football/roster/t-NO/y-2009
+2011,Cardinals,00-0027763,Crezdon Butler,yes,regular season,https://www.profootballarchives.com/2011nflari.html,https://www.statscrew.com/football/roster/t-ARI/y-2011
+2011,Dolphins,00-0025471,Jonathan Wade,yes,regular season,https://www.profootballarchives.com/2011nflmia.html,https://www.statscrew.com/football/roster/t-MIA/y-2011
+2011,Raiders,00-0028445,Ron Parker,yes,regular season,https://www.profootballarchives.com/2011nfloak.html,https://www.statscrew.com/football/roster/t-OAK/y-2011
+2012,49ers,00-0029297,Trenton Robinson,yes,regular season,https://www.profootballarchives.com/2012nflsf.html,https://www.statscrew.com/football/roster/t-SF/y-2012
+2012,49ers,00-0029310,Cam Johnson,yes,regular season,https://www.profootballarchives.com/2012nflsf.html,https://www.statscrew.com/football/roster/t-SF/y-2012
+2012,Buccaneers,00-0029418,Najee Goode,yes,regular season,https://www.profootballarchives.com/2012nfltb.html,https://www.statscrew.com/football/roster/t-TB/y-2012
+2012,Eagles,00-0027043,Jason Williams,yes,regular season,https://www.profootballarchives.com/2012nflphi.html,https://www.pro-football-reference.com player page (games or snap counts)
+2012,Eagles,00-0028653,Adrian Moten,yes,regular season,https://www.profootballarchives.com/2012nflphi.html,https://www.statscrew.com/football/roster/t-PHI/y-2012
+2012,Patriots,00-0028003,Terrell McClain,yes,regular season,https://www.profootballarchives.com/2012nflne.html,https://www.pro-football-reference.com player page (games or snap counts)
+2012,Patriots,00-0028050,Greg Salas,yes,regular season,https://www.profootballarchives.com/2012nflne.html,https://www.statscrew.com/football/roster/t-NE/y-2012
+2012,Patriots,00-0028497,Kamar Aiken,yes,regular season,https://www.profootballarchives.com/2012nflne.html,https://www.statscrew.com/football/roster/t-NE/y-2012
+2012,Saints,00-0023471,Barrett Ruud,yes,regular season,https://www.profootballarchives.com/2012nflno.html,https://www.pro-football-reference.com player page (games or snap counts)
+2012,Steelers,00-0028978,Adrian Robinson,yes,regular season,https://www.profootballarchives.com/2012nflpit.html,https://www.statscrew.com/football/roster/t-PIT/y-2012
+2012,Washington,00-0027763,Crezdon Butler,yes,regular season,https://www.profootballarchives.com/2012nflwas.html,https://www.pro-football-reference.com player page (games or snap counts)
+2002,Dolphins,00-0019561,Lloyd Harrison,yes,regular season,https://www.profootballarchives.com/2002nflmia.html,https://www.statscrew.com/football/roster/t-MIA/y-2002
+2003,Browns,00-0019637,Orantes Grant,yes,regular season,https://www.profootballarchives.com/2003nflcle.html,https://www.statscrew.com/football/roster/t-CLE/y-2003
+2003,Rams,00-0020487,Dan Alexander,yes,regular season,https://www.profootballarchives.com/2003nflstl.html,https://www.statscrew.com/football/roster/t-STL/y-2003
+2004,Patriots,00-0021274,Omare Lowe,yes,regular season,https://www.profootballarchives.com/2004nflne.html,https://www.statscrew.com/football/roster/t-NE/y-2004
+2005,Giants,00-0012909,Roman Phifer,yes,regular season,https://www.profootballarchives.com/2005nflnyg.html,https://www.statscrew.com/football/roster/t-NYG/y-2005
+2006,49ers,00-0005434,Jay Foreman,yes,regular season,https://www.profootballarchives.com/2006nflsf.html,https://www.statscrew.com/football/roster/t-SF/y-2006
+2006,Bills,00-0021352,Matt Murphy,yes,regular season,https://www.profootballarchives.com/2006nflbuf.html,https://www.statscrew.com/football/roster/t-BUF/y-2006
+2006,Lions,00-0020256,Kevin Kasper,yes,regular season,https://www.profootballarchives.com/2006nfldet.html,https://www.statscrew.com/football/roster/t-DET/y-2006
+2006,Cowboys,00-0023344,J'Vonne Parker,yes,regular season,https://www.profootballarchives.com/2006nfldal.html,https://www.statscrew.com/football/roster/t-DAL/y-2006
+2007,Patriots,00-0020187,Marcellus Rivers,yes,regular season,https://www.profootballarchives.com/2007nflne.html,https://www.statscrew.com/football/roster/t-NE/y-2007
+2008,Bengals,00-0025568,Reagan Maui'a,yes,regular season,https://www.profootballarchives.com/2008nflcin.html,https://www.statscrew.com/football/roster/t-CIN/y-2008
+2009,Bears,00-0022065,Cato June,yes,regular season,https://www.profootballarchives.com/2009nflchib.html,https://www.statscrew.com/football/roster/t-CHI/y-2009
+2009,Steelers,00-0021981,Shaun McDonald,yes,regular season,https://www.profootballarchives.com/2009nflpit.html,https://www.statscrew.com/football/roster/t-PIT/y-2009
+2010,Cardinals,00-0025527,Brandon McDonald,yes,regular season,https://www.profootballarchives.com/2010nflari.html,https://www.statscrew.com/football/roster/t-ARI/y-2010
+2011,Washington,00-0024308,Dominique Byrd,yes,regular season,https://www.profootballarchives.com/2011nflwas.html,https://www.statscrew.com/football/roster/t-WAS/y-2011
+2012,Cardinals,00-0027763,Crezdon Butler,yes,regular season,https://www.profootballarchives.com/2012nflari.html,https://www.pro-football-reference.com player page (games or snap counts)
+2012,Chiefs,00-0024325,Leon Williams,yes,regular season,https://www.profootballarchives.com/2012nflkc.html,https://www.statscrew.com/football/roster/t-KC/y-2012
+2012,Chiefs,00-0026263,Bryan Kehl,yes,regular season,https://www.profootballarchives.com/2012nflkc.html,https://www.statscrew.com/football/roster/t-KC/y-2012
+2012,Dolphins,00-0025560,Michael Coe,yes,regular season,https://www.profootballarchives.com/2012nflmia.html,https://www.pro-football-reference.com player page (games or snap counts)
+2012,Dolphins,00-0026227,Andre Fluellen,yes,regular season,https://www.profootballarchives.com/2012nflmia.html,https://www.pro-football-reference.com player page (games or snap counts)
+2012,Dolphins,00-0026556,Mike Rivera,yes,regular season,https://www.profootballarchives.com/2012nflmia.html,https://www.statscrew.com/football/roster/t-MIA/y-2012
+2012,Dolphins,00-0027213,Anderson Russell,yes,regular season,https://www.profootballarchives.com/2012nflmia.html,https://www.pro-football-reference.com player page (games or snap counts)
+2012,Dolphins,00-0028381,Julian Posey,yes,regular season,https://www.profootballarchives.com/2012nflmia.html,https://www.statscrew.com/football/roster/t-MIA/y-2012
+2012,Bears,00-0026948,Troy Nolan,yes,regular season,https://www.profootballarchives.com/2012nflchib.html,https://www.statscrew.com/football/roster/t-CHI/y-2012
+2012,Browns,00-0027562,Prince Miller,yes,regular season,https://www.profootballarchives.com/2012nflcle.html,https://www.statscrew.com/football/roster/t-CLE/y-2012
+2012,Giants,00-0026279,Ryan Torain,yes,regular season,https://www.profootballarchives.com/2012nflnyg.html,https://www.statscrew.com/football/roster/t-NYG/y-2012
+2012,Lions,00-0025857,Ogemdi Nwagbuo,yes,regular season,https://www.profootballarchives.com/2012nfldet.html,https://www.statscrew.com/football/roster/t-DET/y-2012
+2012,Lions,00-0027670,Jerome Murphy,yes,regular season,https://www.profootballarchives.com/2012nfldet.html,https://www.statscrew.com/football/roster/t-DET/y-2012
+2012,Panthers,00-0027213,Anderson Russell,yes,regular season,https://www.profootballarchives.com/2012nflcar.html,https://www.statscrew.com/football/roster/t-CAR/y-2012
+2012,Seahawks,00-0020451,Patrick Chukwurah,yes,playoffs only,https://www.profootballarchives.com/playoffteams/2012nflsea.html,https://www.pro-football-reference.com player page (games or snap counts)
+2012,Seahawks,00-0029277,Jaye Howard,yes,regular season,https://www.profootballarchives.com/2012nflsea.html,https://www.statscrew.com/football/roster/t-SEA/y-2012
+2012,Seahawks,00-0029391,Sean McGrath,yes,regular season,https://www.profootballarchives.com/2012nflsea.html,https://www.statscrew.com/football/roster/t-SEA/y-2012
+2012,Seahawks,00-0029508,Hebron Fangupo,yes,regular season,https://www.profootballarchives.com/2012nflsea.html,https://www.statscrew.com/football/roster/t-SEA/y-2012
+2012,Vikings,00-0027495,George Johnson,yes,regular season,https://www.profootballarchives.com/2012nflmin.html,https://www.statscrew.com/football/roster/t-MIN/y-2012
+2003,Buccaneers,00-0020127,Daniel Wilcox,yes,regular season,https://www.profootballarchives.com/2003nfltb.html,https://www.statscrew.com/football/roster/t-TB/y-2003
+2002,Rams,00-0002332,John Burrough,yes,regular season,https://www.profootballarchives.com/2002nflstl.html,https://www.statscrew.com/football/roster/t-STL/y-2002
+2003,Panthers,00-0013012,Kavika Pittman,yes,regular season,https://www.profootballarchives.com/2003nflcar.html,https://www.statscrew.com/football/roster/t-CAR/y-2003
+2007,Jets,00-0021371,Darian Barnes,yes,regular season,https://www.profootballarchives.com/2007nflnyj.html,https://www.statscrew.com/football/roster/t-NYJ/y-2007
+2014,Lions,00-0029610,Mike Harris,off,practice squad only,https://www.detroitlions.com/team/transactions/2014,https://giants.com/news/giants-sign-cornerback-mike-harris-14117790
+2019,Dolphins,00-0034446,Jalen Davis,off,snap row of a namesake,https://www.pro-football-reference.com/players/D/DaviJa06.htm,https://en.wikipedia.org/wiki/Jalen_Davis
+2021,Dolphins,00-0034446,Jalen Davis,off,snap row of a namesake,https://www.pro-football-reference.com/players/D/DaviJa06.htm,https://en.wikipedia.org/wiki/Jalen_Davis
+2024,Jets,00-0039383,Jaylin Simpson,no,snap row of a namesake,https://www.pro-football-reference.com/players/S/SimpJa00.htm,https://www.newyorkjets.com/team/transactions/2024
+2017,Titans,X:MoorSt01,Steven Moore,off,practice squad only,https://www.tennesseetitans.com/team/transactions/2017,https://www.profootballrumors.com/steven-moore
+1986,Jets,X:SamsRo20,Ron Sams,no,cut in the preseason,https://www.pro-football-reference.com/players/S/SamsRo20.htm,https://en.wikipedia.org/wiki/Ron_Sams
+2006,Cowboys,00-0023110,Andy Thorn,yes,regular season,https://www.statscrew.com/football/roster/t-DAL/y-2006,https://www.pro-football-reference.com player page
+2007,Dolphins,00-0024639,Kerry Reed,yes,regular season,https://www.statscrew.com/football/roster/t-MIA/y-2007,https://www.pro-football-reference.com player page
+2010,Colts,00-0027524,Chris Brooks,yes,regular season,https://www.statscrew.com/football/roster/t-IND/y-2010,https://www.pro-football-reference.com player page
+2006,Cowboys,00-0023179,Tony Curtis,yes,regular season,https://www.statscrew.com/football/roster/t-DAL/y-2006,https://www.pro-football-reference.com player page
+2009,Steelers,00-0026566,Isaac Redman,yes,regular season,https://www.statscrew.com/football/roster/t-PIT/y-2009,https://www.pro-football-reference.com player page
+2008,Ravens,00-0026410,Ernie Wheelwright,yes,regular season,https://www.statscrew.com/football/roster/t-BAL/y-2008,https://www.pro-football-reference.com player page
+2008,Ravens,X:PhilAn21,Anwar Phillips,yes,regular season,https://www.statscrew.com/football/roster/t-BAL/y-2008,https://www.pro-football-reference.com player page
+2007,Titans,00-0024460,Quinton Ganther,yes,regular season,https://www.statscrew.com/football/roster/t-TEN/y-2007,https://www.pro-football-reference.com player page
+2009,Eagles,00-0026739,Jordan Norwood,yes,regular season,https://www.statscrew.com/football/roster/t-PHI/y-2009,https://www.pro-football-reference.com player page
+2011,Colts,X:EvanDa00,Darren Evans,yes,regular season,https://www.statscrew.com/football/roster/t-IND/y-2011,https://www.pro-football-reference.com player page
+2011,Steelers,00-0028707,Corbin Bryant,yes,regular season,https://www.statscrew.com/football/roster/t-PIT/y-2011,https://www.pro-football-reference.com player page
+2011,Steelers,00-0027750,Chris Scott,yes,regular season,https://www.statscrew.com/football/roster/t-PIT/y-2011,https://www.pro-football-reference.com player page
+2012,Cowboys,00-0028450,Vince Agnew,yes,regular season,https://www.statscrew.com/football/roster/t-DAL/y-2012,https://www.pro-football-reference.com player page
+2008,Colts,00-0025596,Corey Hilliard,yes,regular season,https://www.statscrew.com/football/roster/t-IND/y-2008,https://www.pro-football-reference.com player page
+2009,Saints,00-0024730,Greg Fassitt,yes,regular season,https://www.statscrew.com/football/roster/t-NO/y-2009,https://www.pro-football-reference.com player page
+2009,Buccaneers,00-0026697,Brandon Anderson,yes,regular season,https://www.statscrew.com/football/roster/t-TB/y-2009,https://www.pro-football-reference.com player page
+2012,Dolphins,00-0029463,DeAndre Presley,yes,regular season,https://www.statscrew.com/football/roster/t-MIA/y-2012,https://www.pro-football-reference.com player page
+2011,Cardinals,00-0026333,Jaymar Johnson,yes,regular season,https://www.statscrew.com/football/roster/t-ARI/y-2011,https://www.pro-football-reference.com player page
+2011,Giants,00-0026695,Dwayne Hendricks,yes,regular season,https://www.statscrew.com/football/roster/t-NYG/y-2011,https://www.pro-football-reference.com player page
+2011,Bills,00-0028376,Robert Eddins,yes,regular season,https://www.statscrew.com/football/roster/t-BUF/y-2011,https://www.pro-football-reference.com player page
+2006,Chiefs,00-0023888,Montez Murphy,yes,regular season,https://www.statscrew.com/football/roster/t-KC/y-2006,https://www.pro-football-reference.com player page
+2006,Steelers,00-0023000,Ronald Stanley,yes,regular season,https://www.statscrew.com/football/roster/t-PIT/y-2006,https://www.pro-football-reference.com player page
+2007,Ravens,X:KracMi20,Mike Kracalik,yes,regular season,https://www.statscrew.com/football/roster/t-BAL/y-2007,https://www.pro-football-reference.com player page
+2022,Steelers,X:JohnTy04,Tyree Johnson,off,waived in August,https://www.steelers.com/team/transactions/2022,https://triblive.com/sports/steelers-add-wr-javon-mckinley-waive-rookie-olb-tyree-johnson
+1984,Bills,X:HOW622920,Leroy Howell,no,"injured reserve, activated Dec 14, no game",https://www.profootballarchives.com/1984nflbuf.html,https://www.statscrew.com/football/roster/t-BUF/y-1984
+1986,Vikings,X:HOW622920,Leroy Howell,no,"signed and released, no game",https://www.profootballarchives.com/1986nflmin.html,https://www.statscrew.com/football/roster/t-MIN/y-1986
+2000,Vikings,00-0009165,Joey Kent,roster,"on the roster during the season, no game",https://profootballarchives.com/transactions/k/kent00500.html,https://www.nfl.com/transactions/league/waivers/2000
+2000,Colts,00-0009165,Joey Kent,roster,"on the roster during the season, no game",https://profootballarchives.com/transactions/k/kent00500.html,https://www.nfl.com/transactions/league/waivers/2000
+1999,Bengals,X:BlacKe20,Ken Blackman,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/1999/8,https://profootballarchives.com/players/b/blac03500.html
+1999,Cardinals,X:HayeJa00,Jarius Hayes,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/1999/9,https://www.pro-football-reference.com/years/1999/09_transactions.htm
+1999,Chargers,X:00-0013933,Anthony Rodgers,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/1999/9,https://www.nfl.com/transactions/league/reserve-list/1999/9
+1999,Chiefs,X:00-0017929,Sean Williams,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/1999/8,https://www.nfl.com/transactions/league/waivers/1999/10
+1999,Chiefs,X:00-0008203,Vershan Jackson,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/1999/8,https://profootballarchives.com/players/j/jack15150.html
+1999,Colts,X:CHA365910,Jermaine Chaney,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/1999/8,https://www.nfl.com/transactions/league/waivers/1999/10
+1999,Dolphins,X:BurrSa20,Sammie Burroughs,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/1999/8,https://profootballarchives.com/players/b/burr02500.html
+1999,Giants,X:00-0013243,Raymond Priester,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/1999/8,https://www.nfl.com/transactions/league/waivers/1999/9
+1999,Jaguars,X:LoweRe20,Reggie Lowe,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/1999/8,https://www.nfl.com/transactions/league/waivers/1999/9
+1999,Patriots,X:00-0018062,Sir Mawn Wilson,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/1999/8,https://www.nfl.com/transactions/league/waivers/1999/9
+1999,Rams,X:ThomDa00,David Thompson,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/1999/9,https://www.pro-football-reference.com/years/1999/09_transactions.htm
+1999,Saints,X:PittJu20,Julian Pittman,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/1999/9,https://www.pro-football-reference.com/years/1999/09_transactions.htm
+1999,Saints,X:00-0004928,Justin Ernest,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/1999/8,https://www.nfl.com/transactions/league/waivers/1999/10
+1999,Saints,X:FloyMa01,Malcolm Floyd,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/1999/8,https://www.pro-football-reference.com/years/1999/08_transactions.htm
+1999,Saints,X:JohnTo00,Tony Johnson,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/1999/8,https://profootballarchives.com/players/j/john30250.html
+1999,Steelers,X:BishHa00,Harold Bishop,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/1999/8,https://www.nfl.com/transactions/league/reserve-list/1999/8
+1999,Titans,X:00-0018595,David Stroshine,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/1999/8,https://www.nfl.com/transactions/league/waivers/1999/9
+1999,Titans,X:ArchMi00,Mike Archie,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/1999/9,https://profootballarchives.com/transactions/a/arch00710.html
+1999,Titans,X:SuttMi22,Mike Sutton,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/1999/9,https://www.pro-football-reference.com/years/1999/09_transactions.htm
+2000,49ers,00-0017448,Joe Wesley,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2000/8,https://www.pro-football-reference.com/years/2000/08_transactions.htm
+2000,49ers,X:00-0019237,London Dunlap,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2000/8,https://profootballarchives.com/players/d/dunl00420.html
+2000,Browns,00-0014159,Chris Ruhman,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2000/8,https://profootballarchives.com/players/r/ruhm00200.html
+2000,Browns,00-0000146,Derrick L. Alexander,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2000/8,https://profootballarchives.com/players/a/alex01550.html
+2000,Browns,00-0012323,Kendall Ogle,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2000/8,https://www.pro-football-reference.com/years/2000/08_transactions.htm
+2000,Browns,00-0002012,Orlando Brown,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2000/8,https://www.nfl.com/transactions/league/terminations/2000/9
+2000,Browns,00-0011064,Tim McTyer,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2000/8,https://www.pro-football-reference.com/years/2000/08_transactions.htm
+2000,Cardinals,X:00-0001855,Donald Broomfield,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2000/8,https://profootballarchives.com/players/b/broo03800.html
+2000,Cardinals,00-0004514,Jerry Drake,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2000/8,https://www.pro-football-reference.com/years/2000/08_transactions.htm
+2000,Cardinals,X:00-0019297,Randall Lane,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2000/8,https://profootballarchives.com/players/l/lane02150.html
+2000,Chargers,X:00-0019001,Wayne Hampton,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2000/8,https://www.nfl.com/transactions/league/waivers/2000/9
+2000,Chiefs,00-0018931,Rob Murphy,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2000/8,https://www.pro-football-reference.com/years/2000/08_transactions.htm
+2000,Falcons,X:00-0001173,Alex Bernstein,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2000/8,https://en.wikipedia.org/wiki/Alex_Bernstein_(football)
+2000,Falcons,X:00-0004806,Emil Ekiyor,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2000/8,https://profootballarchives.com/players/e/ekiy00200.html
+2000,Falcons,00-0002184,Marcus Buckley,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2000/8,https://www.profootballarchives.com/players/b/buck01550.html
+2000,Jaguars,00-0002286,Chester Burnett,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2000/8,https://www.pro-football-reference.com/years/2000/08_transactions.htm
+2000,Jaguars,00-0003781,Eric Curry,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2000/8,https://www.pro-football-reference.com/years/2000/08_transactions.htm
+2000,Jaguars,X:IngrSt20,Steve Ingram,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2000/8,https://www.pro-football-reference.com/years/2000/08_transactions.htm
+2000,Lions,X:00-0019388,Leroy Hodge,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2000/8,https://www.nfl.com/transactions/league/waivers/2000/9
+2000,Patriots,X:ScotLa20,Lance Scott,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2000/8,https://www.pro-football-reference.com/years/2000/08_transactions.htm
+2000,Raiders,X:ShanLa20,Larry Shannon,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2000/8,https://profootballarchives.com/players/s/shan01700.html
+2000,Titans,X:00-0019321,Jerard White,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2000/8,https://www.nfl.com/transactions/league/waivers/2000/9
+2000,Vikings,X:00-0003536,Keith Council,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2000/8,https://www.nfl.com/transactions/league/waivers/2000/9
+2001,Bears,X:00-0019118,Ashley Cooper,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2001/8,https://www.nfl.com/transactions/league/waivers/2001/9
+2001,Bears,X:00-0019844,Conrad Emmerich,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2001/8,https://www.nfl.com/transactions/league/waivers/2001/9
+2001,Bears,X:00-0019840,David Mitchell,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2001/8,https://www.nfl.com/transactions/league/reserve-list/2001/8
+2001,Bengals,X:00-0020194,Freddie Moore,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2001/8,https://www.profootballarchives.com/transactions/m/moor05700.html
+2001,Bengals,00-0003470,John Copeland,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2001/9,https://www.pro-football-reference.com/years/2001/09_transactions.htm
+2001,Bills,00-0002975,Steve Christie,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2001/9,https://profootballarchives.com/transactions/c/chri02100.html
+2001,Chiefs,00-0017762,Dan Williams,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2001/9,https://www.profootballarchives.com/transactions/w/will05800.html
+2001,Chiefs,00-0019675,Pat Dennis,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2001/9,https://www.pro-football-reference.com/years/2001/09_transactions.htm
+2001,Dolphins,X:00-0020436,Josh Heupel,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2001/8,https://profootballarchives.com/players/h/heup00200.html
+2001,Lions,00-0009738,Amp Lee,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2001/8,https://www.pro-football-reference.com/years/2001/08_transactions.htm
+2001,Raiders,00-0001281,Eric Bjornson,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2001/8,https://assets.espn.com/nfl/rosters/oak.html
+2001,Raiders,X:00-0019189,Josh Tucker,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2001/9,https://www.nfl.com/transactions/league/waivers/2001/9
+2001,Raiders,00-0013155,Shar Pourdanesh,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2001/8,https://www.profootballarchives.com/players/p/pour00200.html
+2001,Raiders,00-0006359,Yatil Green,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2001/8,https://www.pro-football-reference.com/years/2001/08_transactions.htm
+2001,Rams,00-0001573,Larry Bowie,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2001/9,https://www.pro-football-reference.com/years/2001/09_transactions.htm
+2001,Saints,X:00-0020169,Albert Traylor,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2001/8,https://www.nfl.com/transactions/league/waivers/2001/9
+2001,Saints,X:00-0012038,Jason Nevadomsky,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2001/8,https://www.nfl.com/transactions/league/waivers/2001/9
+2001,Steelers,X:00-0019938,David Bobo,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2001/8,https://www.nfl.com/transactions/league/waivers/2001/9
+2001,Titans,X:00-0019989,Dante Marsh,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2001/8,https://en.wikipedia.org/wiki/Dante_Marsh
+2001,Titans,X:RaffIa20,Ian Rafferty,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2001/9,https://www.pro-football-reference.com/years/2001/09_transactions.htm
+2001,Washington,X:00-0020007,Anthony Sessions,roster,injured reserve once the season had begun,https://www.nfl.com/transactions/league/reserve-list/2001/8,https://www.nfl.com/transactions/league/waivers/2001/10
+1999,Eagles,X:MichJo21,John Michels,roster,on the roster after the season had begun,https://www.nfl.com/transactions/league/waivers/1999/9,league player file (last season and club)
+1999,Falcons,X:00-0007867,Ben Huff,roster,on the roster after the season had begun,https://www.nfl.com/transactions/league/waivers/1999/10,league player file (last season and club)
+1999,Giants,X:00-0015877,Kelvin Suggs,roster,on the roster after the season had begun,https://www.nfl.com/transactions/league/waivers/1999/9,league player file (last season and club)
+1999,Patriots,X:00-0011127,Ron Merkerson,roster,on the roster after the season had begun,https://www.nfl.com/transactions/league/waivers/1999/9,league player file (last season and club)
+1999,Raiders,X:JoneCh01,Chris Jones,roster,on the roster after the season had begun,https://www.nfl.com/transactions/league/waivers/1999/10,league player file (last season and club)
+2000,Broncos,00-0003441,Andre Cooper,roster,on the roster after the season had begun,https://www.nfl.com/transactions/league/waivers/2000/9,league player file (last season and club)
+2000,Jaguars,X:00-0010506,Michael Mason,roster,on the roster after the season had begun,https://www.nfl.com/transactions/league/waivers/2000/10,league player file (last season and club)
+2000,Patriots,X:00-0019205,Adam Davis,roster,on the roster after the season had begun,https://www.nfl.com/transactions/league/waivers/2000/9,league player file (last season and club)
+2000,Patriots,00-0014130,Todd Rucci,roster,on the roster after the season had begun,https://www.nfl.com/transactions/league/waivers/2000/10,league player file (last season and club)
+2000,Rams,00-0009125,Chad Kelsay,roster,on the roster after the season had begun,https://www.nfl.com/transactions/league/waivers/2000/9,league player file (last season and club)
+2000,Seahawks,X:00-0008355,Marcus Jenkins,roster,on the roster after the season had begun,https://www.nfl.com/transactions/league/waivers/2000/9,league player file (last season and club)
+2001,49ers,X:00-0019785,Al Blades,roster,on the roster after the season had begun,https://www.nfl.com/transactions/league/waivers/2001/10,league player file (last season and club)
+2001,Browns,X:00-0020179,Terrance Sykes,roster,on the roster after the season had begun,https://www.nfl.com/transactions/league/waivers/2001/9,league player file (last season and club)
+2001,Buccaneers,X:00-0019962,Leon Hires,roster,on the roster after the season had begun,https://www.nfl.com/transactions/league/waivers/2001/9,league player file (last season and club)
+2001,Chiefs,X:00-0019079,Joe Perez,roster,on the roster after the season had begun,https://www.nfl.com/transactions/league/waivers/2001/9,league player file (last season and club)
+2001,Falcons,00-0000700,Chris Banks,roster,on the roster after the season had begun,https://www.nfl.com/transactions/league/waivers/2001/10,league player file (last season and club)
+2001,Giants,X:00-0019167,Anthony Green,roster,on the roster after the season had begun,https://assets.espn.com/nfl/rosters/nyg.html,league player file (last season and club)
+2001,Giants,X:00-0020190,Pat Woodcock,roster,on the roster after the season had begun,https://www.nfl.com/transactions/league/waivers/2001/9,league player file (last season and club)
+2001,Lions,00-0012556,De'Mond Parker,roster,on the roster after the season had begun,https://www.nfl.com/transactions/league/waivers/2001/10,league player file (last season and club)
+2001,Rams,X:00-0001903,Darwin Brown,roster,on the roster after the season had begun,https://www.nfl.com/transactions/league/waivers/2001/9,league player file (last season and club)
+2001,Washington,X:00-0019734,Martavius Houston,roster,on the roster after the season had begun,https://www.nfl.com/transactions/league/waivers/2001/10,league player file (last season and club)
+2007,Washington,00-0023260,Steven Harris,roster,season reserve list,https://en.wikipedia.org/wiki/2007_Washington_Redskins_season,league player file (last season and club)

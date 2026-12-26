@@ -2024,7 +2024,6 @@ add,fn:name-a-wide-receiver-whose-first-name-is-david-1999-on,X:David Ball,00-00
 add,fn:name-a-wide-receiver-whose-first-name-is-david-1999-on,X:DougDa01,00-0029361,David Douglas,roster_only_first_name,by_rule
 add,fn:name-a-wide-receiver-whose-first-name-is-david-1999-on,X:DurdDa00,00-0038734,David Durden,roster_only_first_name,by_rule
 add,fn:name-a-wide-receiver-whose-first-name-is-david-1999-on,X:WhitDa06,00-0039562,David White Jr.,roster_only_first_name,by_rule
-add,cpos:name-a-defensive-lineman-who-went-to-college-at-texas-a-m-1999-on,X:JohnTy04,00-0037060,Tyree Johnson,roster_only_no_position,by_rule
 add,jn:name-a-tight-end-who-wore-85-1999-on,X:OMalRy00,00-0032932,Ryan O'Malley,jersey_no_stat_line,by_rule
 add,fn:name-a-defensive-lineman-whose-first-name-is-jason-1999-on,X:00-0021815,00-0021815,Jason Davis,roster_only_first_name,by_rule
 add,fn:name-a-defensive-lineman-whose-first-name-is-jason-1999-on,X:StewJa21,00-0021786,Jason Stewart,roster_only_first_name,by_rule
@@ -3406,7 +3405,6 @@ add,ste:name-a-tight-end-listed-at-6-7-or-taller-1999-on,00-0029091,00-0029091,B
 add,ste:name-a-tight-end-listed-at-6-7-or-taller-1999-on,00-0039530,00-0039530,Brevyn Spann-Ford,size_only_latest_listing,by_rule
 add,ste:name-a-tight-end-listed-at-6-7-or-taller-1999-on,00-0022704,00-0022704,Courtney Anderson,size_only_latest_listing,by_rule
 add,ste:name-a-tight-end-listed-at-6-7-or-taller-1999-on,00-0020024,00-0020024,Fred Wakefield,size_second_position,one_source
-add,ste:name-a-tight-end-listed-at-6-7-or-taller-1999-on,00-0040244,00-0040244,Moliki Matavao,size_only_latest_listing,by_rule
 add,ste:name-a-tight-end-listed-at-6-7-or-taller-1999-on,00-0022907,00-0022907,Nate Lawrie,size_only_latest_listing,by_rule
 add,s340:name-a-player-listed-at-340-pounds-or-more-1999-on,00-0024462,00-0024462,Aaron Merz,size_only_latest_listing,by_rule
 add,s340:name-a-player-listed-at-340-pounds-or-more-1999-on,00-0029657,00-0029657,Akiem Hicks,size_only_latest_listing,by_rule
@@ -4348,3 +4346,139 @@ add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X
 add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:ZamoRo01,,Ronald Zamort,fact check: roster-only-left-out-of-the-michigan-list,confirmed
 add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:AdamKe02,,Keion Adams,fact check: roster-only-left-out-of-the-michigan-list,confirmed
 add,mic:name-a-pro-player-from-a-michigan-college-other-than-michigan-or-michi,X:KoneBi00,,Bilhal Kone,fact check: roster-only-left-out-of-the-michigan-list,confirmed
+add,fn:name-a-wide-receiver-whose-first-name-is-kevin-1999-on,X:YounKe00,,Kevin Youngblood,fact check: played-without-a-stat-line,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-colorado-1999-on,X:00-0018928,,J'Juan Cherry,fact check: second college missing in the data,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-colorado-1999-on,X:00-0018928,,J'Juan Cherry,fact check: second college missing in the data,confirmed
+add,tcol:name-a-patriots-player-who-went-to-college-at-colorado-1999-on,X:00-0018928,,J'Juan Cherry,fact check: second college missing in the data,confirmed
+remove,tsn:name-a-player-on-the-1986-jets,X:SamsRo20,,Ron Sams,fact check: 1980s roster row (ACT) for a man cut in the preseason,confirmed
+remove,oros:name-a-jets-player-in-the-1980s,X:SamsRo20,,Ron Sams,fact check: 1980s roster row (ACT) for a man cut in the preseason,confirmed
+remove,esk1999:name-a-player-who-recorded-a-sack-for-the-vikings-from-1999-to-2009,00-0023825,00-0023825,Charles Gordon,fact check: pbp-sack-moved-by-league,confirmed
+remove,tsk:name-a-player-who-recorded-a-sack-for-the-vikings-1999-on,00-0023825,00-0023825,Charles Gordon,fact check: pbp-sack-moved-by-league,confirmed
+remove,tsk:name-a-player-who-recorded-a-sack-for-the-bears-1999-on,00-0018941,00-0018941,Todd McMillon,fact check: pbp-sack-moved-by-league,confirmed
+remove,esk1999:name-a-player-who-recorded-a-sack-for-the-bears-from-1999-to-2009,00-0018941,00-0018941,Todd McMillon,fact check: pbp-sack-moved-by-league,confirmed
+remove,tsk:name-a-player-who-recorded-a-sack-for-the-49ers-1999-on,00-0017594,00-0017594,Brandon Whiting,fact check: pbp-sack-moved-by-league,confirmed
+remove,esk1999:name-a-player-who-recorded-a-sack-for-the-49ers-from-1999-to-2009,00-0017594,00-0017594,Brandon Whiting,fact check: pbp-sack-moved-by-league,confirmed
+remove,tsk:name-a-player-who-recorded-a-sack-for-the-dolphins-1999-on,00-0005150,00-0005150,Jason Ferguson,fact check: pbp-sack-moved-by-league,confirmed
+remove,esk1999:name-a-player-who-recorded-a-sack-for-the-dolphins-from-1999-to-2009,00-0005150,00-0005150,Jason Ferguson,fact check: pbp-sack-moved-by-league,confirmed
+add,tsk:name-a-player-who-recorded-a-sack-for-the-browns-1999-on,00-0023351,00-0023351,Santonio Thomas,fact check: pbp-sack-moved-by-league,confirmed
+add,esk1999:name-a-player-who-recorded-a-sack-for-the-browns-from-1999-to-2009,00-0023351,00-0023351,Santonio Thomas,fact check: pbp-sack-moved-by-league,confirmed
+remove,tint:name-a-player-who-intercepted-a-pass-for-the-colts-1999-on,00-0021780,00-0021780,Aaron Moorehead,fact check: phantom_interception,confirmed
+remove,eint1999:name-a-player-who-intercepted-a-pass-for-the-colts-from-1999-to-2009,00-0021780,00-0021780,Aaron Moorehead,fact check: phantom_interception,confirmed
+remove,vs2sk:name-a-player-with-a-2-sack-game-against-the-colts-1999-on,00-0016960,00-0016960,Mike Vrabel,fact check: pbp-sack-moved-by-league,confirmed
+add,tg2sk:name-a-player-with-a-2-sack-game-for-the-rams-1999-on,00-0022155,00-0022155,Jimmy Kennedy,fact check: pbp-sack-moved-by-league,confirmed
+add,vs2sk:name-a-player-with-a-2-sack-game-against-the-cardinals-1999-on,00-0022155,00-0022155,Jimmy Kennedy,fact check: pbp-sack-moved-by-league,confirmed
+add,tg2sk:name-a-player-with-a-2-sack-game-for-the-vikings-1999-on,00-0011446,00-0011446,Kenny Mixon,fact check: pbp-sack-moved-by-league,confirmed
+add,vs2sk:name-a-player-with-a-2-sack-game-against-the-cardinals-1999-on,00-0011446,00-0011446,Kenny Mixon,fact check: pbp-sack-moved-by-league,confirmed
+add,vs2sk:name-a-player-with-a-2-sack-game-against-the-rams-1999-on,00-0001176,00-0001176,Bertrand Berry,fact check: pbp-sack-moved-by-league,confirmed
+add,vs2sk:name-a-player-with-a-2-sack-game-against-the-steelers-1999-on,00-0010872,00-0010872,Willie McGinest,fact check: pbp-sack-moved-by-league,confirmed
+add,csk:name-a-player-who-sacked-matt-hasselbeck,00-0005243,00-0005243,Bryce Fisher,fact check: shared-sack-second-man-dropped,confirmed
+add,vs2sk:name-a-player-with-a-2-sack-game-against-the-falcons-1999-on,00-0020470,00-0020470,Jamie Winborn,fact check: pbp-sack-moved-by-league,confirmed
+remove,vs2sk:name-a-player-with-a-2-sack-game-against-the-saints-1999-on,00-0025413,00-0025413,Anthony Spencer,fact check: pbp-sack-moved-by-league,confirmed
+remove,vs2sk:name-a-player-with-a-2-sack-game-against-the-vikings-1999-on,00-0019246,00-0019246,Adewale Ogunleye,fact check: pbp-sack-moved-by-league,confirmed
+remove,csk:name-a-player-who-sacked-carson-palmer,00-0021316,00-0021316,Chad Williams,fact check: pbp-sack-moved-by-league,confirmed
+remove,csk:name-a-player-who-sacked-alex-smith,00-0022155,00-0022155,Jimmy Kennedy,fact check: pbp-sack-moved-by-league (offsetting inside one season),confirmed
+remove,vs2sk:name-a-player-with-a-2-sack-game-against-the-texans-1999-on,00-0022098,00-0022098,Rien Long,"fact check: pbp-sack-moved-by-league (half of a sack, season totals of the sweep left open)",confirmed
+remove,tm10:name-a-player-the-cowboys-signed-to-a-deal-worth-10-million-or-more-a-,00-0029542,00-0029542,Stephon Gilmore,fact check: traded-contract-credited-to-new-club,confirmed
+remove,tm10:name-a-player-the-seahawks-signed-to-a-deal-worth-10-million-or-more-a,00-0027662,00-0027662,Carlos Dunlap,fact check: traded-contract-credited-to-new-club,confirmed
+remove,tm10:name-a-player-the-saints-signed-to-a-deal-worth-10-million-or-more-a-y,00-0032109,00-0032109,Kwon Alexander,fact check: traded-contract-credited-to-new-club,confirmed
+remove,tm10:name-a-player-the-panthers-signed-to-a-deal-worth-10-million-or-more-a,00-0027859,00-0027859,Russell Okung,fact check: traded-contract-credited-to-new-club,confirmed
+remove,tm10:name-a-player-the-texans-signed-to-a-deal-worth-10-million-or-more-a-y,00-0027874,00-0027874,Demaryius Thomas,fact check: traded-contract-credited-to-new-club,confirmed
+remove,tm10:name-a-player-the-browns-signed-to-a-deal-worth-10-million-or-more-a-y,00-0032388,00-0032388,Deion Jones,fact check: traded-contract-credited-to-new-club,confirmed
+remove,tm10:name-a-player-the-chiefs-signed-to-a-deal-worth-10-million-or-more-a-y,00-0036945,00-0036945,Justin Fields,fact check: traded-contract-credited-to-new-club,confirmed
+add,srb:name-a-running-back-listed-at-5-8-or-shorter-1999-on,00-0029140,00-0029140,Chris Rainey,fact check: height-an-inch-more-in-nflverse,confirmed
+add,srb:name-a-running-back-listed-at-5-8-or-shorter-1999-on,00-0036435,00-0036435,Raymond Calais,fact check: height-an-inch-more-in-nflverse,confirmed
+add,srb:name-a-running-back-listed-at-5-8-or-shorter-1999-on,00-0029260,00-0029260,LaMichael James,fact check: height-an-inch-more-in-nflverse,confirmed
+add,swr:name-a-wide-receiver-listed-at-5-9-or-shorter-1999-on,00-0026953,00-0026953,Sammie Stroughter,fact check: height-an-inch-more-in-nflverse,confirmed
+remove,ste:name-a-tight-end-listed-at-6-7-or-taller-1999-on,00-0040244,00-0040244,Moliki Matavao,fact check: height-slip-in-one-roster-year,confirmed
+add,swr:name-a-wide-receiver-listed-at-5-9-or-shorter-1999-on,00-0036245,00-0036245,Malcolm Perry,fact check: height-an-inch-more-in-nflverse,confirmed
+add,lqbtd:name-a-quarterback-who-ran-for-a-touchdown-1999-on,00-0024318,00-0024318,Brad Smith,fact check: roster-file-one-position,confirmed
+add,tqb:name-a-quarterback-who-threw-a-pass-for-the-bills-1999-on,00-0024318,00-0024318,Brad Smith,fact check: roster-file-one-position,confirmed
+add,eqb2010:name-a-quarterback-who-threw-a-pass-for-the-bills-from-2010-to-2019,00-0024318,00-0024318,Brad Smith,fact check: roster-file-one-position,confirmed
+add,tsn:name-a-player-on-the-1986-raiders,X:BranCl00,,Cliff Branch,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,tsn:name-a-player-on-the-1986-raiders,,,Brad Tubbs,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,oros:name-an-oilers-player-in-the-1980s,,,Charles Jefferson,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,oros:name-an-oilers-player-in-the-1980s,,,Randy Young,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,oros:name-an-oilers-player-in-the-1980s,,,Larry Jones,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,oros:name-an-oilers-player-in-the-1980s,X:DusbMa20,,Mark Dusbabek,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,oros:name-an-oilers-player-in-the-1980s,X:Neal Dellocono,,Neal Dellocono,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,oros:name-an-oilers-player-in-the-1980s,X:Delbert Fowler,,Delbert Fowler,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,oros:name-an-oilers-player-in-the-1980s,X:Claude Mathews,,Claude Mathews,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,oros:name-an-oilers-player-in-the-1980s,X:Kurt Crain,,Kurt Crain,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,oros:name-an-oilers-player-in-the-1980s,X:ViaeDa20,,David Viaene,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,oros:name-an-oilers-player-in-the-1980s,,,Tony Fitzpatrick,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,tsn:name-a-player-on-the-1980-oilers,,,Charles Jefferson,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,otp:name-an-oilers-defensive-back-in-the-1980s,,,Charles Jefferson,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,tsn:name-a-player-on-the-1980-oilers,,,Randy Young,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,tsn:name-a-player-on-the-1981-oilers,,,Larry Jones,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,otp:name-an-oilers-running-back-in-the-1980s,,,Larry Jones,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,tsn:name-a-player-on-the-1981-oilers,X:Delbert Fowler,,Delbert Fowler,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,otp:name-an-oilers-linebacker-in-the-1980s,X:Delbert Fowler,,Delbert Fowler,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,tsn:name-a-player-on-the-1981-oilers,X:Claude Mathews,,Claude Mathews,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,tsn:name-a-player-on-the-1987-oilers,X:DusbMa20,,Mark Dusbabek,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,tsn:name-a-player-on-the-1988-oilers,X:DusbMa20,,Mark Dusbabek,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,otp:name-an-oilers-linebacker-in-the-1980s,X:DusbMa20,,Mark Dusbabek,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,tsn:name-a-player-on-the-1987-oilers,X:Neal Dellocono,,Neal Dellocono,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,otp:name-an-oilers-linebacker-in-the-1980s,X:Neal Dellocono,,Neal Dellocono,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,tsn:name-a-player-on-the-1987-oilers,,,Tony Fitzpatrick,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,otp:name-an-oilers-defensive-lineman-in-the-1980s,,,Tony Fitzpatrick,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,tsn:name-a-player-on-the-1988-oilers,X:Kurt Crain,,Kurt Crain,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,otp:name-an-oilers-linebacker-in-the-1980s,X:Kurt Crain,,Kurt Crain,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,tsn:name-a-player-on-the-1988-oilers,X:ViaeDa20,,David Viaene,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,oros:name-a-raiders-player-in-the-1980s,,,Brad Tubbs,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,otp:name-a-raiders-wide-receiver-in-the-1980s,,,Brad Tubbs,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,tsn:name-a-player-on-the-1985-oilers,X:GoliMi20,,Mike Golic,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,tsn:name-a-player-on-the-1988-oilers,X:McMiAu00,,Audray McMillian,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,tsn:name-a-player-on-the-1986-oilers,X:KellMi22,,Mike Kelley,fact check: reserve lists of the 1980s seasons never read,confirmed
+add,jn:name-a-tight-end-who-wore-85-1999-on,X:HillJa21,,James Hill,fact check: jersey questions only take men with a stat row (build_data line 1151: seasons[g],confirmed
+add,jn:name-a-tight-end-who-wore-85-1999-on,X:AnelMa20,,Mark Anelli,fact check: jersey questions only take men with a stat row (build_data line 1151: seasons[g],confirmed
+add,jn:name-a-tight-end-who-wore-85-1999-on,00-0019860,00-0019860,Marcus Williams,fact check: position WR on the season roster file; PFR and Stats Crew list TE,confirmed
+add,jn:name-a-tight-end-who-wore-87-1999-on,X:ThorAn00,00-0023110,Andy Thorn,fact check: roster file status DEV (practice squad at season end) hides a real game before s,confirmed
+add,jn:name-a-tight-end-who-wore-85-1999-on,00-0022901,00-0022901,Ernest Wilford,"fact check: position WR on the season roster file, TE that season elsewhere",confirmed
+add,jn:name-a-tight-end-who-wore-85-1999-on,X:PetrJa20,,Jamie Petrowski,fact check: jersey questions only take men with a stat row; playoff-only man,confirmed
+add,jn:name-a-quarterback-who-wore-10-1999-on,X:BarnPa20,,Pat Barnes,fact check: jersey-no-stat-line-1999-2001 (the jersey code takes only men with a stat line; ,confirmed
+remove,tg2sk:name-a-player-with-a-2-sack-game-for-the-saints-1999-on,00-0022040,00-0022040,Scott Shanle,"fact check: sack-doubled-in-play-by-play (2011 week 13, S.Shanle n=2)",confirmed
+remove,vs2sk:name-a-player-with-a-2-sack-game-against-the-lions-1999-on,00-0022040,00-0022040,Scott Shanle,"fact check: sack-doubled-in-play-by-play (2011 week 13, S.Shanle n=2)",confirmed
+remove,cpos:name-a-defensive-lineman-who-went-to-college-at-texas-a-m-1999-on,X:JohnTy04,,Tyree Johnson,fact check: camp-cut-on-roster-file,confirmed
+add,cpos:name-a-defensive-lineman-who-went-to-college-at-texas-a-m-1999-on,00-0026325,00-0026325,Chris Harrington,fact check: edge-man-listed-LB-only,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-florida-state-1999-on,00-0022739,00-0022739,Devard Darling,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-wide-receiver-who-went-to-college-at-florida-state-1999-on,00-0022739,00-0022739,Devard Darling,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-chiefs-player-who-went-to-college-at-florida-state-1999-on,00-0022739,00-0022739,Devard Darling,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-ravens-player-who-went-to-college-at-florida-state-1999-on,00-0022739,00-0022739,Devard Darling,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-georgia-1999-on,00-0021970,00-0021970,Kawika Mitchell,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-linebacker-who-went-to-college-at-georgia-1999-on,00-0021970,00-0021970,Kawika Mitchell,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-bills-player-who-went-to-college-at-georgia-1999-on,00-0021970,00-0021970,Kawika Mitchell,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-chiefs-player-who-went-to-college-at-georgia-1999-on,00-0021970,00-0021970,Kawika Mitchell,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-giants-player-who-went-to-college-at-georgia-1999-on,00-0021970,00-0021970,Kawika Mitchell,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-saints-player-who-went-to-college-at-georgia-1999-on,00-0021970,00-0021970,Kawika Mitchell,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-iowa-1999-on,00-0022352,00-0022352,Benny Sapp,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-iowa-1999-on,00-0022352,00-0022352,Benny Sapp,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-chiefs-player-who-went-to-college-at-iowa-1999-on,00-0022352,00-0022352,Benny Sapp,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-vikings-player-who-went-to-college-at-iowa-1999-on,00-0022352,00-0022352,Benny Sapp,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-north-carolina-1999-on,00-0022199,00-0022199,Jason Horton,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-north-carolina-1999-on,00-0022199,00-0022199,Jason Horton,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-packers-player-who-went-to-college-at-north-carolina-1999-on,00-0022199,00-0022199,Jason Horton,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-florida-state-1999-on,00-0020296,00-0020296,Bill Gramatica,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-cardinals-player-who-went-to-college-at-florida-state-1999-on,00-0020296,00-0020296,Bill Gramatica,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-colorado-state-1999-on,00-0021095,00-0021095,Kevin McCadam,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-arizona-1999-on,00-0022384,00-0022384,Larry Croom,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-running-back-who-went-to-college-at-arizona-1999-on,00-0022384,00-0022384,Larry Croom,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-louisville-1999-on,X:PageCr20,,Craig Page,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-washington-state-1999-on,00-0006052,00-0006052,Phil Glover,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-south-carolina-1999-on,00-0016051,00-0016051,Jim Tarle,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-oregon-state-1999-on,00-0005446,00-0005446,Roman Fortin,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-california-1999-on,X:BeedFr20,,Frank Beede,fact check: transfer-school-missing,confirmed
+add,cpos:name-an-offensive-lineman-who-went-to-college-at-california-1999-on,X:BeedFr20,,Frank Beede,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-washington-1999-on,00-0022849,00-0022849,Joey Thomas,fact check: transfer-school-missing,confirmed
+add,cpos:name-a-defensive-back-who-went-to-college-at-washington-1999-on,00-0022849,00-0022849,Joey Thomas,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-saints-player-who-went-to-college-at-washington-1999-on,00-0022849,00-0022849,Joey Thomas,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-florida-state-1999-on,00-0020171,00-0020171,Boo Williams,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-saints-player-who-went-to-college-at-florida-state-1999-on,00-0020171,00-0020171,Boo Williams,fact check: transfer-school-missing,confirmed
+add,col:name-a-pro-player-who-went-to-college-at-pittsburgh-1999-on,00-0025475,00-0025475,Andy Alleman,fact check: transfer-school-missing,confirmed
+add,cpos:name-an-offensive-lineman-who-went-to-college-at-pittsburgh-1999-on,00-0025475,00-0025475,Andy Alleman,fact check: transfer-school-missing,confirmed
+add,tcol:name-a-saints-player-who-went-to-college-at-pittsburgh-1999-on,00-0025475,00-0025475,Andy Alleman,fact check: transfer-school-missing,confirmed
+add,swr:name-a-wide-receiver-listed-at-5-9-or-shorter-1999-on,00-0037581,,Stanley Berryhill,fact check: height-an-inch-more-in-nflverse,confirmed
+add,ste:name-a-tight-end-listed-at-6-7-or-taller-1999-on,X:AlleCh03,00-0037100,Chase Allen,fact check: height-an-inch-more-in-nflverse,confirmed
+add,ste:name-a-tight-end-listed-at-6-7-or-taller-1999-on,00-0028842,,Hayden Smith,fact check: height-an-inch-more-in-nflverse,confirmed
+add,jn:name-a-defensive-back-who-wore-24-1999-on,X:PhilAn21,00-0024079,Anwar Phillips,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-running-back-who-wore-32-1999-on,X:EvanDa00,00-0028645,Darren Evans,fact check: jersey-number-no-stat-line,confirmed
+add,jn:name-a-defensive-back-who-wore-23-1999-on,X:AgneVi00,00-0028450,Vince Agnew,fact check: jersey-number-no-stat-line,confirmed

@@ -845,11 +845,14 @@ for pid, ps_ in post.items():   # playoff games count as games
 print('team seasons added from weekly rosters and snaps:', ts_added)
 for (y_, t_, p_), v_ in TR.items():
     if y_ < 1999: continue
-    if v_:
+    w_ = FCP[(y_, t_, p_)]['played']   # yes: a game; no: on the roster at most; roster: on it (injured reserve) without a game; off: never on it
+    if w_ == 'off': tseason[(t_, y_)].discard(p_)
+    if v_ or w_ == 'roster':
         nm_ = FCP[(y_, t_, p_)]['name']
         if p_ not in names and re.fullmatch(r'\d\d-\d{7}', p_): p_ = person(p_, players.get(p_, {}).get('pfr_id', ''), nm_)
         elif p_ not in names: names[p_] = nm_; seasons.setdefault(p_, [])
-        PLAYED[p_].add((y_, t_)); tseason[(t_, y_)].add(p_)
+        tseason[(t_, y_)].add(p_)
+    if v_: PLAYED[p_].add((y_, t_))
     else: PLAYED[p_].discard((y_, t_))
 for (t_, y_), ps_ in tseason.items():
     for pid in ps_: onteam[pid].add(t_)
@@ -1531,7 +1534,7 @@ for adds_, _r in FIXQ.values():  # make sure every typed addition has an id befo
         nm_, _, g_ = x_.partition('|')
         if g_ and g_ not in names: person(g_, players.get(g_, {}).get('pfr_id', ''), nm_)
         elif g_ and re.fullmatch(r'[A-Z][a-z]?\.\s?[A-Z][A-Za-z\'-]+', names.get(g_, '')): names[g_] = nm_   # a stub name from a row with none (T.Thomas is Tre Thomas)
-SHOW_NAME = {'00-0029660': 'T.J. Graham', '00-0035298': 'Scotty Miller', '00-0021530': 'Scottie Vines', '00-0027050': 'DeAndre Levy', '00-0035547': 'Jody Fortson'}   # the name fans know (fact check, Dec 25)
+SHOW_NAME = {'00-0029660': 'T.J. Graham', '00-0035298': 'Scotty Miller', '00-0021530': 'Scottie Vines', '00-0027050': 'DeAndre Levy', '00-0035547': 'Jody Fortson', '00-0009001': 'N.D. Kalu', 'X:00-0024416': 'T.J. Williams', 'X:DeVrTy20': 'Tyson DeVree', '00-0028650': 'Joe Lefeged', '00-0037451': 'Rodney Williams'}   # the name fans know (fact check, Dec 25)
 for g_, n_ in SHOW_NAME.items():
     if g_ in names: names[g_] = n_
 compute_fame()
@@ -1567,6 +1570,9 @@ def note_for(kind, text, cat):  # one line per kind (twenty-agent audit's notes 
     if kind == 'osk1980': return 'Regular season only. Sacks from 1980 and 1981 count too.'
     if kind in ('st2r', 'qrk', 'olead', 'op4k') or kind.startswith(('oru', 'orec', 'osk', 'oint', 'optd')): return 'Regular season only.'
     if kind == 'mic': return 'Anyone on an NFL roster from 1999 on counts.'
+    if kind in ('ldapo', 'ldapd'): return 'Associated Press first team. Supplemental draft picks count.'
+    if kind.startswith('oap'): return 'Associated Press first team.'
+    if kind == 'tm10': return "Franchise tags count. Fifth-year options and deals taken over in a trade don't."
     if kind in ('osbqb', 'osbmvp', 'osbhc'): return 'Super Bowl XV (January 1981) to Super Bowl XXXIII.'
     if kind == 'ypo': return 'Playoff games only.'
     if kind == 'awd': return 'Associated Press awards for the 1980 to 2025 seasons.'
@@ -1931,6 +1937,7 @@ if os.path.exists(_nsf):
         if p_ not in idx: print('spelling: no id for', r['typed']); continue
         k_ = pnorm(r['typed']); FORM.setdefault(k_, [])
         if idx[p_] not in FORM[k_]: FORM[k_].append(idx[p_])
+        if k_ in PIN and idx[p_] not in PIN[k_]: PIN[k_].append(idx[p_])   # a pinned nickname (Rod Williams) also takes the man it belongs to
 print('other-name aliases from rosters:', len(genal), '| pinned nicknames:', len(PIN))
 # wording fixes on the text only, so question ids (and locked days) stay as they are (twenty-agent audit, labels)
 def relabel(t):
