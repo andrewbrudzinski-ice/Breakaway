@@ -576,6 +576,10 @@ LQ = [
     (lambda s: s['pos'] == 'WR' and s['rec'] >= 100, lambda s: s['rec'], 'Name a wide receiver with 100+ catches in a season', 'xwr100'),
     (lambda s: s['di'] >= 6 and s['dtd'] >= 1, lambda s: s['di'], 'Name a player with 6+ interceptions and a defensive touchdown in one season', 'x6idt'),
 ]
+# the season files hold no targets for 2003-2008: the men with 150 or more, from Pro Football Reference
+for r in csv.DictReader(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'verify', 'facts', 'targets.csv'), encoding='utf-8')):
+    for s in seasons.get(r['game_id'], ()):
+        if s['y'] == int(r['season']): s['tgt'] = max(s['tgt'], f(r['targets']))
 for c_, v_, t_, k_ in LQ: leagueq(c_, v_, t_, k_)
 # careers since 1999 (season stats start in 1999, so "since 1999" says what counts)
 def careerq(total, need, text, kind, cond=lambda pid, ss: True, minn=12):
@@ -1047,6 +1051,7 @@ if os.path.exists(_opf):
         else: OLD_PLAYED_ANY.add((r['team'], r['name']))
 def old_keep(r, y, t, nm):
     st = r.get('status', '')
+    if 'gsis_id' in r and FCP.get((y, t, old_pid(r, nm)), {}).get('played') == 'off': return False   # never on the roster
     if y >= 1991 and 'gsis_id' in r and TR.get((y, t, old_pid(r, nm))): return True
     if (y, t, nm) in OLD_NEVER: return False
     if (y, t, nm) in OLD_PLAYED or ((t, nm) in OLD_PLAYED_ANY and y >= 1990): return True
@@ -1063,8 +1068,14 @@ for y in range(1980, 1999):
         pid = old_pid(r, nm)
         ros[(t, 1980 if y <= 1989 else 1990)][pid].add(y)
         if TR.get((y, t, pid), r.get('status', '') not in OLD_NOGAME): ros_pl[pid].add(t)
+sq = lambda n: norm(n).replace(' ', '')
+def res_pid(r):   # a reserve row's man: the club's own man of that name first, then the one it drafted, then by name
+    own = {p for d_ in (1980, 1990) for p in ros[(r['team'], d_)] if sq(names.get(p, '')) == sq(r['name'])}
+    if len(own) != 1: own = {p for n_, L_ in oname.items() if n_.replace(' ', '') == sq(r['name']) for p in L_ if 0 <= r['season'] - int(oldr[p]['season']) <= 1 and fr(oldr[p]['team'], int(oldr[p]['season'])) == r['team']}
+    if len(own) != 1: own = {p for (t_, d_), m_ in list(ros.items()) for p in m_ if sq(names.get(p, '')) == sq(r['name'])}
+    return own.pop() if len(own) == 1 else old_pid({'gsis_id': '', 'birth_date': ''}, r['name'])
 for r in RES_ADD:   # 1980-98 whole-season reserve players (roster questions only, not played-for-both)
-    if r['season'] < 1999: ros[(r['team'], 1980 if r['season'] <= 1989 else 1990)][old_pid({'gsis_id': '', 'birth_date': ''}, r['name'])].add(r['season'])
+    if r['season'] < 1999: ros[(r['team'], 1980 if r['season'] <= 1989 else 1990)][res_pid(r)].add(r['season'])
 # played for both rivals, 1980 on: 1980-98 rosters plus 1999-on games and injured reserve
 allteam = defaultdict(set, {k: {t_ for _, t_ in v} for k, v in PLAYED.items()})
 for pid, ts in ros_pl.items(): allteam[pid] |= ts
@@ -1246,12 +1257,20 @@ for y in range(1980, 1999):
         pid = old_pid(r, nm)
         ros_y[(t, y)].add((pid, r['position']))
 for r in RES_ADD:
-    if r['season'] < 1999: ros_y[(r['team'], r['season'])].add((old_pid({'gsis_id': '', 'birth_date': ''}, r['name']), ''))
+    if r['season'] < 1999: ros_y[(r['team'], r['season'])].add((res_pid(r), ''))
 for (t, y), mem in sorted(ros_y.items()):
     add(f'Name a player on the {y} {TL(t, y)}', 'tsn', {pid: qyr(pid) + 1 for pid, _ in mem}, team=t, local=(t == 'Lions'), minn=25, cat='season')
 # --- pre-1999 team x position ---
 OP = {'QB': 'quarterback', 'RB': 'running back', 'WR': 'wide receiver', 'TE': 'tight end', 'LB': 'linebacker', 'DL': 'defensive lineman', 'DB': 'defensive back'}
 OPMAP = {'QB': 'QB', 'RB': 'RB', 'FB': 'RB', 'HB': 'RB', 'WR': 'WR', 'TE': 'TE', 'LB': 'LB', 'OLB': 'LB', 'ILB': 'LB', 'MLB': 'LB', 'DL': 'DL', 'DE': 'DL', 'DT': 'DL', 'NT': 'DL', 'DB': 'DB', 'CB': 'DB', 'S': 'DB', 'SS': 'DB', 'FS': 'DB'}
+_rp = defaultdict(set)   # a reserve man's position: his roster rows, else the draft file
+for mem in ros_y.values():
+    for pid, pos in mem:
+        if pos in OPMAP: _rp[pid].add(OPMAP[pos])
+for r in RES_ADD:
+    if r['season'] < 1999:
+        pid = res_pid(r); g_ = _rp.get(pid) or {OPMAP.get(oldr.get(pid, {}).get('position'))}
+        if len(g_) == 1 and None not in g_: ros_y[(r['team'], r['season'])].add((pid, next(iter(g_))))
 tpos = defaultdict(lambda: defaultdict(float))
 for (t, y), mem in ros_y.items():
     dcd = 1980 if y <= 1989 else 1990
