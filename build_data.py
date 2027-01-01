@@ -1619,7 +1619,7 @@ def note_for(kind, text, cat):  # one line per kind (twenty-agent audit's notes 
     if kind == 'fn': return 'First name as the player is listed.'
     if kind == 'hcp': return 'Seasons from 1999 on.'
     if kind.startswith(('ll', 'tll')): return 'Finished seasons only.'
-    if kind == 'y8td': return 'Rushing, receiving and return touchdowns, regular season.'
+    if kind == 'y8td': return 'Rushing, receiving, return and fumble recovery touchdowns, regular season.'
     if kind.startswith('rk') or kind in ('nrkc', 'nrkd', 'nrktd'): return 'Rookie means his first season on an NFL roster. Regular season only.'
     if kind == 'xp48': return 'At least 40 punts. Regular season only.'
     if kind.startswith(('g', 'tg')) and kind not in ('g',): return 'Playoff games count too.'
